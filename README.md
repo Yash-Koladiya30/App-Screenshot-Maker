@@ -21,6 +21,7 @@
 - [Use it](#use-it)
 - [Try the sample in one minute](#try-the-sample-in-one-minute)
 - [Features](#features)
+- [App Store header](#app-store-header)
 - [What you get](#what-you-get)
 - [Which apps it works with](#which-apps-it-works-with)
 - [Command reference](#command-reference)
@@ -282,15 +283,7 @@ node scripts/render.mjs --config app-screenshots/screenshots.json --board contou
 
 ### The new App Store product page header
 
-iOS 27 added a wide header image at the top of the product page. The plugin makes it in both sizes Apple accepts, 3840x1646 and the 5244x2950 universal asset that is also used in search results.
-
-Apple gives a small central safe area and asks that all text stay inside it, because the rest is cropped differently on every device. So the short phrase is centred and fitted inside that area automatically, real screens fill the sides as background, and the preview outlines the safe area so you can see it:
-
-<p align="center">
-  <img src="docs/images/header.png" alt="App Store product page header with the safe area outlined: the phrase in the centre, real screens at the sides" width="100%">
-</p>
-
-The run fails if the phrase cannot fit, and the copy check flags words Apple does not allow in the header, such as prices and URLs.
+iOS 27 added a wide header image at the top of the product page. The plugin makes it in both sizes Apple accepts, with the text kept inside Apple's safe area. See [App Store header](#app-store-header).
 
 ### A closing image that is not the same for every app
 
@@ -381,6 +374,69 @@ Claude orders the set so the first three images carry the pitch, writes short be
 ### No machine-made look
 
 The design rules forbid the usual giveaways: sparkle icons, emoji, purple gradients, floating blobs, fake badges, ranking claims and watermarks. The plugin adds no mark of its own to your images.
+
+## App Store header
+
+iOS 27 and iPadOS 27 added a wide header image at the top of the App Store product page. The plugin makes it from the same captures and the same theme as your screenshots, so the page looks like one piece of work.
+
+<p align="center">
+  <img src="docs/images/header-final.png" alt="App Store product page header: a short phrase in the centre with real app screens at both sides" width="100%">
+</p>
+
+### Ask for it
+
+In Claude Code, inside your app's folder:
+
+```text
+Make the App Store header for my app
+```
+
+Or add a `header` block to `app-screenshots/screenshots.json` and render:
+
+```json
+"header": {
+  "tone": "dark",
+  "eyebrow": "What it is",
+  "headline": "Your promise.\n*In two lines.*",
+  "screen": "home",
+  "screens": ["list", "detail", "stats", "calendar", "progress"]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `headline` | The short phrase, two lines. Wrap words in `*stars*` to colour them with the brand colour. |
+| `eyebrow`, `sub` | Optional small label above and line below. Fewer words work better here. |
+| `screen` | Your best screen, shown under the phrase on the universal size. |
+| `screens` | Six to eight screens used as background at the sides. No text is drawn on them. |
+| `tone` | `dark`, `light`, `tint` or `brand`. |
+| `lockup` | `true` to show the app icon and name above the phrase. Off by default because the store shows them itself. |
+
+### Both sizes Apple accepts
+
+| Asset | Size | Text must sit inside | Used for |
+|---|---|---|---|
+| Product page header | 3840x1646 | 1646x661 in the centre | The product page |
+| Universal | 5244x2950 | 1402x962 in the centre | The product page and search results |
+
+Upload one of the two, not both. The universal size has room for a device under the phrase:
+
+<p align="center">
+  <img src="docs/images/header-universal.png" alt="Universal App Store header: the phrase in the centre, a device below it and real screens at the sides" width="100%">
+</p>
+
+### Text stays inside Apple's safe area
+
+Apple crops the header differently on every device and asks that all text stay inside a small central area. The plugin centres the phrase and shrinks it until it fits, and each render writes a preview with the safe area outlined:
+
+<p align="center">
+  <img src="docs/images/header.png" alt="Header preview with Apple's safe area outlined in red around the phrase" width="100%">
+</p>
+
+- **Fails early:** the render stops with an error if the phrase cannot fit.
+- **Copy check:** `validate.mjs` flags what Apple does not allow in a header, such as prices, URLs, awards and other platforms' logos.
+- **File format:** PNG with no transparency, as Apple requires.
+- **Before you submit:** the header is optional and goes through App Review. Apple does not publish where the icon, title and Get button sit over the image, so check it in the Preview tool in App Store Connect.
 
 ## What you get
 
