@@ -39,7 +39,7 @@ Claude then works through six stages on your own machine:
 
 ```mermaid
 flowchart LR
-  A[1. Read the app<br>pick the screens that sell it] --> B[2. Run the app<br>capture real screens]
+  A[1. Read the code<br>find the main functionality] --> B[2. Run the app<br>capture real screens]
   B --> C[3. Take the app's own<br>colour, font, icon]
   C --> D[4. Write captions<br>ASO practice]
   D --> E[5. Compose<br>and export every size]
@@ -140,6 +140,33 @@ Open `examples/sample/output/sheet-iphone-en.png`. Then change a headline or the
 
 ## Features
 
+### It reads your code before it captures anything
+
+A screenshot set fails when it shows what was easy to capture instead of what the app is for. So the plugin first scans your project and builds a ranked screen plan from evidence:
+
+- where the app starts and what sits in its main navigation, in the team's own order;
+- which features carry the most code, and which screens the rest of the app points at;
+- what each OS permission is used for, in your own words;
+- your onboarding copy and any existing store listing.
+
+From that it writes down who the app is for, the job it does and what makes it different, then scores each candidate screen on five tests: is it core, does it show an outcome, is it different, is it readable at thumbnail size, and can it be captured with real data. Login, settings and empty screens are never planned.
+
+```bash
+node scripts/scan.mjs --project path/to/app
+```
+
+### The first three are treated as the whole pitch
+
+Search results show only the first one to three screenshots, and most people decide there. The plugin gives them a fixed job each, **the promise, the proof, the difference**, and holds them to a stricter standard than the rest.
+
+Every render also produces a hook preview: the first three at the size they appear in a phone's search results, on a light and a dark store background.
+
+<p align="center">
+  <img src="docs/images/hook.png" alt="Hook preview: the first three screenshots at search-result size on light and dark backgrounds" width="92%">
+</p>
+
+The renderer warns when one of the first three has a headline that shrinks, runs past two lines or seven words, is too small to read at thumbnail size, repeats its neighbour's background, or is a feature list. Claude also prepares alternates of the first three, so you can run them as treatments in App Store product page optimisation or Play store listing experiments instead of guessing.
+
 ### Your app's colour drives the whole set
 
 The plugin reads the brand colour from your code (Flutter `ColorScheme`, Android `colors.xml`, iOS colour sets, Expo `app.json`, Tailwind and theme files), confirms it against your icon and screens, and builds the dark, light, tinted and brand backgrounds from it. Accent text is adjusted automatically so it stays readable.
@@ -219,6 +246,7 @@ app-screenshots/
     google-play/android-tablet-10/1600x2560/en/
     google-play/feature-graphic/1024x500/en/
     sheet-<device>-<locale>.png   the whole set side by side
+    hook-<device>-<locale>.png    the first three at search-result size
 ```
 
 | Folder | Upload slot |
@@ -253,6 +281,7 @@ You do not need these when using Claude, but every part also works alone.
 | Command | Does |
 |---|---|
 | `bash scripts/setup.sh` | One-time setup |
+| `node scripts/scan.mjs --project <app>` | Inventory of the app: start screen, navigation, ranked screens, permissions |
 | `node scripts/theme.mjs --project <app>` | Finds the brand colour, fonts and icon |
 | `bash scripts/capture-ios.sh --device "<simulator>" --bundle <id> --out <dir> -- <command>` | Captures iOS screens while `<command>` drives the app |
 | `bash scripts/capture-android.sh --serial <adb serial> --package <id> --out <dir> -- <command>` | Same for Android |
@@ -268,6 +297,8 @@ The config format is documented in [`skills/app-screenshot-maker/references/conf
 | Skill | Knows |
 |---|---|
 | `app-screenshot-maker` | the whole flow, start to finish |
+| `app-analysis` | finding the app's main functionality in the code and planning which screens to capture |
+| `first-three` | making the opening three screenshots carry the pitch, and testing them at search-result size |
 | `app-capture` | running apps and capturing clean screens |
 | `brand-theme` | finding the app's own colour, font and icon |
 | `aso-copy` | keyword research, captions, ordering, store word rules |

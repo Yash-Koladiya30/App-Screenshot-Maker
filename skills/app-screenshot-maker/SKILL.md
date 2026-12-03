@@ -18,10 +18,13 @@ there: `app-screenshots/screenshots.json`, `app-screenshots/captures/`, `app-scr
 
 ## 1. Understand the app
 
-Read the README, the navigation/router, and the main screens. Write down, for yourself:
-who uses it, the one job it does, and the 5 to 8 moments that prove it. Identify the framework
-(Flutter, React Native/Expo, native iOS, native Android) and whether iOS, Android, tablets are
-supported (look for iPad in the Xcode target's device family, `android/` and `ios/` folders).
+Load the `app-analysis` skill and follow it: run the scan, read the start screen and main
+navigation, write down who the app is for, the job, the core loop and the difference, and produce
+the ranked screen plan in `app-screenshots/plan.md`. The plan decides what is captured; do not
+capture whatever is easiest to reach.
+
+Then load the `first-three` skill. The three highest-scoring moments open the set, and they get
+half of the effort: most shoppers never see a fourth image.
 
 **Ask** only if you cannot tell: which stores, which languages, and how to sign in to a demo account.
 Screens with empty lists make bad screenshots. If the app needs data, use the project's seed or demo
@@ -62,7 +65,8 @@ Load the `screenshot-design` skill and write `screenshots.json` (schema in
 node $S/render.mjs --config app-screenshots/screenshots.json --draft
 ```
 
-Open each `sheet-<target>-<locale>.png` it prints and judge the set as a row, then open at least the
+Open `hook-<target>-<locale>.png` first and run the hook test from `first-three`; nothing else
+matters until that passes. Then open each `sheet-<target>-<locale>.png` and judge the set as a row, then open at least the
 first, one duo and the last full-size image per target. Fix and re-render until the review checklist
 in `screenshot-design` passes. Then render everything:
 
@@ -77,6 +81,8 @@ node $S/validate.mjs --out app-screenshots/output --config app-screenshots/scree
 
 Tell the user, briefly:
 - where the folders are, mapped to the upload slot each belongs to (`store-specs` has the map);
+- the alternates for the first three (see `first-three`), which one you recommend, and that they can be
+  tested with App Store product page optimisation or Play store listing experiments;
 - anything you could not capture or had to leave out (Play takes 8, so slide 9+ are dropped there);
 - that they can adjust copy, order, layout and colour in the local editor:
   `node $S/preview.mjs --config app-screenshots/screenshots.json` then open http://127.0.0.1:4517.

@@ -1,17 +1,110 @@
 {
-  "app": { "name": "Sample App", "icon": "icon.png" },
-  "theme": { "brand": "#FF5B2E" },
-  "captures": { "iphone": "captures/iphone/{locale}", "android-phone": "captures/android-phone/{locale}" },
-  "locales": ["en"],
-  "targets": ["iphone", "android-phone"],
-  "slides": [
-    { "id": "home", "layout": "hero", "tone": "dark", "headline": "Your promise.\n*In two lines.*", "sub": "One plain sentence that adds a fact.", "screens": ["home"] },
-    { "id": "list", "tone": "brand", "headline": "The main thing\npeople came for", "sub": "Shown on the real screen.", "screens": ["list"] },
-    { "id": "pair", "layout": "duo", "bleed": true, "tone": "light", "headline": "Two screens,\n*one story*", "sub": "The back device continues on the next image.", "screens": ["detail", "calendar"] },
-    { "id": "stats", "tone": "dark", "headline": "Numbers that\n*add up*", "sub": "Callouts enlarge a real part of the screen.", "screens": ["stats"],
-      "callouts": [{ "screen": "stats", "crop": [0.08, 0.262, 0.84, 0.185], "x": 0.3, "y": 0.52, "w": 0.66 }] },
-    { "id": "progress", "layout": "device-top", "tone": "tint", "headline": "A change\nof *rhythm*", "sub": "Device on top, words below.", "screens": ["progress"] },
-    { "id": "more", "layout": "list", "tone": "dark", "headline": "Also *inside*", "chips": ["Offline mode", "Reminders", "Dark mode", "Export", "Widgets", "Sync"] }
+  "app": {
+    "name": "Sample App",
+    "icon": "icon.png",
+    "subtitle": "What it is, in a few words"
+  },
+  "theme": {
+    "brand": "#FF5B2E"
+  },
+  "captures": {
+    "iphone": "captures/iphone/{locale}",
+    "android-phone": "captures/android-phone/{locale}"
+  },
+  "locales": [
+    "en"
   ],
-  "featureGraphic": { "tone": "dark", "headline": "Your promise.\n*In two lines.*", "sub": "One plain sentence that adds a fact.", "screens": ["home", "stats"] }
+  "targets": [
+    "iphone",
+    "android-phone"
+  ],
+  "slides": [
+    {
+      "id": "home",
+      "layout": "hero",
+      "tone": "dark",
+      "headline": "Your promise.\n*In two lines.*",
+      "sub": "One plain sentence that adds a fact.",
+      "screens": [
+        "home"
+      ]
+    },
+    {
+      "id": "list",
+      "tone": "brand",
+      "headline": "The main thing\npeople came for",
+      "sub": "Shown on the real screen.",
+      "screens": [
+        "list"
+      ]
+    },
+    {
+      "id": "pair",
+      "layout": "duo",
+      "bleed": true,
+      "tone": "light",
+      "headline": "Two screens,\n*one story*",
+      "sub": "The back device continues on the next image.",
+      "screens": [
+        "detail",
+        "calendar"
+      ]
+    },
+    {
+      "id": "stats",
+      "tone": "dark",
+      "headline": "Numbers that\n*add up*",
+      "sub": "Callouts enlarge a real part of the screen.",
+      "screens": [
+        "stats"
+      ],
+      "callouts": [
+        {
+          "screen": "stats",
+          "crop": [
+            0.08,
+            0.262,
+            0.84,
+            0.185
+          ],
+          "x": 0.3,
+          "y": 0.52,
+          "w": 0.66
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "layout": "device-top",
+      "tone": "tint",
+      "headline": "A change\nof *rhythm*",
+      "sub": "Device on top, words below.",
+      "screens": [
+        "progress"
+      ]
+    },
+    {
+      "id": "more",
+      "layout": "list",
+      "tone": "dark",
+      "headline": "Also *inside*",
+      "chips": [
+        "Offline mode",
+        "Reminders",
+        "Dark mode",
+        "Export",
+        "Widgets",
+        "Sync"
+      ]
+    }
+  ],
+  "featureGraphic": {
+    "tone": "dark",
+    "headline": "Your promise.\n*In two lines.*",
+    "sub": "One plain sentence that adds a fact.",
+    "screens": [
+      "home",
+      "stats"
+    ]
+  }
 }

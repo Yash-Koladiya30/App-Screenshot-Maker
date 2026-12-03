@@ -5,7 +5,7 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 
 ```json
 {
-  "app": { "name": "App Name", "icon": "../ios/Runner/Assets.xcassets/AppIcon.appiconset/1024.png" },
+  "app": { "name": "App Name", "subtitle": "Shown in the hook preview only", "icon": "../ios/Runner/Assets.xcassets/AppIcon.appiconset/1024.png" },
   "theme": {
     "brand": "#1F6FEB",
     "ink": "#0B0D12",
@@ -64,4 +64,4 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 
 ## Output
 `output/<store>/<target>/<width>x<height>/<locale>/NN-id.png`, a `sheet-<target>-<locale>.png`
-overview per target, and `report.json` (text shrink, line counts, warnings).
+overview per target, a `hook-<target>-<locale>.png` (the first three at search-result size, light and dark), and `report.json` (text shrink, line counts, warnings).

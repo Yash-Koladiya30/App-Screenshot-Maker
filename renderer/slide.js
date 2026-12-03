@@ -203,6 +203,7 @@
     const tr = text.getBoundingClientRect();
     return {
       textScale: parseFloat(getComputedStyle(stage).getPropertyValue('--ts')),
+      headlinePx: Math.round(parseFloat(getComputedStyle(text.querySelector('h1')).fontSize)),
       headlineLines: Math.round(text.querySelector('h1').getBoundingClientRect().height / parseFloat(getComputedStyle(text.querySelector('h1')).lineHeight)),
       textShare: +(tr.height * tr.width / (W * H)).toFixed(3),
       deviceWidthShare: main ? +(main.w / W).toFixed(3) : 0,

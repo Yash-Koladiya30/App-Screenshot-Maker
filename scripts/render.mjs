@@ -25,7 +25,7 @@ const page = await browser.newPage({ deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 await page.goto(url(path.join(ROOT, 'renderer', 'slide.html')));
 
-const report = { out, files: [], warnings: [], errors: [], sheets: [] };
+const report = { out, files: [], warnings: [], errors: [], sheets: [], hooks: [] };
 for (const target of targets) {
   const spec = SPECS.targets[target];
   const slides = slidesFor(cfg, target);
@@ -53,6 +53,19 @@ for (const target of targets) {
         fs.writeFileSync(file, opaque(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.w, height: size.h } })));
         made.push(file);
         report.files.push({ target, locale, size: `${size.w}x${size.h}`, file, ...info });
+        // The first three are what a shopper sees in search results, so they are held to a stricter bar.
+        if (si === 0 && i < 3 && !spec.kind) {
+          const sl = slides[i], words = String(data.headline).replace(/[*\n]/g, ' ').trim().split(/\s+/).length;
+          const thumbPt = +(info.headlinePx * 114 / size.w).toFixed(1);
+          const hook = (m) => report.warnings.push(`${target} first-three #${i + 1} (${data.id}): ${m}`);
+          if (data.layout === 'list') hook('is a feature list; the first three must show the app in use');
+          if (info.textScale < 0.88) hook(`headline shrank to ${Math.round(info.textScale * 100)}%; shorten it`);
+          if (info.headlineLines > 2) hook(`headline is ${info.headlineLines} lines; keep it to two`);
+          if (words > 7) hook(`headline is ${words} words; aim for seven or fewer`);
+          if (thumbPt < 9) hook(`headline is about ${thumbPt}pt at search-result size; too small to read`);
+          if (i > 0 && (sl.tone ?? 'dark') === (slides[i - 1].tone ?? 'dark')) hook('has the same tone as the image before it; they blur together in a row');
+          report.files[report.files.length - 1].thumbHeadlinePt = thumbPt;
+        }
         if (si === 0) {
           if (info.textScale < 0.75) report.warnings.push(`${target} ${data.id}: headline had to shrink to ${Math.round(info.textScale * 100)}% - shorten it`);
           if (info.headlineLines > 3) report.warnings.push(`${target} ${data.id}: headline is ${info.headlineLines} lines`);
@@ -74,6 +87,25 @@ for (const target of targets) {
         const sheet = path.join(out, `sheet-${target}-${locale}.png`);
         fs.writeFileSync(sheet, await page.screenshot({ type: 'png' }));
         report.sheets.push(sheet);
+        // Hook preview: the first three at the size they appear in a phone's search results, on light and dark.
+        if (!spec.kind && spec.form === 'phone' && made.length >= 3) {
+          const tw = 228, th = Math.round((tw * size.h) / size.w), pw = 780;
+          await page.setViewportSize({ width: pw * 2 + 60, height: th + 250 });
+          await page.evaluate(({ shots, icon, name, sub, tw, th, pw }) => {
+            const s = document.getElementById('stage');
+            s.className = '';
+            s.style.cssText = 'width:100vw;height:100vh;background:#8a8a8f;display:flex;gap:20px;padding:20px;font-family:-apple-system,system-ui,sans-serif';
+            const panel = (bg, fg, dim) => `<div style="width:${pw}px;background:${bg};color:${fg};border-radius:28px;padding:32px">
+              <div style="display:flex;gap:22px;align-items:center;margin-bottom:28px">${icon ? `<img src="${icon}" style="width:112px;height:112px;border-radius:25px">` : `<div style="width:112px;height:112px;border-radius:25px;background:${dim}"></div>`}
+              <div><div style="font-size:34px;font-weight:600">${name}</div><div style="font-size:26px;color:${dim};margin-top:6px">${sub}</div></div></div>
+              <div style="display:flex;gap:16px">${shots.map((x) => `<img src="${x}" style="width:${tw}px;height:${th}px;border-radius:22px">`).join('')}</div></div>`;
+            s.innerHTML = panel('#ffffff', '#000', '#8a8a8e') + panel('#000000', '#fff', '#98989f');
+            return Promise.all([...s.querySelectorAll('img')].map((i) => i.decode()));
+          }, { shots: made.slice(0, 3).map(url), icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null, name: cfg.app?.name ?? 'Your app', sub: cfg.app?.subtitle ?? '', tw, th, pw });
+          const hookFile = path.join(out, `hook-${target}-${locale}.png`);
+          fs.writeFileSync(hookFile, await page.screenshot({ type: 'png' }));
+          report.hooks.push(hookFile);
+        }
         await page.evaluate(() => { document.getElementById('stage').style.cssText = ''; });
       }
     }
@@ -84,6 +116,7 @@ await browser.close();
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(`rendered ${report.files.length} images -> ${out}`);
 for (const s of report.sheets) console.log('sheet  ' + s);
+for (const h of report.hooks) console.log('hook   ' + h);
 for (const w of [...new Set(report.warnings)]) console.log('WARN   ' + w);
 for (const e of [...new Set(report.errors)]) console.log('ERROR  ' + e);
 if (report.errors.length) { console.log('Some slides were not rendered. Fix the errors above and render again.'); process.exit(1); }
