@@ -139,7 +139,13 @@
       stage.insertAdjacentHTML('beforeend', art.back);
       if (art.grain) stage.append(el('div', 'grain'));
       if (art.front) stage.insertAdjacentHTML('beforeend', art.front.replace('class="art"', 'class="art front"'));
-    } else if (d.decor === 'halo') stage.append(el('div', 'decor halo'));
+    } else if (d.decor === 'halo' && !d.art) stage.append(el('div', 'decor halo'));
+    // Subject scene and motifs from the theme sit above the base direction's art.
+    if (d.art) {
+      const sc = window.drawScene(d, { W, H, u, main });
+      if (sc.back) stage.insertAdjacentHTML('beforeend', sc.back);
+      if (sc.front) stage.insertAdjacentHTML('beforeend', sc.front);
+    }
     if ((!d.style || d.style === 'spotlight') && d.decor === 'ring') {
       const r = el('div', 'decor ring');
       for (const k of [1.08, 1.62]) { const i = el('i'); i.style.width = i.style.height = (main ? main.w : W * 0.7) * k + 'px'; r.append(i); }

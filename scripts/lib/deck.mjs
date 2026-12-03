@@ -9,7 +9,38 @@ export const SPECS = JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'stores
 
 const LAYOUTS = ['hero', 'device-bottom', 'device-top', 'duo', 'list'];
 const TONES = ['dark', 'light', 'tint', 'brand'];
-export const STYLES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob'];
+export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob'];
+export const SCENES = ['road', 'horizon', 'mountains', 'waves', 'skyline', 'track', 'court', 'plate', 'rings', 'bars', 'calendar', 'pulse', 'circuit', 'pixels', 'stars', 'clouds', 'leaves', 'bubbles', 'route', 'film', 'shelves', 'coins', 'ticket', 'beams', 'field', 'tiles'];
+const MODES = ['scatter', 'pattern', 'hero', 'orbit', 'border', 'corner'];
+import os from 'node:os';
+
+const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
+let ICONS = null;
+export const icons = () => (ICONS ||= readJson(path.join(ROOT, 'renderer', 'motifs', 'icons.json'), {}));
+export const USER_THEMES = path.join(process.env.APP_SCREENSHOT_MAKER_HOME || path.join(os.homedir(), '.app-screenshot-maker'), 'themes.json');
+
+/** Built-in themes, then the person's own knowledge base, then this project's. Later ones win. */
+export function loadThemes(projectDir) {
+  const out = {};
+  const take = (file, origin) => { for (const [id, t] of Object.entries(readJson(file, {}).themes || {})) out[id] = { ...t, id, origin }; };
+  take(path.join(ROOT, 'specs', 'themes.json'), 'built-in');
+  take(USER_THEMES, 'yours');
+  if (projectDir) take(path.join(projectDir, 'themes.json'), 'this project');
+  return out;
+}
+export const STYLES = ENGINES; // kept for callers that list the plain directions
+
+/** Turns theme.style (a plain direction or a theme id) plus any inline theme.art into final settings. */
+export function expandTheme(raw, themes) {
+  const id = raw.style ?? 'spotlight';
+  const def = ENGINES.includes(id) ? null : themes[id];
+  if (!ENGINES.includes(id) && !def) throw new Error(`theme.style "${id}" is not a direction (${ENGINES.join(', ')}) or a known theme. List themes with: node themes.mjs list`);
+  const base = def ? { type: def.type, align: def.align, deviceScale: def.deviceScale, finish: def.finish, frame: def.frame } : {};
+  for (const k of Object.keys(base)) if (base[k] == null) delete base[k];
+  const art = raw.art ?? def?.art ?? null;
+  return { ...base, ...raw, style: def ? def.engine ?? 'spotlight' : id, themeId: def ? id : null, art };
+}
+
 const TYPES = ['bold', 'calm', 'caps', 'serif'];
 
 export function loadConfig(file) {
@@ -25,7 +56,18 @@ export function loadConfig(file) {
     if (s.tone && !TONES.includes(s.tone)) errs.push(`slides[${i}].tone "${s.tone}" is not one of ${TONES.join(', ')}`);
     if (!s.headline) errs.push(`slides[${i}].headline is required`);
   }
-  if (cfg.theme?.style && !STYLES.includes(cfg.theme.style)) errs.push(`theme.style "${cfg.theme.style}" is not one of ${STYLES.join(', ')}`);
+  cfg.__rawTheme = { ...(cfg.theme || {}) };
+  cfg.__themes = loadThemes(cfg.__dir);
+  if (cfg.theme) {
+    try { cfg.theme = expandTheme(cfg.__rawTheme, cfg.__themes); } catch (e) { errs.push(e.message); }
+    const art = cfg.theme.art;
+    if (art) {
+      if (art.scene && !SCENES.includes(art.scene)) errs.push(`theme.art.scene "${art.scene}" is not one of ${SCENES.join(', ')}`);
+      if (art.mode && !MODES.includes(art.mode)) errs.push(`theme.art.mode "${art.mode}" is not one of ${MODES.join(', ')}`);
+      const unknown = (art.motifs || []).filter((m) => !icons()[m] && !(art.custom || {})[m]);
+      if (unknown.length) errs.push(`theme.art.motifs not found: ${unknown.join(', ')}. Search names with: node themes.mjs motifs <word>`);
+    }
+  }
   if (cfg.theme?.type && !TYPES.includes(cfg.theme.type)) errs.push(`theme.type "${cfg.theme.type}" is not one of ${TYPES.join(', ')}`);
   for (const t of cfg.targets || []) if (!SPECS.targets[t]) errs.push(`unknown target "${t}" (known: ${Object.keys(SPECS.targets).join(', ')})`);
   if (errs.length) throw new Error('screenshots.json:\n  - ' + errs.join('\n  - '));
@@ -114,8 +156,12 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     type: cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold'),
     seed: cfg.theme.seed ?? [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7),
     index,
+    art: cfg.theme.art ? {
+      ...cfg.theme.art,
+      motifs: (cfg.theme.art.motifs || []).map((m) => (cfg.theme.art.custom || {})[m] ?? icons()[m]).filter(Boolean),
+    } : null,
     // Art needs room to be seen, so every direction except the plain one draws the device a little smaller.
-    deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? ({ spotlight: 1, editorial: 0.94 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
+    deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
     eyebrow: pick(s.eyebrow, locale, base) ?? '',
     font: { family: cfg.theme.font?.family ?? null, faces: fontFaces, headlineWeight: cfg.theme.font?.headlineWeight ?? ({ calm: 600, serif: 600 }[cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold')] ?? 800) },
     headline: pick(s.headline, locale, base),

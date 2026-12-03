@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadConfig, resolveSlide, slidesFor, droppedFor, SPECS, ROOT, STYLES } from './lib/deck.mjs';
+import { loadConfig, resolveSlide, slidesFor, droppedFor, SPECS, ROOT, STYLES, expandTheme } from './lib/deck.mjs';
 import { launch } from './lib/browser.mjs';
 import { opaque } from './lib/png.mjs';
 
@@ -39,17 +39,18 @@ await page.goto(url(path.join(ROOT, 'renderer', 'slide.html')));
 
 // --board [a,b,c]: the first three slides in several art directions on one image, for choosing a direction by eye.
 if (args.board) {
-  const styles = args.board === true || args.board === 'all' ? STYLES : String(args.board).split(',').filter((x) => STYLES.includes(x));
+  const styles = args.board === true || args.board === 'all' ? STYLES : String(args.board).split(',').map((x) => x.trim()).filter((x) => STYLES.includes(x) || cfg.__themes[x]);
   const target = targets.find((t) => !SPECS.targets[t].kind);
   const size = SPECS.targets[target].sizes[0], locale = locales[0];
   const dir = path.join(out, 'board');
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  const keep = { style: cfg.theme.style, type: cfg.theme.type };
+  const keepTheme = cfg.theme;
   const cells = [];
   for (const style of styles) {
-    cfg.theme.style = style;
-    if (style === 'editorial' && !keep.type) delete cfg.theme.type;
+    // Each candidate brings its own type, alignment and art; only the app's brand, font and seed carry over.
+    const { type, align, deviceScale, art, ...own } = cfg.__rawTheme;
+    cfg.theme = expandTheme({ ...own, style }, cfg.__themes);
     await page.setViewportSize({ width: size.w, height: size.h });
     const shots = [];
     for (let i = 0; i < Math.min(3, slidesFor(cfg, target).length); i++) {
@@ -63,7 +64,7 @@ if (args.board) {
     }
     cells.push({ style, shots });
   }
-  Object.assign(cfg.theme, keep);
+  cfg.theme = keepTheme;
   const th = 430, tw = Math.round((th * size.w) / size.h), cols = Math.min(3, cells.length);
   const cellW = tw * 3 + 16 * 2 + 40, rows = Math.ceil(cells.length / cols);
   await page.setViewportSize({ width: cols * cellW + 40, height: rows * (th + 96) + 40 });

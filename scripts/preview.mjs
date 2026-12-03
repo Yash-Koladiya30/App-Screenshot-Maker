@@ -39,7 +39,8 @@ const server = http.createServer(async (req, res) => {
       const cfg = loadConfig(file);
       const targets = [...cfg.targets, ...(cfg.featureGraphic ? ['feature-graphic'] : [])].filter((t, i, a) => a.indexOf(t) === i);
       return json(res, 200, {
-        mtime: fs.statSync(file).mtimeMs, theme: cfg.theme, locales: cfg.locales,
+        mtime: fs.statSync(file).mtimeMs, theme: { ...cfg.theme, style: cfg.__rawTheme.style ?? 'spotlight' }, locales: cfg.locales,
+        styles: [...STYLES.map((id) => ({ id, name: id + ' (plain direction)' })), ...Object.values(cfg.__themes).map((t) => ({ id: t.id, name: `${t.name} · ${(t.categories || []).join(', ')}`, idea: t.idea }))],
         targets: targets.map((t) => ({ id: t, label: SPECS.targets[t].label, size: SPECS.targets[t].sizes[0], count: slidesFor(cfg, t).length })),
         slides: cfg.slides.map((s) => ({ id: s.id, layout: s.layout, tone: s.tone, headline: s.headline, sub: s.sub })),
       });
@@ -53,6 +54,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/save' && req.method === 'POST') {
       const patch = await body(req);
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (patch.themeSwitch) for (const k of ['type', 'align', 'deviceScale', 'art']) delete cfg.theme[k];
       if (patch.theme) Object.assign(cfg.theme, patch.theme);
       if (patch.slide) {
         const s = cfg.slides.find((x) => x.id === patch.slide.id);
@@ -98,7 +100,7 @@ server.listen(port, host, () => {
   console.log('This page works only while this command is running. Press Ctrl+C to stop it.');
 });
 
-const STYLE_OPTIONS = STYLES.map((x) => `<option>${x}</option>`).join('');
+
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>App Screenshot Maker by Yash Koladiya</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;background:#f3f3f5;color:#111}
@@ -114,7 +116,7 @@ button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}but
 .card .n{display:flex;justify-content:space-between;margin-top:10px;color:#666;font-size:12px}
 #msg{color:#666;white-space:pre-wrap;padding:0 20px 20px;font:12px/1.5 ui-monospace,monospace}
 </style></head><body>
-<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Language <select id="locale"></select></label><label>Style <select id="style">${STYLE_OPTIONS}</select></label><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
+<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Language <select id="locale"></select></label><label>Theme <input id="style" list="themes" placeholder="search themes" style="width:190px"><datalist id="themes"></datalist></label><span id="idea" style="color:#777;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
 <div id="row"></div><div id="msg"></div>
 <script>
 const $=(s)=>document.querySelector(s);let deck,target,locale,seen=0;
@@ -125,7 +127,7 @@ async function load(force){
   const d=await api('/api/deck');if(d.error){$('#msg').textContent=d.error;return}
   if(!force&&d.mtime===seen)return;seen=d.mtime;deck=d;target=deck.targets.find(t=>t.id===target)?target:deck.targets[0].id;draw()}
 function draw(){
-  locale=deck.locales.includes(locale)?locale:deck.locales[0];$('#locale').innerHTML=deck.locales.map(l=>'<option'+(l===locale?' selected':'')+'>'+l+'</option>').join('');$('#state').textContent='';$('#style').value=deck.theme.style||'spotlight';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
+  locale=deck.locales.includes(locale)?locale:deck.locales[0];$('#locale').innerHTML=deck.locales.map(l=>'<option'+(l===locale?' selected':'')+'>'+l+'</option>').join('');$('#state').textContent='';$('#themes').innerHTML=deck.styles.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');if(document.activeElement!==$('#style'))$('#style').value=deck.theme.style||'spotlight';$('#idea').textContent=(deck.styles.find(x=>x.id===deck.theme.style)||{}).idea||'';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
   $('#tabs').innerHTML=deck.targets.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===target?'on':'')+'">'+t.label+'</button>').join(' ');
   const t=deck.targets.find(x=>x.id===target),h=t.id==='feature-graphic'?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
   const row=$('#row');row.style.setProperty('--cw',w+'px');row.style.setProperty('--ch',h+'px');row.innerHTML='';
@@ -144,7 +146,7 @@ function draw(){
     row.append(c)}}
 $('#tabs').onclick=(e)=>{if(e.target.dataset.t){target=e.target.dataset.t;draw()}};
 $('#locale').onchange=(e)=>{locale=e.target.value;draw()};
-$('#style').onchange=(e)=>save({theme:{style:e.target.value}});
+$('#style').onchange=(e)=>{if(deck.styles.some(x=>x.id===e.target.value))save({theme:{style:e.target.value},themeSwitch:true})};
 $('#brand').onchange=(e)=>save({theme:{brand:e.target.value.toUpperCase()}});
 $('#export').onclick=async()=>{$('#msg').textContent='exporting...';const r=await api('/api/export',{});$('#msg').textContent=r.log||r.error};
 load();setInterval(load,1500);

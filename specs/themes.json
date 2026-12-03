@@ -1,0 +1,3374 @@
+{
+ "_about": "Ready-made themes. Each pairs a base direction with a subject scene and motifs. Add your own with themes.mjs add.",
+ "themes": {
+  "open-road": {
+   "name": "Open road",
+   "categories": [
+    "automotive",
+    "travel"
+   ],
+   "keywords": [
+    "car",
+    "driving",
+    "road",
+    "trip",
+    "vehicle",
+    "drive"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "road",
+    "motifs": [
+     "car",
+     "fuel",
+     "gauge",
+     "key-round",
+     "map-pin"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A road runs to a low sun on the horizon and the phone stands in the lane, with car, fuel and gauge marks pulled over on the verges."
+  },
+  "garage-blueprint": {
+   "name": "Garage blueprint",
+   "categories": [
+    "automotive"
+   ],
+   "keywords": [
+    "car",
+    "maintenance",
+    "service",
+    "repair",
+    "garage",
+    "mechanic"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "wrench",
+     "car-front",
+     "gauge",
+     "drill",
+     "hammer"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A workshop drawing: measured grid, registration marks and a column of tools down each side, as if the app were a part on the bench."
+  },
+  "dashboard-dials": {
+   "name": "Dashboard dials",
+   "categories": [
+    "automotive"
+   ],
+   "keywords": [
+    "car",
+    "speed",
+    "performance",
+    "telemetry",
+    "racing",
+    "obd"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "gauge",
+     "circle-gauge",
+     "fuel",
+     "thermometer",
+     "zap"
+    ],
+    "mode": "orbit"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "The phone sits in the centre of an instrument cluster: tick-marked dials ring it and a needle sweeps toward the headline."
+  },
+  "ev-charge": {
+   "name": "Charge lines",
+   "categories": [
+    "automotive"
+   ],
+   "keywords": [
+    "electric",
+    "ev",
+    "charging",
+    "battery",
+    "station"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "circuit",
+    "motifs": [
+     "battery-charging",
+     "plug",
+     "zap",
+     "car",
+     "map-pin"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Charging traces run like wiring across the dark ground, with plugs and bolts lighting up where the lines meet."
+  },
+  "fleet-route": {
+   "name": "Fleet route",
+   "categories": [
+    "automotive",
+    "delivery",
+    "field-work"
+   ],
+   "keywords": [
+    "fleet",
+    "truck",
+    "logistics",
+    "dispatch",
+    "route",
+    "tracking"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "route",
+    "motifs": [
+     "truck",
+     "route",
+     "map-pin",
+     "package",
+     "clipboard-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A dashed route winds between two pins on a street map, with trucks and parcels along the way."
+  },
+  "parking-lot": {
+   "name": "Parking bays",
+   "categories": [
+    "automotive",
+    "utilities"
+   ],
+   "keywords": [
+    "parking",
+    "park",
+    "meter",
+    "garage",
+    "spot"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "court",
+    "motifs": [
+     "parking-meter",
+     "car-front",
+     "traffic-cone",
+     "ticket",
+     "map-pin"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Painted bay lines seen from above, with cones and meters at the edges and the phone parked in the middle bay."
+  },
+  "garden-plate": {
+   "name": "Garden plate",
+   "categories": [
+    "food",
+    "health",
+    "habits"
+   ],
+   "keywords": [
+    "diet",
+    "nutrition",
+    "healthy",
+    "eating",
+    "meal",
+    "calories"
+   ],
+   "engine": "paper",
+   "art": {
+    "scene": "plate",
+    "motifs": [
+     "salad",
+     "apple",
+     "carrot",
+     "leaf",
+     "glass-water"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "A table seen from above: a wide plate under the phone, a small bowl beside it, and cut-paper greens around the rim."
+  },
+  "leafy-habit": {
+   "name": "Leafy habit",
+   "categories": [
+    "habits",
+    "health",
+    "food"
+   ],
+   "keywords": [
+    "diet",
+    "habit",
+    "healthy",
+    "routine",
+    "plant",
+    "based",
+    "vegan"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "leaves",
+    "motifs": [
+     "sprout",
+     "apple",
+     "carrot",
+     "glass-water",
+     "check-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Paper leaves grow in from both sides as if the habit were a plant, with small fruit and a water glass among them."
+  },
+  "calorie-rings": {
+   "name": "Calorie rings",
+   "categories": [
+    "health",
+    "fitness",
+    "food"
+   ],
+   "keywords": [
+    "calories",
+    "macros",
+    "tracker",
+    "nutrition",
+    "goals"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "flame",
+     "apple",
+     "beef",
+     "wheat",
+     "droplet"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Activity-style rings turn behind the phone, a needle points at today's number."
+  },
+  "fasting-clock": {
+   "name": "Fasting clock",
+   "categories": [
+    "health",
+    "habits"
+   ],
+   "keywords": [
+    "fasting",
+    "intermittent",
+    "timer",
+    "window"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "timer",
+     "utensils",
+     "moon",
+     "sun",
+     "glass-water"
+    ],
+    "mode": "orbit"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "A clock face with tick marks; sun, moon and plate marks sit on the ring where eating and fasting hours fall."
+  },
+  "kitchen-tiles": {
+   "name": "Kitchen tiles",
+   "categories": [
+    "food",
+    "home"
+   ],
+   "keywords": [
+    "recipes",
+    "cooking",
+    "kitchen",
+    "meal",
+    "plan"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "tiles",
+    "motifs": [
+     "chef-hat",
+     "cooking-pot",
+     "utensils",
+     "egg",
+     "wheat"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A diamond-tiled kitchen floor in brand shades with pots, a chef hat and ingredients set around the phone."
+  },
+  "recipe-card": {
+   "name": "Recipe card",
+   "categories": [
+    "food"
+   ],
+   "keywords": [
+    "recipes",
+    "cookbook",
+    "baking",
+    "ingredients"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "chef-hat",
+     "egg",
+     "milk",
+     "wheat",
+     "cherry"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "A cookbook page: hairline frame, serif title, folio number, and a column of ingredient marks in the margins."
+  },
+  "market-stall": {
+   "name": "Market stall",
+   "categories": [
+    "food",
+    "shopping"
+   ],
+   "keywords": [
+    "grocery",
+    "groceries",
+    "shopping",
+    "list",
+    "supermarket"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "shopping-cart",
+     "apple",
+     "carrot",
+     "milk",
+     "fish"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Bold poster shapes like market signage, with produce and a trolley tumbling around the phone."
+  },
+  "coffee-rings": {
+   "name": "Coffee rings",
+   "categories": [
+    "food"
+   ],
+   "keywords": [
+    "coffee",
+    "cafe",
+    "loyalty",
+    "tea",
+    "drinks"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bubbles",
+    "motifs": [
+     "coffee",
+     "cup-soda",
+     "milk",
+     "cake",
+     "heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "left",
+   "idea": "Soft cup rings and steam bubbles on the table, with cups and a slice of cake nearby."
+  },
+  "pizza-night": {
+   "name": "Pizza night",
+   "categories": [
+    "food",
+    "delivery"
+   ],
+   "keywords": [
+    "pizza",
+    "restaurant",
+    "order",
+    "takeaway"
+   ],
+   "engine": "rays",
+   "art": {
+    "motifs": [
+     "pizza",
+     "utensils",
+     "flame",
+     "cup-soda",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "A sunburst like a pizzeria sign, slices and flames flying out from behind the phone."
+  },
+  "delivery-dash": {
+   "name": "Delivery dash",
+   "categories": [
+    "delivery",
+    "food"
+   ],
+   "keywords": [
+    "delivery",
+    "courier",
+    "order",
+    "tracking",
+    "fast"
+   ],
+   "engine": "bands",
+   "art": {
+    "scene": "route",
+    "motifs": [
+     "package",
+     "truck",
+     "map-pin",
+     "timer",
+     "navigation"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Speed bands cross a dashed route between two pins: the order is already moving."
+  },
+  "water-drops": {
+   "name": "Water drops",
+   "categories": [
+    "health",
+    "habits"
+   ],
+   "keywords": [
+    "water",
+    "hydration",
+    "drink",
+    "reminder"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "waves",
+    "motifs": [
+     "droplet",
+     "glass-water",
+     "cup-soda",
+     "check-check",
+     "bell"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Layered water rises behind the phone with drops and glasses floating up through it."
+  },
+  "sunrise-routine": {
+   "name": "Sunrise routine",
+   "categories": [
+    "habits",
+    "productivity"
+   ],
+   "keywords": [
+    "morning",
+    "routine",
+    "habits",
+    "daily",
+    "planner"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "horizon",
+    "motifs": [
+     "sunrise",
+     "alarm-clock",
+     "coffee",
+     "check-check",
+     "list-checks"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "A huge half-sun on a flat horizon: the day starting, with an alarm clock, a coffee and a row of ticks."
+  },
+  "streak-calendar": {
+   "name": "Streak calendar",
+   "categories": [
+    "habits",
+    "productivity"
+   ],
+   "keywords": [
+    "habit",
+    "tracker",
+    "streak",
+    "daily",
+    "goals"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "calendar",
+    "motifs": [
+     "flame",
+     "check-check",
+     "trophy",
+     "target",
+     "calendar-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A month of rounded squares with a filled run of days ending in a bright one: the streak made visible."
+  },
+  "paper-hills": {
+   "name": "Paper hills",
+   "categories": [
+    "habits",
+    "journaling",
+    "wellbeing"
+   ],
+   "keywords": [
+    "journal",
+    "mood",
+    "gratitude",
+    "reflection",
+    "diary"
+   ],
+   "engine": "paper",
+   "art": {
+    "motifs": [
+     "notebook-pen",
+     "heart",
+     "sun",
+     "leaf"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Layered cut-paper hills and a paper sun; the phone rests in the valley like a notebook left open outdoors."
+  },
+  "night-sky": {
+   "name": "Night sky",
+   "categories": [
+    "health",
+    "meditation"
+   ],
+   "keywords": [
+    "sleep",
+    "bedtime",
+    "dream",
+    "rest",
+    "tracker"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "stars",
+    "motifs": [
+     "moon",
+     "bed",
+     "alarm-clock",
+     "cloud-rain",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "A dark sky of small stars and a crescent, with sleep marks drifting like constellations."
+  },
+  "calm-waves": {
+   "name": "Calm waves",
+   "categories": [
+    "meditation",
+    "wellbeing"
+   ],
+   "keywords": [
+    "meditation",
+    "breathing",
+    "calm",
+    "mindfulness",
+    "relax"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "waves",
+    "motifs": [
+     "flower-2",
+     "wind",
+     "heart",
+     "sun"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Slow layered waves and nothing else: a breath in and a breath out behind the phone."
+  },
+  "zen-arch": {
+   "name": "Zen arch",
+   "categories": [
+    "meditation",
+    "wellbeing"
+   ],
+   "keywords": [
+    "yoga",
+    "meditation",
+    "wellness",
+    "spa"
+   ],
+   "engine": "arch",
+   "art": {
+    "motifs": [
+     "flower-2",
+     "leaf",
+     "sun",
+     "heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "serif",
+   "align": "center",
+   "idea": "A doorway arch with a small sun beside it, as if stepping into a quiet room."
+  },
+  "pulse-line": {
+   "name": "Pulse line",
+   "categories": [
+    "health",
+    "medical",
+    "fitness"
+   ],
+   "keywords": [
+    "heart",
+    "rate",
+    "health",
+    "monitor",
+    "vitals"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "pulse",
+    "motifs": [
+     "heart-pulse",
+     "activity",
+     "stethoscope",
+     "thermometer",
+     "pill"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A heartbeat trace runs across a faint chart grid behind the phone, with vital-sign marks beside it."
+  },
+  "clinic-clean": {
+   "name": "Clinic clean",
+   "categories": [
+    "medical",
+    "health"
+   ],
+   "keywords": [
+    "doctor",
+    "appointment",
+    "clinic",
+    "hospital",
+    "telehealth"
+   ],
+   "engine": "blob",
+   "art": {
+    "motifs": [
+     "stethoscope",
+     "hospital",
+     "pill",
+     "calendar-check",
+     "shield-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "left",
+   "idea": "One soft reassuring shape and a few clear medical marks: calm, not clinical."
+  },
+  "pill-box": {
+   "name": "Pill reminder",
+   "categories": [
+    "medical",
+    "health"
+   ],
+   "keywords": [
+    "medication",
+    "pills",
+    "reminder",
+    "pharmacy",
+    "dose"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "calendar",
+    "motifs": [
+     "pill",
+     "alarm-clock",
+     "bell",
+     "check-check",
+     "syringe"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A week-by-week grid like a pill organiser with some days done, and reminder bells at the edge."
+  },
+  "gym-bands": {
+   "name": "Gym bands",
+   "categories": [
+    "fitness",
+    "sports"
+   ],
+   "keywords": [
+    "gym",
+    "workout",
+    "training",
+    "strength",
+    "lifting"
+   ],
+   "engine": "bands",
+   "art": {
+    "motifs": [
+     "dumbbell",
+     "weight",
+     "flame",
+     "timer",
+     "trophy"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Diagonal speed bands with plates and dumbbells thrown across them: effort you can feel."
+  },
+  "run-track": {
+   "name": "Run track",
+   "categories": [
+    "fitness",
+    "sports"
+   ],
+   "keywords": [
+    "running",
+    "run",
+    "jog",
+    "marathon",
+    "pace"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "track",
+    "motifs": [
+     "footprints",
+     "timer",
+     "flame",
+     "medal",
+     "heart-pulse"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Track lanes sweep round the corner under the phone, one lane lit in the accent colour."
+  },
+  "trail-contours": {
+   "name": "Trail contours",
+   "categories": [
+    "fitness",
+    "travel",
+    "maps"
+   ],
+   "keywords": [
+    "hiking",
+    "trail",
+    "outdoor",
+    "trek",
+    "walk"
+   ],
+   "engine": "contour",
+   "art": {
+    "motifs": [
+     "mountain",
+     "tent",
+     "footprints",
+     "compass",
+     "trees"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Map contour lines climb toward a peak off-canvas, with a tent, a compass and boot prints on the slope."
+  },
+  "summit": {
+   "name": "Summit",
+   "categories": [
+    "fitness",
+    "travel"
+   ],
+   "keywords": [
+    "climbing",
+    "mountain",
+    "ski",
+    "snow",
+    "outdoor"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "mountains",
+    "motifs": [
+     "mountain",
+     "snowflake",
+     "flag",
+     "compass",
+     "binoculars"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Three paper ranges and a small sun; the phone stands in front like a climber on the ridge."
+  },
+  "cycle-lanes": {
+   "name": "Cycle lanes",
+   "categories": [
+    "fitness",
+    "sports"
+   ],
+   "keywords": [
+    "cycling",
+    "ride",
+    "route",
+    "commute"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "route",
+    "motifs": [
+     "gauge",
+     "route",
+     "timer",
+     "mountain",
+     "flame"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A dashed ride route across a street grid with speed and climb marks along it."
+  },
+  "yoga-flow": {
+   "name": "Yoga flow",
+   "categories": [
+    "fitness",
+    "wellbeing"
+   ],
+   "keywords": [
+    "yoga",
+    "stretch",
+    "pilates",
+    "flexibility"
+   ],
+   "engine": "blob",
+   "art": {
+    "motifs": [
+     "flower-2",
+     "heart",
+     "sun",
+     "leaf",
+     "timer"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "One soft organic shape, like a mat seen from above, and a few gentle marks."
+  },
+  "team-pitch": {
+   "name": "Team pitch",
+   "categories": [
+    "sports"
+   ],
+   "keywords": [
+    "football",
+    "soccer",
+    "team",
+    "league",
+    "score"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "field",
+    "motifs": [
+     "trophy",
+     "medal",
+     "flag",
+     "timer",
+     "users"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Mown pitch stripes and a centre circle seen from the stands, with trophies and flags at the touchline."
+  },
+  "court-lines": {
+   "name": "Court lines",
+   "categories": [
+    "sports"
+   ],
+   "keywords": [
+    "basketball",
+    "tennis",
+    "court",
+    "training"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "court",
+    "motifs": [
+     "volleyball",
+     "trophy",
+     "timer",
+     "target",
+     "medal"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Painted court lines from above; the phone stands on the centre circle."
+  },
+  "scoreboard": {
+   "name": "Scoreboard",
+   "categories": [
+    "sports",
+    "games"
+   ],
+   "keywords": [
+    "scores",
+    "live",
+    "results",
+    "fantasy",
+    "betting"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "trophy",
+     "medal",
+     "timer",
+     "flag",
+     "chart-line"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A scoreboard grid with registration marks and a column of trophies and timers down each side."
+  },
+  "swim-lanes": {
+   "name": "Swim lanes",
+   "categories": [
+    "fitness",
+    "sports"
+   ],
+   "keywords": [
+    "swimming",
+    "pool",
+    "swim",
+    "laps"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "waves",
+    "motifs": [
+     "droplet",
+     "timer",
+     "medal",
+     "life-buoy",
+     "flame"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Pool water in layered waves with lap timers and a life ring floating at the edge."
+  },
+  "coin-stacks": {
+   "name": "Coin stacks",
+   "categories": [
+    "finance",
+    "budgeting"
+   ],
+   "keywords": [
+    "savings",
+    "money",
+    "budget",
+    "save",
+    "piggy"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "coins",
+    "motifs": [
+     "piggy-bank",
+     "coins",
+     "wallet",
+     "banknote",
+     "target"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Stacks of coins rise at both edges, the tallest capped in the accent colour, with a piggy bank and wallet above."
+  },
+  "growth-bars": {
+   "name": "Growth bars",
+   "categories": [
+    "finance",
+    "investing",
+    "business"
+   ],
+   "keywords": [
+    "invest",
+    "stocks",
+    "portfolio",
+    "growth",
+    "returns"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bars",
+    "motifs": [
+     "chart-line",
+     "landmark",
+     "coins",
+     "percent",
+     "target"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Columns climb from left to right behind the phone with a trend line over them; the last bar is the bright one."
+  },
+  "ledger-grid": {
+   "name": "Ledger grid",
+   "categories": [
+    "finance",
+    "business"
+   ],
+   "keywords": [
+    "accounting",
+    "invoice",
+    "expenses",
+    "bookkeeping",
+    "tax"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "receipt",
+     "calculator",
+     "banknote",
+     "landmark",
+     "clipboard-check"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A ledger: measured grid, registration marks and receipts and calculators filed down the margins."
+  },
+  "bank-editorial": {
+   "name": "Private bank",
+   "categories": [
+    "banking",
+    "finance"
+   ],
+   "keywords": [
+    "bank",
+    "banking",
+    "account",
+    "cards",
+    "premium"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "landmark",
+     "credit-card",
+     "shield-check",
+     "gem"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "Hairline frame, serif headline and a few discreet marks: a statement, not an advert."
+  },
+  "wallet-cards": {
+   "name": "Wallet cards",
+   "categories": [
+    "banking",
+    "finance",
+    "shopping"
+   ],
+   "keywords": [
+    "wallet",
+    "payments",
+    "pay",
+    "cards",
+    "transfer"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "credit-card",
+     "wallet",
+     "qr-code",
+     "hand-coins",
+     "shield-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Flat poster shapes like stacked cards, with payment marks around the phone."
+  },
+  "crypto-circuit": {
+   "name": "Crypto circuit",
+   "categories": [
+    "crypto",
+    "investing"
+   ],
+   "keywords": [
+    "crypto",
+    "bitcoin",
+    "trading",
+    "blockchain",
+    "wallet"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "circuit",
+    "motifs": [
+     "bitcoin",
+     "chart-line",
+     "shield-check",
+     "zap",
+     "coins"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Circuit traces with lit nodes cross the dark ground, with coins and charts at the junctions."
+  },
+  "split-bill": {
+   "name": "Split the bill",
+   "categories": [
+    "finance",
+    "social"
+   ],
+   "keywords": [
+    "split",
+    "bill",
+    "expenses",
+    "friends",
+    "share"
+   ],
+   "engine": "scatter",
+   "art": {
+    "motifs": [
+     "receipt",
+     "users",
+     "hand-coins",
+     "pizza",
+     "banknote"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "Paper confetti and receipts in the air: settling up as a small celebration."
+  },
+  "time-rings": {
+   "name": "Time rings",
+   "categories": [
+    "time-tracking",
+    "productivity"
+   ],
+   "keywords": [
+    "time",
+    "tracking",
+    "timer",
+    "hours",
+    "clock",
+    "timesheet"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "clock",
+     "timer",
+     "calendar-check",
+     "hourglass",
+     "check-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A clock face with tick marks behind the phone and a needle sweeping toward the headline: time, counted."
+  },
+  "site-contours": {
+   "name": "On-site contours",
+   "categories": [
+    "field-work",
+    "time-tracking"
+   ],
+   "keywords": [
+    "field",
+    "crew",
+    "site",
+    "gps",
+    "location",
+    "workers",
+    "construction"
+   ],
+   "engine": "contour",
+   "art": {
+    "motifs": [
+     "hard-hat",
+     "map-pin",
+     "clock",
+     "clipboard-check",
+     "truck"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Contour lines like a site survey, with hard hats, pins and clocks where the crew is working."
+  },
+  "shift-calendar": {
+   "name": "Shift calendar",
+   "categories": [
+    "time-tracking",
+    "business",
+    "field-work"
+   ],
+   "keywords": [
+    "shift",
+    "schedule",
+    "roster",
+    "rota",
+    "staff"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "calendar",
+    "motifs": [
+     "calendar-check",
+     "clock",
+     "users",
+     "bell",
+     "check-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A month grid with a run of filled days: the roster already planned."
+  },
+  "site-blueprint": {
+   "name": "Site blueprint",
+   "categories": [
+    "field-work",
+    "business"
+   ],
+   "keywords": [
+    "construction",
+    "jobs",
+    "inspection",
+    "work",
+    "orders"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "hard-hat",
+     "hammer",
+     "ruler",
+     "clipboard-check",
+     "truck"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "An engineer's drawing with tools and hard hats down the margins."
+  },
+  "warehouse-rows": {
+   "name": "Warehouse rows",
+   "categories": [
+    "business",
+    "field-work"
+   ],
+   "keywords": [
+    "inventory",
+    "warehouse",
+    "stock",
+    "barcode",
+    "scanning"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "shelves",
+    "motifs": [
+     "package",
+     "boxes",
+     "forklift",
+     "scan-line",
+     "clipboard-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Rows of shelves stacked with boxes in brand shades, a forklift and a scanner at the aisle end."
+  },
+  "focus-blocks": {
+   "name": "Focus blocks",
+   "categories": [
+    "productivity"
+   ],
+   "keywords": [
+    "tasks",
+    "todo",
+    "focus",
+    "planner",
+    "notes"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "list-checks",
+     "target",
+     "timer",
+     "check-check",
+     "lightbulb"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Confident poster geometry with ticks and targets: order made out of a messy day."
+  },
+  "kanban-columns": {
+   "name": "Kanban columns",
+   "categories": [
+    "productivity",
+    "business"
+   ],
+   "keywords": [
+    "project",
+    "kanban",
+    "team",
+    "tasks",
+    "board"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bars",
+    "motifs": [
+     "list-checks",
+     "users",
+     "flag",
+     "clipboard-check",
+     "target"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Columns of different heights like a board filling up, with ticks and flags around them."
+  },
+  "note-margins": {
+   "name": "Note margins",
+   "categories": [
+    "productivity",
+    "writing"
+   ],
+   "keywords": [
+    "notes",
+    "writing",
+    "docs",
+    "notebook",
+    "ideas"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "notebook-pen",
+     "pencil",
+     "lightbulb",
+     "library"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "A page with a hairline frame and pencil marks in the margins."
+  },
+  "mail-flight": {
+   "name": "Mail flight",
+   "categories": [
+    "productivity",
+    "business"
+   ],
+   "keywords": [
+    "email",
+    "inbox",
+    "mail",
+    "messages"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "clouds",
+    "motifs": [
+     "message-circle",
+     "bell",
+     "check-check",
+     "users",
+     "zap"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "left",
+   "idea": "Clouds and a low sun with messages flying through like paper planes."
+  },
+  "scan-grid": {
+   "name": "Scan grid",
+   "categories": [
+    "utilities",
+    "productivity"
+   ],
+   "keywords": [
+    "scanner",
+    "pdf",
+    "documents",
+    "ocr",
+    "qr"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "scan-line",
+     "qr-code",
+     "clipboard-check",
+     "image",
+     "check-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A measuring grid like a scanner bed, with scan lines and codes around the phone."
+  },
+  "vault": {
+   "name": "Vault",
+   "categories": [
+    "utilities",
+    "finance"
+   ],
+   "keywords": [
+    "password",
+    "security",
+    "vpn",
+    "privacy",
+    "authenticator"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "shield-check",
+     "key-round",
+     "scan-line",
+     "qr-code",
+     "bell"
+    ],
+    "mode": "orbit"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Concentric rings like a vault door with keys and shields set on the dial."
+  },
+  "code-circuit": {
+   "name": "Code circuit",
+   "categories": [
+    "developer"
+   ],
+   "keywords": [
+    "developer",
+    "code",
+    "api",
+    "terminal",
+    "git",
+    "devops"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "circuit",
+    "motifs": [
+     "code",
+     "zap",
+     "rocket",
+     "box",
+     "atom"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Traces and nodes on a dark board with code marks at the junctions."
+  },
+  "dev-blueprint": {
+   "name": "Dev blueprint",
+   "categories": [
+    "developer",
+    "utilities"
+   ],
+   "keywords": [
+    "developer",
+    "tools",
+    "monitoring",
+    "logs",
+    "database"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "code",
+     "box",
+     "boxes",
+     "rocket",
+     "gauge"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A systems diagram: grid, registration marks, and components down the margins."
+  },
+  "pixel-drop": {
+   "name": "Pixel drop",
+   "categories": [
+    "games"
+   ],
+   "keywords": [
+    "game",
+    "arcade",
+    "retro",
+    "pixel",
+    "puzzle"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "pixels",
+    "motifs": [
+     "gamepad-2",
+     "joystick",
+     "trophy",
+     "ghost",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "center",
+   "idea": "Blocks of pixels pile up from the bottom like a falling-block game, with pads and trophies above."
+  },
+  "arcade-burst": {
+   "name": "Arcade burst",
+   "categories": [
+    "games"
+   ],
+   "keywords": [
+    "game",
+    "casual",
+    "rewards",
+    "levels",
+    "fun"
+   ],
+   "engine": "rays",
+   "art": {
+    "motifs": [
+     "gamepad-2",
+     "trophy",
+     "crown",
+     "star",
+     "gift"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "A sunburst behind the phone with crowns, stars and trophies flying out: you just won."
+  },
+  "card-table": {
+   "name": "Card table",
+   "categories": [
+    "games"
+   ],
+   "keywords": [
+    "cards",
+    "board",
+    "game",
+    "poker",
+    "trivia",
+    "quiz"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "tiles",
+    "motifs": [
+     "dice-5",
+     "puzzle",
+     "crown",
+     "trophy",
+     "swords"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "A felt-like diamond pattern with dice and puzzle pieces scattered across it."
+  },
+  "quest-map": {
+   "name": "Quest map",
+   "categories": [
+    "games"
+   ],
+   "keywords": [
+    "rpg",
+    "adventure",
+    "quest",
+    "strategy"
+   ],
+   "engine": "contour",
+   "art": {
+    "motifs": [
+     "swords",
+     "crown",
+     "map",
+     "flag",
+     "ghost"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A fantasy map's contour lines with swords, flags and crowns marking the quest."
+  },
+  "confetti-party": {
+   "name": "Confetti party",
+   "categories": [
+    "events",
+    "social",
+    "kids"
+   ],
+   "keywords": [
+    "party",
+    "events",
+    "invite",
+    "celebration",
+    "birthday"
+   ],
+   "engine": "scatter",
+   "art": {
+    "motifs": [
+     "party-popper",
+     "cake",
+     "gift",
+     "ticket",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "Paper confetti everywhere and a cake, a gift and a popper going off behind the phone."
+  },
+  "ticket-stub": {
+   "name": "Ticket stub",
+   "categories": [
+    "events",
+    "travel"
+   ],
+   "keywords": [
+    "tickets",
+    "concert",
+    "cinema",
+    "booking",
+    "pass"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "ticket",
+    "motifs": [
+     "ticket",
+     "star",
+     "mic",
+     "clapperboard",
+     "map-pin"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "The whole image is a ticket: notched sides, a tear line and a barcode at the foot."
+  },
+  "stage-lights": {
+   "name": "Stage lights",
+   "categories": [
+    "events",
+    "music"
+   ],
+   "keywords": [
+    "concert",
+    "live",
+    "show",
+    "festival",
+    "nightlife"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "beams",
+    "motifs": [
+     "mic",
+     "guitar",
+     "drum",
+     "star",
+     "ticket"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "center",
+   "idea": "Stage beams cross from the top corners and pool on the floor under the phone."
+  },
+  "vinyl": {
+   "name": "Vinyl",
+   "categories": [
+    "music"
+   ],
+   "keywords": [
+    "music",
+    "player",
+    "playlist",
+    "albums",
+    "streaming"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "disc-3",
+     "headphones",
+     "mic",
+     "guitar",
+     "radio"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Record grooves ring the phone like a turntable seen from above."
+  },
+  "halftone-pop": {
+   "name": "Halftone pop",
+   "categories": [
+    "music",
+    "social"
+   ],
+   "keywords": [
+    "music",
+    "podcast",
+    "radio",
+    "creator",
+    "youth"
+   ],
+   "engine": "dots",
+   "art": {
+    "motifs": [
+     "headphones",
+     "mic",
+     "radio",
+     "star",
+     "heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Print halftone dots growing from a corner with headphones and mics on top: a gig poster."
+  },
+  "studio-keys": {
+   "name": "Studio keys",
+   "categories": [
+    "music"
+   ],
+   "keywords": [
+    "piano",
+    "instrument",
+    "practice",
+    "lessons",
+    "tuner"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bars",
+    "motifs": [
+     "piano",
+     "guitar",
+     "drum",
+     "mic",
+     "headphones"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Columns like an equaliser rising behind the phone with instruments around it."
+  },
+  "film-strip": {
+   "name": "Film strip",
+   "categories": [
+    "photo-video",
+    "events"
+   ],
+   "keywords": [
+    "video",
+    "editor",
+    "movie",
+    "film",
+    "cinema",
+    "streaming"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "film",
+    "motifs": [
+     "clapperboard",
+     "film",
+     "video",
+     "star",
+     "tv"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "center",
+   "idea": "Sprocket-holed film edges run down both sides: the phone is the frame."
+  },
+  "darkroom": {
+   "name": "Darkroom",
+   "categories": [
+    "photo-video"
+   ],
+   "keywords": [
+    "photo",
+    "camera",
+    "editor",
+    "filters",
+    "gallery"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "camera",
+     "aperture",
+     "focus",
+     "image",
+     "palette"
+    ],
+    "mode": "orbit"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Aperture-like rings around the phone with camera and lens marks on the ring."
+  },
+  "gallery-wall": {
+   "name": "Gallery wall",
+   "categories": [
+    "photo-video",
+    "creative"
+   ],
+   "keywords": [
+    "art",
+    "gallery",
+    "portfolio",
+    "design",
+    "drawing"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "image",
+     "palette",
+     "brush",
+     "pen-tool",
+     "shapes"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "A gallery label: hairline frame, serif title, and tools in the margin."
+  },
+  "paint-blocks": {
+   "name": "Paint blocks",
+   "categories": [
+    "photo-video",
+    "education"
+   ],
+   "keywords": [
+    "drawing",
+    "paint",
+    "design",
+    "creative",
+    "color"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "palette",
+     "brush",
+     "paintbrush",
+     "pen-tool",
+     "swatch-book"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Big flat colour shapes like cut paper on a studio table, with brushes across them."
+  },
+  "book-shelves": {
+   "name": "Book shelves",
+   "categories": [
+    "reading",
+    "education"
+   ],
+   "keywords": [
+    "books",
+    "reading",
+    "library",
+    "ebook",
+    "audiobook"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "shelves",
+    "motifs": [
+     "book-open",
+     "library",
+     "headphones",
+     "star",
+     "lightbulb"
+    ],
+    "mode": "scatter"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "Rows of book spines in brand shades, one or two leaning, with the phone pulled from the shelf."
+  },
+  "front-page": {
+   "name": "Front page",
+   "categories": [
+    "news",
+    "reading"
+   ],
+   "keywords": [
+    "news",
+    "newspaper",
+    "articles",
+    "magazine",
+    "headlines"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "newspaper",
+     "globe",
+     "bell",
+     "star"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "A front page: hairline frame, serif headline, folio number."
+  },
+  "study-desk": {
+   "name": "Study desk",
+   "categories": [
+    "education"
+   ],
+   "keywords": [
+    "study",
+    "flashcards",
+    "exam",
+    "learn",
+    "school"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "calendar",
+    "motifs": [
+     "graduation-cap",
+     "book-open",
+     "pencil",
+     "lightbulb",
+     "trophy"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A study plan grid with a run of days done, and a cap, pencil and bulb around it."
+  },
+  "chalk-grid": {
+   "name": "Chalk grid",
+   "categories": [
+    "education"
+   ],
+   "keywords": [
+    "math",
+    "science",
+    "lessons",
+    "homework",
+    "tutor"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "calculator",
+     "sigma",
+     "atom",
+     "ruler",
+     "flask-conical"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Squared paper like a maths exercise book with formula marks around the phone."
+  },
+  "language-bubbles": {
+   "name": "Language bubbles",
+   "categories": [
+    "education",
+    "social"
+   ],
+   "keywords": [
+    "language",
+    "learning",
+    "translate",
+    "vocabulary",
+    "speak"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "languages",
+     "message-circle",
+     "globe",
+     "book-open",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Poster shapes like speech balloons with language marks between them."
+  },
+  "lab-bubbles": {
+   "name": "Lab bubbles",
+   "categories": [
+    "education"
+   ],
+   "keywords": [
+    "science",
+    "chemistry",
+    "lab",
+    "experiment",
+    "stem"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bubbles",
+    "motifs": [
+     "flask-conical",
+     "atom",
+     "microscope",
+     "dna",
+     "telescope"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Rising bubbles from a flask with atoms and a microscope among them."
+  },
+  "kids-paper": {
+   "name": "Kids paper",
+   "categories": [
+    "kids",
+    "education"
+   ],
+   "keywords": [
+    "kids",
+    "children",
+    "toddler",
+    "learning",
+    "games"
+   ],
+   "engine": "scatter",
+   "art": {
+    "motifs": [
+     "blocks",
+     "puzzle",
+     "star",
+     "rabbit",
+     "cat"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "Paper confetti, building blocks and friendly animals: a craft table after play."
+  },
+  "bedtime-stories": {
+   "name": "Bedtime stories",
+   "categories": [
+    "kids",
+    "reading"
+   ],
+   "keywords": [
+    "bedtime",
+    "stories",
+    "kids",
+    "night",
+    "lullaby"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "stars",
+    "motifs": [
+     "moon",
+     "book-open",
+     "star",
+     "rabbit",
+     "bed"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "A night sky with a crescent and small stars, a book and a rabbit drifting among them."
+  },
+  "baby-steps": {
+   "name": "Baby steps",
+   "categories": [
+    "parenting",
+    "health"
+   ],
+   "keywords": [
+    "baby",
+    "parenting",
+    "newborn",
+    "feeding",
+    "tracker"
+   ],
+   "engine": "blob",
+   "art": {
+    "motifs": [
+     "baby",
+     "milk",
+     "bed",
+     "heart",
+     "calendar-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "One soft shape like a blanket with a few gentle baby marks."
+  },
+  "family-home": {
+   "name": "Family home",
+   "categories": [
+    "parenting",
+    "home"
+   ],
+   "keywords": [
+    "family",
+    "chores",
+    "household",
+    "shared",
+    "calendar"
+   ],
+   "engine": "paper",
+   "art": {
+    "motifs": [
+     "users",
+     "calendar-check",
+     "heart",
+     "list-checks",
+     "sofa"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Cut-paper hills and a sun, with family marks in the sky: a calm household."
+  },
+  "paw-prints": {
+   "name": "Paw prints",
+   "categories": [
+    "home",
+    "health"
+   ],
+   "keywords": [
+    "pet",
+    "dog",
+    "cat",
+    "vet",
+    "walk"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "leaves",
+    "motifs": [
+     "paw-print",
+     "dog",
+     "cat",
+     "bone",
+     "heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "Leaves at the edges like a park, with paw prints, a bone and a dog crossing behind the phone."
+  },
+  "plant-shelf": {
+   "name": "Plant shelf",
+   "categories": [
+    "home",
+    "habits"
+   ],
+   "keywords": [
+    "plants",
+    "garden",
+    "watering",
+    "care"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "leaves",
+    "motifs": [
+     "sprout",
+     "flower-2",
+     "droplet",
+     "sun",
+     "trees"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Paper leaves grow in from both sides with a watering drop and a sun."
+  },
+  "room-tiles": {
+   "name": "Room tiles",
+   "categories": [
+    "home",
+    "real-estate"
+   ],
+   "keywords": [
+    "interior",
+    "design",
+    "furniture",
+    "decor",
+    "room"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "tiles",
+    "motifs": [
+     "sofa",
+     "lamp",
+     "bath",
+     "ruler",
+     "paintbrush"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "left",
+   "idea": "A patterned floor from above with furniture marks arranged around the phone."
+  },
+  "doorway": {
+   "name": "Doorway",
+   "categories": [
+    "real-estate",
+    "home"
+   ],
+   "keywords": [
+    "real",
+    "estate",
+    "property",
+    "rent",
+    "buy",
+    "homes"
+   ],
+   "engine": "arch",
+   "art": {
+    "motifs": [
+     "key-round",
+     "map-pin",
+     "landmark",
+     "sofa",
+     "heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "serif",
+   "align": "center",
+   "idea": "A tall arch like a front door with keys and a pin beside it."
+  },
+  "city-skyline": {
+   "name": "City skyline",
+   "categories": [
+    "real-estate",
+    "travel",
+    "business"
+   ],
+   "keywords": [
+    "city",
+    "property",
+    "apartments",
+    "urban",
+    "listings"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "skyline",
+    "motifs": [
+     "map-pin",
+     "key-round",
+     "landmark",
+     "train-front",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Two rows of buildings with lit windows along the bottom; the phone rises above the roofline."
+  },
+  "smart-home": {
+   "name": "Smart home",
+   "categories": [
+    "home",
+    "utilities"
+   ],
+   "keywords": [
+    "smart",
+    "home",
+    "iot",
+    "devices",
+    "automation"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "circuit",
+    "motifs": [
+     "lightbulb",
+     "plug",
+     "wifi",
+     "thermometer",
+     "lamp"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Wiring traces through the walls with bulbs and plugs where they end."
+  },
+  "toolbox": {
+   "name": "Toolbox",
+   "categories": [
+    "home",
+    "field-work"
+   ],
+   "keywords": [
+    "diy",
+    "repair",
+    "handyman",
+    "tools",
+    "services"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "hammer",
+     "wrench",
+     "drill",
+     "ruler",
+     "paintbrush"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A workshop drawing with tools hung down each side like a pegboard."
+  },
+  "laundry-bubbles": {
+   "name": "Laundry bubbles",
+   "categories": [
+    "home",
+    "delivery"
+   ],
+   "keywords": [
+    "laundry",
+    "cleaning",
+    "service",
+    "wash"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bubbles",
+    "motifs": [
+     "washing-machine",
+     "shirt",
+     "droplet",
+     "timer",
+     "check-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "left",
+   "idea": "Soap bubbles rising with shirts and a machine among them."
+  },
+  "boarding-pass": {
+   "name": "Boarding pass",
+   "categories": [
+    "travel"
+   ],
+   "keywords": [
+    "flight",
+    "flights",
+    "airline",
+    "booking",
+    "trip"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "ticket",
+    "motifs": [
+     "plane",
+     "luggage",
+     "map-pin",
+     "globe",
+     "ticket"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "The image is a boarding pass with notches, a tear line and a barcode; planes and luggage around it."
+  },
+  "cloud-hop": {
+   "name": "Cloud hop",
+   "categories": [
+    "travel"
+   ],
+   "keywords": [
+    "travel",
+    "flights",
+    "holiday",
+    "vacation",
+    "planner"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "clouds",
+    "motifs": [
+     "plane",
+     "luggage",
+     "sun",
+     "map",
+     "camera"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Clouds and a sun with a plane crossing behind the phone."
+  },
+  "city-break": {
+   "name": "City break",
+   "categories": [
+    "travel"
+   ],
+   "keywords": [
+    "city",
+    "guide",
+    "tour",
+    "sightseeing",
+    "hotel"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "skyline",
+    "motifs": [
+     "map",
+     "camera",
+     "landmark",
+     "train-front",
+     "luggage"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A skyline along the bottom with a camera, a map and a train above the roofs."
+  },
+  "road-trip": {
+   "name": "Road trip",
+   "categories": [
+    "travel",
+    "maps"
+   ],
+   "keywords": [
+    "road",
+    "trip",
+    "journey",
+    "route",
+    "stops"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "road",
+    "motifs": [
+     "map",
+     "tent",
+     "camera",
+     "compass",
+     "signpost"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A road to the horizon with a signpost, a tent and a camera at the roadside."
+  },
+  "harbour": {
+   "name": "Harbour",
+   "categories": [
+    "travel",
+    "maps"
+   ],
+   "keywords": [
+    "boat",
+    "sailing",
+    "marine",
+    "cruise",
+    "ferry"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "waves",
+    "motifs": [
+     "sailboat",
+     "anchor",
+     "ship",
+     "compass",
+     "life-buoy"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Layered sea with a sailboat and an anchor riding the swell."
+  },
+  "transit-lines": {
+   "name": "Transit lines",
+   "categories": [
+    "maps",
+    "travel"
+   ],
+   "keywords": [
+    "transit",
+    "bus",
+    "train",
+    "metro",
+    "commute"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "route",
+    "motifs": [
+     "train-front",
+     "bus",
+     "tram-front",
+     "map-pin",
+     "timer"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A route line across a street grid with train, bus and tram marks at the stops."
+  },
+  "pin-map": {
+   "name": "Pin map",
+   "categories": [
+    "maps",
+    "utilities"
+   ],
+   "keywords": [
+    "map",
+    "navigation",
+    "places",
+    "nearby",
+    "gps"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "route",
+    "motifs": [
+     "map-pin",
+     "navigation",
+     "compass",
+     "signpost",
+     "binoculars"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Street grid, dashed route and two pins: you are here, it is there."
+  },
+  "camp-night": {
+   "name": "Camp night",
+   "categories": [
+    "travel"
+   ],
+   "keywords": [
+    "camping",
+    "outdoors",
+    "stargazing",
+    "caravan"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "stars",
+    "motifs": [
+     "tent",
+     "flame",
+     "moon",
+     "trees",
+     "binoculars"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "A star field and crescent with a tent and a campfire below."
+  },
+  "forecast": {
+   "name": "Forecast",
+   "categories": [
+    "weather"
+   ],
+   "keywords": [
+    "weather",
+    "forecast",
+    "rain",
+    "temperature",
+    "radar"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "clouds",
+    "motifs": [
+     "cloud-rain",
+     "sun",
+     "wind",
+     "umbrella",
+     "thermometer"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Layered clouds and a sun, with rain, wind and an umbrella passing through."
+  },
+  "storm-contours": {
+   "name": "Pressure lines",
+   "categories": [
+    "weather",
+    "maps"
+   ],
+   "keywords": [
+    "weather",
+    "radar",
+    "storm",
+    "wind",
+    "marine"
+   ],
+   "engine": "contour",
+   "art": {
+    "motifs": [
+     "wind",
+     "cloud-rain",
+     "snowflake",
+     "thermometer",
+     "compass"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Isobar-like contour lines with wind and rain marks riding them."
+  },
+  "shop-window": {
+   "name": "Shop window",
+   "categories": [
+    "shopping"
+   ],
+   "keywords": [
+    "shopping",
+    "store",
+    "fashion",
+    "deals",
+    "marketplace"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "shopping-bag",
+     "tag",
+     "gift",
+     "percent",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Poster shapes like a window display with bags, tags and gifts arranged in it."
+  },
+  "boutique": {
+   "name": "Boutique",
+   "categories": [
+    "fashion",
+    "shopping"
+   ],
+   "keywords": [
+    "fashion",
+    "clothes",
+    "style",
+    "outfit",
+    "luxury"
+   ],
+   "engine": "arch",
+   "art": {
+    "motifs": [
+     "shirt",
+     "gem",
+     "scissors",
+     "shopping-bag",
+     "heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "serif",
+   "align": "center",
+   "idea": "An arch like a fitting-room mirror with a few fine marks beside it."
+  },
+  "price-tags": {
+   "name": "Price tags",
+   "categories": [
+    "shopping"
+   ],
+   "keywords": [
+    "deals",
+    "coupons",
+    "cashback",
+    "offers",
+    "price"
+   ],
+   "engine": "dots",
+   "art": {
+    "motifs": [
+     "tag",
+     "percent",
+     "gift",
+     "shopping-cart",
+     "banknote"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Halftone dots like a sale flyer with tags and coupons on top."
+  },
+  "lookbook": {
+   "name": "Lookbook",
+   "categories": [
+    "fashion",
+    "shopping"
+   ],
+   "keywords": [
+    "fashion",
+    "lookbook",
+    "wardrobe",
+    "closet"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "shirt",
+     "gem",
+     "scissors",
+     "swatch-book"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "A magazine spread: frame, serif headline, folio, and garment marks in the margin."
+  },
+  "gift-wrap": {
+   "name": "Gift wrap",
+   "categories": [
+    "shopping",
+    "events"
+   ],
+   "keywords": [
+    "gifts",
+    "wishlist",
+    "registry",
+    "presents"
+   ],
+   "engine": "scatter",
+   "art": {
+    "motifs": [
+     "gift",
+     "heart",
+     "ribbon",
+     "star",
+     "cake"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "Paper confetti and ribbons with gifts tumbling around the phone."
+  },
+  "chat-bubbles": {
+   "name": "Chat bubbles",
+   "categories": [
+    "social"
+   ],
+   "keywords": [
+    "chat",
+    "messaging",
+    "messenger",
+    "community"
+   ],
+   "engine": "blob",
+   "art": {
+    "motifs": [
+     "message-circle",
+     "users",
+     "heart",
+     "bell",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A soft shape like a big speech balloon with smaller messages around it."
+  },
+  "match-spark": {
+   "name": "Match spark",
+   "categories": [
+    "dating",
+    "social"
+   ],
+   "keywords": [
+    "dating",
+    "match",
+    "love",
+    "meet"
+   ],
+   "engine": "blob",
+   "art": {
+    "motifs": [
+     "heart",
+     "message-circle",
+     "star",
+     "flame",
+     "hand-heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "center",
+   "idea": "A soft shape and hearts rising: a first good message."
+  },
+  "community-board": {
+   "name": "Community board",
+   "categories": [
+    "social",
+    "events"
+   ],
+   "keywords": [
+    "community",
+    "groups",
+    "neighbours",
+    "forum",
+    "clubs"
+   ],
+   "engine": "blocks",
+   "art": {
+    "motifs": [
+     "users",
+     "message-circle",
+     "flag",
+     "calendar-check",
+     "hand-heart"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Poster shapes like notices pinned to a board, with people and flags among them."
+  },
+  "creator-dots": {
+   "name": "Creator dots",
+   "categories": [
+    "social",
+    "photo-video"
+   ],
+   "keywords": [
+    "creator",
+    "influencer",
+    "content",
+    "video",
+    "shorts"
+   ],
+   "engine": "dots",
+   "art": {
+    "motifs": [
+     "video",
+     "heart",
+     "star",
+     "camera",
+     "mic"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Halftone dots and creator tools: a cover for a channel."
+  },
+  "charity-hands": {
+   "name": "Giving hands",
+   "categories": [
+    "social",
+    "business"
+   ],
+   "keywords": [
+    "charity",
+    "donation",
+    "volunteer",
+    "nonprofit"
+   ],
+   "engine": "paper",
+   "art": {
+    "motifs": [
+     "hand-heart",
+     "heart",
+     "ribbon",
+     "users",
+     "gift"
+    ],
+    "mode": "scatter"
+   },
+   "type": "calm",
+   "align": "center",
+   "idea": "Paper hills and a sun with hearts and helping hands in the sky."
+  },
+  "job-ladder": {
+   "name": "Career ladder",
+   "categories": [
+    "business",
+    "education"
+   ],
+   "keywords": [
+    "jobs",
+    "career",
+    "resume",
+    "hiring",
+    "recruitment"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bars",
+    "motifs": [
+     "briefcase",
+     "trophy",
+     "target",
+     "handshake",
+     "graduation-cap"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Columns step upward like a ladder with a briefcase and a trophy at the top."
+  },
+  "meeting-room": {
+   "name": "Meeting room",
+   "categories": [
+    "business",
+    "productivity"
+   ],
+   "keywords": [
+    "meetings",
+    "calendar",
+    "scheduling",
+    "video",
+    "calls"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "calendar",
+    "motifs": [
+     "video",
+     "users",
+     "calendar-check",
+     "bell",
+     "clock"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "A calendar grid with a booked run of slots and meeting marks around it."
+  },
+  "crm-orbit": {
+   "name": "Customer orbit",
+   "categories": [
+    "business"
+   ],
+   "keywords": [
+    "crm",
+    "sales",
+    "customers",
+    "leads",
+    "pipeline"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "rings",
+    "motifs": [
+     "users",
+     "handshake",
+     "target",
+     "chart-line",
+     "briefcase"
+    ],
+    "mode": "orbit"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Customers sit on rings around the phone like planets around a sun."
+  },
+  "legal-brief": {
+   "name": "Legal brief",
+   "categories": [
+    "business"
+   ],
+   "keywords": [
+    "legal",
+    "law",
+    "contracts",
+    "documents",
+    "sign"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "gavel",
+     "landmark",
+     "clipboard-check",
+     "shield-check"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "A formal page with frame and serif title, and a gavel in the margin."
+  },
+  "factory-line": {
+   "name": "Factory line",
+   "categories": [
+    "business",
+    "field-work"
+   ],
+   "keywords": [
+    "manufacturing",
+    "factory",
+    "production",
+    "quality"
+   ],
+   "engine": "grid",
+   "art": {
+    "motifs": [
+     "factory",
+     "forklift",
+     "package",
+     "clipboard-check",
+     "gauge"
+    ],
+    "mode": "border"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A process diagram with machines and gauges down the margins."
+  },
+  "farm-rows": {
+   "name": "Farm rows",
+   "categories": [
+    "business",
+    "field-work"
+   ],
+   "keywords": [
+    "farm",
+    "agriculture",
+    "crop",
+    "livestock"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "field",
+    "motifs": [
+     "tractor",
+     "wheat",
+     "sprout",
+     "sun",
+     "cloud-rain"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Striped fields from above with a tractor, wheat and weather marks."
+  },
+  "church-arch": {
+   "name": "Faith arch",
+   "categories": [
+    "social",
+    "reading"
+   ],
+   "keywords": [
+    "church",
+    "prayer",
+    "bible",
+    "faith",
+    "devotional"
+   ],
+   "engine": "arch",
+   "art": {
+    "motifs": [
+     "church",
+     "book-open",
+     "heart",
+     "cross",
+     "sun"
+    ],
+    "mode": "scatter"
+   },
+   "type": "serif",
+   "align": "center",
+   "idea": "A chapel arch with a small sun beside it and quiet marks around."
+  },
+  "civic": {
+   "name": "Civic",
+   "categories": [
+    "news",
+    "business"
+   ],
+   "keywords": [
+    "government",
+    "civic",
+    "voting",
+    "public",
+    "services"
+   ],
+   "engine": "editorial",
+   "art": {
+    "motifs": [
+     "vote",
+     "landmark",
+     "flag",
+     "globe"
+    ],
+    "mode": "border"
+   },
+   "type": "serif",
+   "align": "left",
+   "idea": "An official notice: frame, serif headline and civic marks in the margin."
+  },
+  "space-launch": {
+   "name": "Launch",
+   "categories": [
+    "developer",
+    "education",
+    "games"
+   ],
+   "keywords": [
+    "space",
+    "rocket",
+    "astronomy",
+    "launch",
+    "startup"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "stars",
+    "motifs": [
+     "rocket",
+     "satellite",
+     "telescope",
+     "atom",
+     "star"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "A star field with a rocket and a satellite passing behind the phone."
+  },
+  "energy-meter": {
+   "name": "Energy meter",
+   "categories": [
+    "utilities",
+    "home"
+   ],
+   "keywords": [
+    "energy",
+    "electricity",
+    "solar",
+    "bills",
+    "meter"
+   ],
+   "engine": "spotlight",
+   "art": {
+    "scene": "bars",
+    "motifs": [
+     "zap",
+     "lightbulb",
+     "plug",
+     "sun",
+     "gauge"
+    ],
+    "mode": "scatter"
+   },
+   "type": "bold",
+   "align": "left",
+   "idea": "Usage columns across the week with bolts and bulbs above them."
+  },
+  "rescue": {
+   "name": "Rescue",
+   "categories": [
+    "medical",
+    "utilities"
+   ],
+   "keywords": [
+    "emergency",
+    "safety",
+    "first",
+    "aid",
+    "sos",
+    "alert"
+   ],
+   "engine": "bands",
+   "art": {
+    "motifs": [
+     "siren",
+     "ambulance",
+     "life-buoy",
+     "bell",
+     "shield-check"
+    ],
+    "mode": "scatter"
+   },
+   "type": "caps",
+   "align": "left",
+   "idea": "Urgent diagonal bands with sirens and a life ring: help is fast."
+  }
+ }
+}

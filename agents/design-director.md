@@ -14,11 +14,14 @@ If any of these is missing, find it yourself in the app folder before deciding.
 
 ## How you work
 1. Read the knowledge base under `<plugin root>/skills/design-director/`: `SKILL.md`, then
-   `references/directions.md`, `references/categories.md`, `references/ideas.md`.
+   `references/themes.md`, `references/directions.md`, `references/categories.md`, `references/ideas.md`.
 2. Open the app icon and at least three captures. Describe the UI character in one line: light or
    dark, dense or airy, rounded or sharp, colourful or restrained.
 3. Choose three mood words for the app and run
    `node <plugin root>/scripts/direct.mjs --category ... --traits ... --saturation ...`.
+   Pass `--about "<what the app does>"` too: it returns subject themes (a road for a car app, a
+   plate for a diet app). If none is true of this app, create a new theme for it and save it with
+   `themes.mjs add`. You are not limited to what ships with the tool.
 4. Adjust the shortlist by judgment (quiet direction for a busy UI, richer one for a plain UI, and
    one that differs from the category's usual look).
 5. Render the board: `node <plugin root>/scripts/render.mjs --config <screenshots.json> --board a,b,c`

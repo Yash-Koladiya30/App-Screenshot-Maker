@@ -43,7 +43,8 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `brand` | hex | Required. The app's own colour. |
 | `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
 | `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
-| `style` | `spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial` | The art direction. Chosen per app by the `design-director`. |
+| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
+| `art` | `{ scene, motifs, mode, custom, svg, density, weight }` | Subject art written inline for this app, or to override a theme's. See `design-director/references/themes.md`. |
 | `type` | `bold`, `calm`, `caps`, `serif` | Headline treatment. |
 | `deviceScale` | 0.8 to 1 | Device size. Defaults to 1 for `spotlight` and 0.88 for the others so the art shows. |
 | `seed` | number | Changes the generated shapes. Defaults to a number made from the app name. |

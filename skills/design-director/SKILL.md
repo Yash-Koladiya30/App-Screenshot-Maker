@@ -10,6 +10,7 @@ evidence, and confirmed by looking at rendered candidates. Never reuse the last 
 never default to `spotlight` with dark, brand, light because it is first in the list.
 
 `$S` is `${CLAUDE_PLUGIN_ROOT}/scripts`. Knowledge lives beside this file:
+- `references/themes.md` - subject themes (a road for a car app, a plate for a diet app): how to find one among the 119 ready ones, and how to create and save a new one when none fits
 - `references/directions.md` - the twelve art directions, what each says, when it fails
 - `references/ideas.md` - a bank of screenshot ideas and how to build each one
 - `references/categories.md` - what shoppers expect in each app category, and how to stand apart
@@ -28,19 +29,30 @@ From `app-analysis`, `brand-theme` and the captures, write down:
 | Brand colour | hue, and how saturated (`theme.mjs`) |
 | What competitors do | the category's usual look (`references/categories.md`); if you can search the store, look at the top five |
 
-## 2. Shortlist
+## 2. Shortlist: subject first, then direction
+
+There are no fixed boundaries. The best set shows **what the app is about** in its background, so
+look for a subject theme first:
 
 ```bash
-node $S/direct.mjs --category <one or two> --traits <your 3 mood words> --saturation <0..1>
+node $S/direct.mjs --category <one or two> --about "<what the app does, in plain words>" --traits <your 3 mood words> --saturation <0..1>
 ```
 
-It scores every direction and returns three with reasons, plus the ones it ruled out. Adjust by
-judgment:
-- If the app's UI is already busy or colourful, prefer a quiet direction; the screen is the art.
-- If the UI is plain (lists, forms, numbers), a richer direction gives the set its character.
-- If every competitor uses the same look, the direction that still fits the mood but differs is worth a place on the shortlist.
-- A direction must be explainable in one sentence that mentions this app: "contour lines, because
-  the app is about where crews are on site". If the sentence would fit any app, pick again.
+It returns matching **themes** (ready pictures of a subject, with the idea behind each) and the
+ranked plain **directions**, with reasons. Then:
+
+1. If a theme's picture is true of this app, shortlist it.
+2. If none is, **make a new theme for this app** (`references/themes.md`, "Make a new theme") and
+   save it to the knowledge base with `themes.mjs add`. This is the normal path for any app with a
+   specific subject, not a last resort.
+3. Always put one plain direction on the shortlist too, so the comparison includes a quiet option.
+
+Adjust by judgment:
+- If the app's UI is already busy or colourful, prefer a quiet theme or plain direction; the screen is the art.
+- If the UI is plain (lists, forms, numbers), a richer theme gives the set its character.
+- If every competitor uses the same look, the option that still fits the mood but differs is worth a place.
+- A choice must be explainable in one sentence that mentions this app: "a clock face, because the
+  app counts hours on site". If the sentence would fit any app, pick again.
 
 ## 3. Look before deciding
 
@@ -48,7 +60,7 @@ The board is rendered from `app-screenshots/screenshots.json`, so that file must
 at least the first three slides (screens and captions). If it does not, write that draft now.
 
 ```bash
-node $S/render.mjs --config app-screenshots/screenshots.json --board <a>,<b>,<c>
+node $S/render.mjs --config app-screenshots/screenshots.json --board <theme or direction>,<b>,<c>
 ```
 
 Open `output/directions-<target>.png`: the first three screenshots in each candidate. Choose on
@@ -65,7 +77,7 @@ If none is right, change the shortlist or the tones and render the board again. 
 
 | decision | options | guide |
 |---|---|---|
-| `theme.style` | the chosen direction | from steps 2 and 3 |
+| `theme.style` | the chosen theme id or plain direction | from steps 2 and 3. The person can change it later in the editor's Theme box, or go back to `spotlight`, the plain default |
 | `theme.type` | `bold`, `calm`, `caps`, `serif` | match the app's voice: bold for confident utility, calm for wellbeing, caps for sport and tech, serif for editorial and premium |
 | `theme.align` | `left`, `center` | left reads as editorial and modern; centre as classic and balanced. Centre suits `arch`, `rays`, `paper` |
 | tone sequence | `dark`, `light`, `tint`, `brand` per slide | This is the one place tone order is decided. In priority order: (1) no two neighbours alike; (2) a `brand` or `tint` slide in position 1 or 2, because `dark` and `light` each vanish on one of the store's backgrounds; (3) position 1 should contrast with the app's own UI (light UI: `brand` or `dark`); (4) `brand` for at most a third; (5) the tones listed for a direction in `directions.md` are a starting palette, not a quota |
@@ -86,5 +98,6 @@ ideas from the bank you will use on which slide. Then compose.
 
 - The app's real screen stays the subject. Art supports it and never covers the part a headline talks about.
 - Colours come only from the app's brand. Art uses shades derived from it.
-- One direction per set. Do not mix `paper` slides with `grid` slides.
+- One theme or direction per set. Do not mix `paper` slides with `grid` slides.
+- Subject art must be true of the app and free of trademarks (no car makes, team crests, characters or logos).
 - No sparkle icons, emoji, purple or rainbow gradients, glass panels, 3D floating phones, fake badges or watermarks.

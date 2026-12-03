@@ -206,11 +206,42 @@ Every render also produces a hook preview: the first three at the size they appe
 
 The renderer warns when one of the first three has a headline that shrinks, runs past two lines or seven words, is too small to read at thumbnail size, repeats its neighbour's background, or is a feature list. Claude also prepares alternates of the first three, so you can run them as treatments in App Store product page optimisation or Play store listing experiments instead of guessing.
 
-### Every app gets its own look
+### Every app gets its own look, about its own subject
 
-A tool that gives every app the same layout on three background colours produces sets that look generated. This one decides the visual direction per app.
+A tool that gives every app the same layout on three background colours produces sets that look generated. This one decides the look per app, and the background shows **what the app is about**: a road and car marks for a driving app, a plate and leaves for a diet app, a clock face for a time tracker, stage beams for a ticketing app.
 
-**Twelve art directions**, all drawn from your brand colour, with shapes seeded from your app's name so two apps on the same direction still differ:
+<p align="center">
+  <img src="docs/images/themes.png" alt="Nine subject themes rendered on the same three screenshots: open road, leafy habit, time rings, stage lights, book shelves, growth bars, night sky, city skyline, pixel drop" width="100%">
+</p>
+
+**119 ready themes** across 40 kinds of app, each a written design idea, not a colour swap. A few:
+
+| Theme | The picture |
+|---|---|
+| `open-road` | A road runs to a low sun and the phone stands in the lane, car and fuel marks on the verges |
+| `garden-plate` | A table from above: a plate under the phone, a bowl beside it, cut-paper greens around the rim |
+| `time-rings` | A clock face with tick marks and a needle sweeping toward the headline |
+| `night-sky` | Small stars and a crescent, with sleep marks drifting like constellations |
+| `coin-stacks` | Coin stacks rise at both edges, the tallest capped in the accent colour |
+| `ticket-stub` | The whole image is a ticket: notched sides, a tear line, a barcode at the foot |
+| `book-shelves` | Rows of book spines in brand shades, one or two leaning |
+| `pixel-drop` | Pixel blocks pile up from the bottom like a falling-block game |
+
+```bash
+node scripts/themes.mjs search car maintenance      # themes that match what your app does
+node scripts/themes.mjs list --category food        # browse
+```
+
+**No fixed list.** Themes are built from 26 scenes, 2,177 subject icons, 12 base directions and free-form drawing, so the design director is not limited to what ships. When no ready theme is true of your app, it creates a new one for it, checks it on a direction board, and saves it to your knowledge base so the next app of that kind starts from it:
+
+```bash
+node scripts/themes.mjs motifs surf            # find motif names for a subject
+node scripts/themes.mjs add my-theme.json      # save a new theme for every project on this machine
+```
+
+**You stay in control.** Change the theme any time in the editor's Theme box, or go back to `spotlight`, the plain default. All colours still come from your brand.
+
+**Twelve base directions** sit under the themes and can be used on their own. All are drawn from your brand colour, with shapes seeded from your app's name so two apps on the same direction still differ:
 
 | Direction | Feels | Typical fit |
 |---|---|---|
@@ -388,7 +419,8 @@ You do not need these when using Claude, but every part also works alone.
 | `node scripts/temp.mjs save\|status\|diff\|restore` | Temporary code changes for capturing, restored exactly |
 | `node scripts/languages.mjs --project <app>` | Finds the app's languages and asks you to choose on a web page (`--detect` to only list) |
 | `node scripts/theme.mjs --project <app>` | Finds the brand colour, fonts and icon |
-| `node scripts/direct.mjs --category <c> --traits <a,b,c>` | Ranks the art directions for an app, with reasons |
+| `node scripts/direct.mjs --category <c> --about "<what the app does>"` | Ranks themes and directions for an app, with reasons |
+| `node scripts/themes.mjs list\|search\|show\|motifs\|scenes\|add\|remove` | Browse the theme library and add your own themes |
 | `bash scripts/capture-ios.sh --device "<simulator>" --bundle <id> --out <dir> -- <command>` | Captures iOS screens while `<command>` drives the app |
 | `bash scripts/capture-android.sh --serial <adb serial> --package <id> --out <dir> -- <command>` | Same for Android |
 | `node scripts/render.mjs --config <screenshots.json>` | Composes and exports. `--draft` for one size, `--target iphone`, `--slide 3`, `--board a,b,c` to compare directions |
@@ -460,4 +492,4 @@ Found a problem or want a framework supported? [Open an issue](https://github.co
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Motif icons are from [Lucide](https://lucide.dev) under the ISC licence; see [`renderer/motifs/LICENSE-lucide.txt`](renderer/motifs/LICENSE-lucide.txt).
