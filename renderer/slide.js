@@ -101,6 +101,8 @@
     stage.className = `${d.kind === 'feature' ? 'feature' : ''} type-${d.type || 'bold'} style-${d.style || 'spotlight'}`;
     const { W, H } = d;
     const u = d.kind === 'feature' ? H / 64 : Math.min(W, H * 0.66) / 100;
+    stage.dir = d.rtl ? 'rtl' : 'ltr';
+    stage.lang = d.lang || 'en';
     const set = (k, v) => stage.style.setProperty(k, v);
     set('--W', W + 'px'); set('--H', H + 'px'); set('--u', u + 'px'); set('--ts', 1);
     set('--bg', d.tone.bg); set('--fg', d.tone.fg); set('--accent', d.tone.accent); set('--muted', d.tone.muted);

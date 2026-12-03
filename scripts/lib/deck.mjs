@@ -75,20 +75,28 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   const slides = slidesFor(cfg, target);
   const s = slides[index];
   const problems = [];
+  const notes = [];
   const tones = buildTones(cfg.theme);
   const base = cfg.locales[0];
   const dir = captureDir(cfg, target, locale) || captureDir(cfg, target, base);
   const frame = cfg.theme.frame ?? 'device';
   const device = (name) => {
-    const f = findScreen(dir, name) || findScreen(captureDir(cfg, target, base), name);
+    let f = findScreen(captureDir(cfg, target, locale), name);
+    if (!f) {
+      f = findScreen(captureDir(cfg, target, base), name);
+      if (f && locale !== base) notes.push({ locale, kind: 'capture', name });
+    }
     if (!f) { problems.push(`missing capture "${name}" for ${target}/${locale} in ${dir ?? '(no captures path for this target)'}`); return null; }
     return { src: url(f), form: spec.form, frame, camera: spec.store === 'google-play' ? cfg.theme.camera ?? 'none' : 'none', finish: cfg.theme.finish ?? 'dark' };
   };
   const toDevices = (sl) => (sl.screens || []).map(device);
   const devices = toDevices(s);
   const prev = index > 0 ? slides[index - 1] : null;
-  const ghost = prev?.bleed && prev.layout === 'duo' ? { layout: 'duo', bleed: true, devices: toDevices(prev) } : null;
-  if (devices.includes(null) || ghost?.devices.includes(null)) return { data: null, problems };
+  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev) } : null;
+  if (locale !== base && cfg.locales.length > 1) {
+    for (const k of ['headline', 'sub']) if (s[k] && (typeof s[k] !== 'object' || !s[k][locale])) notes.push({ locale, kind: 'text', name: s.id ?? String(index + 1) });
+  }
+  if (devices.includes(null) || ghost?.devices.includes(null)) return { data: null, problems, notes };
   const fontFaces = (cfg.theme.font?.files || []).map((f) => ({
     url: url(path.resolve(cfg.__dir, f.path)), weight: String(f.weight ?? '400'), style: f.style ?? 'normal',
   }));
@@ -99,6 +107,8 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     layout: s.layout ?? (index === 0 ? 'hero' : 'device-bottom'),
     tone: tones[s.tone ?? 'dark'],
     align: s.align ?? cfg.theme.align ?? 'left',
+    rtl: ['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
+    lang: locale,
     decor: s.decor ?? cfg.theme.decor ?? 'halo',
     style: s.style ?? cfg.theme.style ?? 'spotlight',
     type: cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold'),
@@ -115,7 +125,8 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     },
     fit: s.fit ?? 'cut',
     rotate: s.rotate ?? 0,
-    bleed: !!s.bleed && index < slides.length - 1,
+    // In right-to-left stores the next image sits to the left, so a device running off the right edge would lead nowhere.
+    bleed: !!s.bleed && index < slides.length - 1 && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     devices, ghost,
     callouts: (s.callouts || []).map((c) => {
       const f = findScreen(dir, c.screen);
@@ -124,5 +135,5 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     }).filter(Boolean),
     chips: (pick(s.chips, locale, base) || []),
   };
-  return { data, problems };
+  return { data, problems, notes };
 }

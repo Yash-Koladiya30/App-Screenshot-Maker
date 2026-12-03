@@ -48,6 +48,9 @@ Skip capturing. Copy their images to `app-screenshots/captures/<family>/<locale>
   say so in one line and ask them to drop raw screenshots into `app-screenshots/captures/`. Do not
   invent screens.
 - Long builds are normal. Run them in the background and wait.
-- Finish by opening the overview images and telling them where the upload folders are, what you
-  left out, and how to open the editor:
+- If the app has more than one language, let them choose on the page:
+  `node PLUGIN_ROOT/scripts/languages.mjs --project .` (it opens in their browser and waits).
+- Finish by opening the overview images and telling them where the upload folders are and what you
+  left out. Then start the editor for them in the background, so it opens in their browser:
   `node PLUGIN_ROOT/scripts/preview.mjs --config app-screenshots/screenshots.json`
+  It runs only on their computer and only while that command is running.

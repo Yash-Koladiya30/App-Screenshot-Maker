@@ -85,6 +85,7 @@ if (args.board) {
 // previous viewport size can be captured.
 const settle = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const report = { out, files: [], warnings: [], errors: [], sheets: [], hooks: [] };
+const gaps = {};
 for (const target of targets) {
   const spec = SPECS.targets[target];
   const slides = slidesFor(cfg, target);
@@ -104,7 +105,8 @@ for (const target of targets) {
       const made = [];
       for (let i = 0; i < slides.length; i++) {
         if (only != null && only !== i) continue;
-        const { data, problems } = resolveSlide(cfg, target, locale, i, size, url);
+        const { data, problems, notes } = resolveSlide(cfg, target, locale, i, size, url);
+        if (si === 0) for (const n of notes) (gaps[`${target}|${n.locale}|${n.kind}`] ||= new Set()).add(n.name);
         if (si === 0) report.errors.push(...problems.map((p) => `${target}: ${p}`));
         if (!data) continue;
         const info = await page.evaluate((d) => window.renderSlide(d), data);
@@ -173,6 +175,13 @@ for (const target of targets) {
 }
 await browser.close();
 
+// One line per language and kind of gap, not one per slide.
+for (const [key, set] of Object.entries(gaps)) {
+  const [target, locale, kind] = key.split('|'), list = [...set].join(', ');
+  report.warnings.push(kind === 'capture'
+    ? `${target} ${locale}: no ${locale} capture for ${set.size} screen(s) (${list}); the ${cfg.locales[0]} screen is shown under the ${locale} caption. Capture the app in ${locale}.`
+    : `${target} ${locale}: ${set.size} slide(s) have no ${locale} caption (${list}); the ${cfg.locales[0]} text is used. Translate them.`);
+}
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(`rendered ${report.files.length} images -> ${out}`);
 for (const s of report.sheets) console.log('sheet  ' + s);

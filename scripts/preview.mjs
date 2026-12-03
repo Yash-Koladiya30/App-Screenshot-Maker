@@ -6,11 +6,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { freePort, openBrowser, lanAddresses } from './lib/open.mjs';
 import { loadConfig, resolveSlide, slidesFor, SPECS, ROOT, STYLES } from './lib/deck.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1] ?? true] : null)).filter(Boolean));
 const file = path.resolve(String(args.config || 'screenshots.json'));
-const port = Number(args.port || 4517);
+// --lan makes the page reachable from other devices on the same network (phone, second computer).
+const host = args.lan ? '0.0.0.0' : '127.0.0.1';
+const port = await freePort(Number(args.port || 4517), host);
 const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
 
 // Files the page may load: only ones the config itself points at.
@@ -54,7 +57,17 @@ const server = http.createServer(async (req, res) => {
       if (patch.slide) {
         const s = cfg.slides.find((x) => x.id === patch.slide.id);
         if (!s) return json(res, 404, { error: 'no such slide' });
-        for (const k of ['headline', 'sub', 'layout', 'tone']) if (k in patch.slide) s[k] = patch.slide[k];
+        const base = (cfg.locales || ['en'])[0], loc = patch.locale || base;
+        for (const k of ['layout', 'tone']) if (k in patch.slide) s[k] = patch.slide[k];
+        for (const k of ['headline', 'sub']) {
+          if (!(k in patch.slide)) continue;
+          // With several languages each caption is stored per language, so editing Spanish leaves English alone.
+          if ((cfg.locales || []).length > 1) {
+            const cur = s[k] && typeof s[k] === 'object' ? s[k] : { [base]: s[k] ?? '' };
+            cur[loc] = patch.slide[k];
+            s[k] = cur;
+          } else s[k] = patch.slide[k];
+        }
       }
       if (patch.move) {
         const i = cfg.slides.findIndex((x) => x.id === patch.move.id), j = i + patch.move.by;
@@ -76,7 +89,14 @@ const server = http.createServer(async (req, res) => {
     json(res, 500, { error: e.message });
   }
 });
-server.listen(port, '127.0.0.1', () => console.log(`App Screenshot Maker by Yash Koladiya - editor: http://127.0.0.1:${port}  (editing ${file})`));
+server.listen(port, host, () => {
+  const url = `http://127.0.0.1:${port}`;
+  const opened = args['no-open'] ? false : openBrowser(url);
+  console.log(`App Screenshot Maker by Yash Koladiya - editor: ${url}${opened ? '  (opened in your browser)' : ''}`);
+  console.log(`Editing ${file}`);
+  if (args.lan) for (const ip of lanAddresses()) console.log(`On another device on this network: http://${ip}:${port}`);
+  console.log('This page works only while this command is running. Press Ctrl+C to stop it.');
+});
 
 const STYLE_OPTIONS = STYLES.map((x) => `<option>${x}</option>`).join('');
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>App Screenshot Maker by Yash Koladiya</title>
@@ -94,18 +114,18 @@ button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}but
 .card .n{display:flex;justify-content:space-between;margin-top:10px;color:#666;font-size:12px}
 #msg{color:#666;white-space:pre-wrap;padding:0 20px 20px;font:12px/1.5 ui-monospace,monospace}
 </style></head><body>
-<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Style <select id="style">${STYLE_OPTIONS}</select></label><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
+<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Language <select id="locale"></select></label><label>Style <select id="style">${STYLE_OPTIONS}</select></label><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
 <div id="row"></div><div id="msg"></div>
 <script>
-const $=(s)=>document.querySelector(s);let deck,target,seen=0;
+const $=(s)=>document.querySelector(s);let deck,target,locale,seen=0;
 const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:undefined).then(r=>r.json());
 const save=async(b)=>{$('#state').textContent='saving';await api('/api/save',b);await load(true)};
-const text=(v)=>typeof v==='object'&&v?v[deck.locales[0]]??'':v??'';
+const text=(v)=>typeof v==='object'&&v?v[locale]??v[deck.locales[0]]??'':v??'';
 async function load(force){
   const d=await api('/api/deck');if(d.error){$('#msg').textContent=d.error;return}
   if(!force&&d.mtime===seen)return;seen=d.mtime;deck=d;target=deck.targets.find(t=>t.id===target)?target:deck.targets[0].id;draw()}
 function draw(){
-  $('#state').textContent='';$('#style').value=deck.theme.style||'spotlight';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
+  locale=deck.locales.includes(locale)?locale:deck.locales[0];$('#locale').innerHTML=deck.locales.map(l=>'<option'+(l===locale?' selected':'')+'>'+l+'</option>').join('');$('#state').textContent='';$('#style').value=deck.theme.style||'spotlight';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
   $('#tabs').innerHTML=deck.targets.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===target?'on':'')+'">'+t.label+'</button>').join(' ');
   const t=deck.targets.find(x=>x.id===target),h=t.id==='feature-graphic'?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
   const row=$('#row');row.style.setProperty('--cw',w+'px');row.style.setProperty('--ch',h+'px');row.innerHTML='';
@@ -118,11 +138,12 @@ function draw(){
       '<div class="r"><select data-k="layout">'+['hero','device-bottom','device-top','duo','list'].map(o=>'<option'+(o===(s.layout||(i?'device-bottom':'hero'))?' selected':'')+'>'+o+'</option>').join('')+'</select>'+
       '<select data-k="tone">'+['dark','light','tint','brand'].map(o=>'<option'+(o===(s.tone||'dark')?' selected':'')+'>'+o+'</option>').join('')+'</select></div>':'');
     const f=c.querySelector('iframe');
-    f.onload=async()=>{const r=await api('/api/slide?target='+t.id+'&i='+i);if(r.data)f.contentWindow.renderSlide(r.data);else $('#msg').textContent=(r.problems||[r.error]).join('\\n')};
-    if(s){c.querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>save({slide:{id:s.id,[e.dataset.k]:e.value}}));
+    f.onload=async()=>{const r=await api('/api/slide?target='+t.id+'&i='+i+'&locale='+locale);if(r.data)f.contentWindow.renderSlide(r.data);else $('#msg').textContent=(r.problems||[r.error]).join('\\n')};
+    if(s){c.querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>save({slide:{id:s.id,[e.dataset.k]:e.value},locale}));
       c.querySelectorAll('[data-m]').forEach(e=>e.onclick=(ev)=>{ev.preventDefault();save({move:{id:s.id,by:+e.dataset.m}})})}
     row.append(c)}}
 $('#tabs').onclick=(e)=>{if(e.target.dataset.t){target=e.target.dataset.t;draw()}};
+$('#locale').onchange=(e)=>{locale=e.target.value;draw()};
 $('#style').onchange=(e)=>save({theme:{style:e.target.value}});
 $('#brand').onchange=(e)=>save({theme:{brand:e.target.value.toUpperCase()}});
 $('#export').onclick=async()=>{$('#msg').textContent='exporting...';const r=await api('/api/export',{});$('#msg').textContent=r.log||r.error};

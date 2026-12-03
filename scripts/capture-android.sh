@@ -5,10 +5,12 @@
 #                      [--package com.example.app] [--reverse 3000,8080] [--night no|yes] -- <command...>
 #
 # <command> drives the app. Every line it prints containing  APP_SCREENSHOT <name>  saves <name>.png.
+# --locale es-ES sets the app's language (Android 13+; the app must support per-app languages or
+#   follow the device language).
 # --marker changes the word watched for (default APP_SCREENSHOT).
 # --reverse forwards the listed ports from the device to this machine (for a local backend).
 set -u
-SERIAL=""; OUT=""; PKG=""; REVERSE=""; NIGHT="no"; MARKER="APP_SCREENSHOT"
+SERIAL=""; OUT=""; PKG=""; REVERSE=""; NIGHT="no"; MARKER="APP_SCREENSHOT"; LOCALE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --serial) SERIAL="$2"; shift 2 ;;
@@ -17,6 +19,7 @@ while [ $# -gt 0 ]; do
     --reverse) REVERSE="$2"; shift 2 ;;
     --night) NIGHT="$2"; shift 2 ;;
     --marker) MARKER="$2"; shift 2 ;;
+    --locale) LOCALE="$2"; shift 2 ;;
     --) shift; break ;;
     *) echo "unknown option $1"; exit 2 ;;
   esac
@@ -46,6 +49,11 @@ demo network -e mobile show -e datatype none -e level 4 -e slot 0
 demo network -e wifi show -e level 4 -e fully true
 demo notifications -e visible false
 adb_ shell cmd uimode night "$NIGHT" >/dev/null 2>&1
+if [ -n "$LOCALE" ] && [ -n "$PKG" ]; then
+  # Per-app language (Android 13+). The app must already be installed for this to stick, so it is
+  # set again by the grant loop below once the build is on the device.
+  adb_ shell cmd locale set-app-locales "$PKG" --locales "$LOCALE" >/dev/null 2>&1 || true
+fi
 echo "device $SERIAL ready"
 [ $# -gt 0 ] || exit 0
 
@@ -57,6 +65,7 @@ if [ -n "$PKG" ]; then
         for p in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS READ_MEDIA_IMAGES READ_CONTACTS READ_CALENDAR; do
           adb_ shell pm grant "$PKG" "android.permission.$p" 2>/dev/null
         done
+        [ -n "$LOCALE" ] && adb_ shell cmd locale set-app-locales "$PKG" --locales "$LOCALE" >/dev/null 2>&1
       fi
       sleep 3
     done ) &

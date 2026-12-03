@@ -26,7 +26,12 @@ capture whatever is easiest to reach.
 Then load the `first-three` skill. The three highest-scoring moments open the set, and they get
 half of the effort: most shoppers never see a fourth image.
 
-**Ask** only if you cannot tell: which stores, which languages, and how to sign in to a demo account.
+**Languages.** Run `node $S/languages.mjs --project <app> --detect`. If the app has more than one
+language, or the person asked for several, load the `localization` skill: it opens a page in their
+browser where they tick the languages they want, and gives you their answer. Do not pick languages
+for them and do not skip languages the project has without asking.
+
+**Ask** only if you cannot tell: which stores, and how to sign in to a demo account.
 Screens with empty lists make bad screenshots. If the app needs data, use the project's seed or demo
 mode, or ask for a demo login. Never use a real customer account, and never put real names, emails
 or phone numbers in a capture.
@@ -116,8 +121,11 @@ Tell the user, briefly:
 - what you switched off for the captures (ads, banners, prompts), that `temp.mjs status` is clean and the
   code is restored, and which screens show paid-only features;
 - anything you could not capture or had to leave out (Play takes 8, so slide 9+ are dropped there);
-- that they can adjust copy, order, layout and colour in the local editor:
-  `node $S/preview.mjs --config app-screenshots/screenshots.json` then open http://127.0.0.1:4517.
+- the editor: **start it for them**, do not just name a command. Run
+  `node $S/preview.mjs --config app-screenshots/screenshots.json` in the background; it opens in
+  their browser by itself and prints its address (it moves to another port if 4517 is taken). Tell
+  them it works only while that command runs, on this computer, and that they can change captions,
+  language, order, layout, art direction and colour there, then press Export.
 
 Be honest about results: screenshots change how many visitors install, which the user can measure
 with Apple product page optimisation or Play store listing experiments. They do not move search

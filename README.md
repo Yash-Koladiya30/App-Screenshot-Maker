@@ -287,17 +287,39 @@ The same design is laid out again for each store's canvas, not stretched.
   <img src="docs/images/feature-graphic.png" alt="Play Store feature graphic, 1024 by 500" width="70%">
 </p>
 
+### Screenshots in every language your app speaks
+
+The plugin reads your project to find the languages it is really translated into (Flutter `.arb` files, iOS `.lproj` folders and string catalogs, Android `values-xx`, `locales/` folders, language lists in code), with how complete each one is. Then a page opens in your browser and you tick the ones you want:
+
+<p align="center">
+  <img src="docs/images/languages.png" alt="Language selection page listing detected languages with completeness" width="70%">
+</p>
+
+For each language you pick, the app is captured in that language and the captions are written for that market, not word-for-word. Right-to-left languages such as Arabic and Hebrew are laid out right to left. The renderer warns when a language is missing a capture or a caption, so an English screen never slips under a Spanish headline unnoticed.
+
+```bash
+node scripts/languages.mjs --project path/to/app            # opens the page and waits for your choice
+node scripts/languages.mjs --project path/to/app --detect   # just list what was found
+```
+
 ### A local editor
 
 ```bash
 node scripts/preview.mjs --config app-screenshots/screenshots.json
 ```
 
-Opens `http://127.0.0.1:4517` on your own machine. Change captions, layout, tone, order, art direction and brand colour, see the set redraw, and export all sizes with one button. You can also just tell Claude what to change.
+The editor **opens in your browser by itself**. Change captions, language, layout, tone, order, art direction and brand colour, see the set redraw, and export all sizes with one button. You can also just tell Claude what to change.
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The local editor showing the set with caption, layout and tone controls" width="100%">
 </p>
+
+**About the address.** The editor is a small program on your own computer. `http://127.0.0.1:4517` means "this computer", so:
+
+- it opens only while the command above is running; if you close the terminal or stop Claude, the page stops;
+- it cannot be opened from a link by someone else, because it is not on the internet; anyone who installs the tool gets their own copy on their own machine;
+- if port 4517 is busy it moves to the next free one and prints the address;
+- to open it on your phone or a second computer on the same Wi-Fi, add `--lan` and use the address it prints.
 
 ### Captions written for the store
 
@@ -364,13 +386,14 @@ You do not need these when using Claude, but every part also works alone.
 | `node scripts/scan.mjs --project <app>` | Inventory of the app: start screen, navigation, ranked screens, permissions |
 | `node scripts/blockers.mjs --project <app>` | Finds ads, banners, debug labels and popups that would spoil a capture |
 | `node scripts/temp.mjs save\|status\|diff\|restore` | Temporary code changes for capturing, restored exactly |
+| `node scripts/languages.mjs --project <app>` | Finds the app's languages and asks you to choose on a web page (`--detect` to only list) |
 | `node scripts/theme.mjs --project <app>` | Finds the brand colour, fonts and icon |
 | `node scripts/direct.mjs --category <c> --traits <a,b,c>` | Ranks the art directions for an app, with reasons |
 | `bash scripts/capture-ios.sh --device "<simulator>" --bundle <id> --out <dir> -- <command>` | Captures iOS screens while `<command>` drives the app |
 | `bash scripts/capture-android.sh --serial <adb serial> --package <id> --out <dir> -- <command>` | Same for Android |
 | `node scripts/render.mjs --config <screenshots.json>` | Composes and exports. `--draft` for one size, `--target iphone`, `--slide 3`, `--board a,b,c` to compare directions |
 | `node scripts/validate.mjs --out <output> --config <screenshots.json>` | Checks the files against store rules |
-| `node scripts/preview.mjs --config <screenshots.json>` | Local editor |
+| `node scripts/preview.mjs --config <screenshots.json>` | Local editor; opens in the browser. `--lan` for other devices on your network, `--no-open`, `--port` |
 
 The config format is documented in [`skills/app-screenshot-maker/references/config.md`](skills/app-screenshot-maker/references/config.md).
 
@@ -383,6 +406,7 @@ The config format is documented in [`skills/app-screenshot-maker/references/conf
 | `app-analysis` | finding the app's main functionality in the code and planning which screens to capture |
 | `first-three` | making the opening three screenshots carry the pitch, and testing them at search-result size |
 | `design-director` | choosing the art direction, type, tones and ideas for this specific app (also available as an agent) |
+| `localization` | detecting the app's languages, asking you to choose, capturing and writing captions per language |
 | `clean-capture` | finding and temporarily switching off ads, upgrade banners, debug labels and popups, then restoring the code |
 | `app-capture` | running apps and capturing clean screens |
 | `brand-theme` | finding the app's own colour, font and icon |
@@ -403,6 +427,7 @@ The config format is documented in [`skills/app-screenshot-maker/references/conf
 | Every capture is the same image | A system permission prompt is covering the app. Restart the simulator and pass `--bundle` or `--package` |
 | An ad or "Upgrade" banner is in a capture | Ask Claude to "hide ads for the captures"; it uses a flag or a temporary change and restores the code |
 | `temporary code change(s) ... are still in the project` | Run `node scripts/temp.mjs restore --project <app>` |
+| The editor address does not open | It runs only while `node scripts/preview.mjs ...` is running, and only on that computer. Start it again; it opens the browser itself |
 | `missing capture "name"` | The slide refers to a screen that was not captured. Capture it or remove the slide |
 | "File dimensions are invalid" at upload | The file went into the wrong slot. Match the folder name to the slot table above |
 | Headline shrinks | It is too long. Keep it to two lines of two to five words |
