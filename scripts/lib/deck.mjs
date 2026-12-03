@@ -139,13 +139,20 @@ function findScreen(dir, name) {
 export function slidesFor(cfg, target) {
   const spec = SPECS.targets[target];
   if (spec.kind === 'feature') return cfg.featureGraphic ? [{ id: 'feature-graphic', ...cfg.featureGraphic, layout: 'feature' }] : [];
+  if (spec.kind === 'header') {
+    if (!cfg.header) return [];
+    const h = cfg.header;
+    // Centre screen first, then one screen per feature tile.
+    // Centre screen first, then the screens used as background art at the sides.
+    return [{ id: target, lockup: false, ...h, layout: 'header', screens: [h.screen, ...(h.screens || []), ...(h.tiles || []).map((t) => t.screen)].filter(Boolean) }];
+  }
   const all = cfg.slides.filter((s) => !(s.skip || []).includes(target) && (!s.only || s.only.includes(target)));
   return { kept: all.slice(0, spec.max), dropped: all.slice(spec.max) }.kept;
 }
 
 export function droppedFor(cfg, target) {
   const spec = SPECS.targets[target];
-  if (spec.kind === 'feature') return [];
+  if (spec.kind === 'feature' || spec.kind === 'header') return [];
   return cfg.slides.filter((s) => !(s.skip || []).includes(target) && (!s.only || s.only.includes(target))).slice(spec.max);
 }
 
@@ -207,7 +214,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     font: { family: cfg.theme.font?.family ?? null, faces: fontFaces, headlineWeight: cfg.theme.font?.headlineWeight ?? ({ calm: 600, serif: 600 }[cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold')] ?? 800) },
     headline: pick(s.headline, locale, base),
     sub: pick(s.sub, locale, base) ?? '',
-    lockup: s.lockup === false || !(s.layout === 'hero' || s.layout === 'feature' || (!s.layout && index === 0)) ? null : {
+    lockup: s.lockup === false || !(s.layout === 'hero' || s.layout === 'feature' || s.layout === 'header' || (!s.layout && index === 0)) ? null : {
       name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null,
     },
     fit: s.fit ?? 'cut',
@@ -227,6 +234,10 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
       return { label, icon: name ? icons()[name] ?? null : null };
     }),
     variant: s.variant ?? cfg.theme.closer ?? defaultCloser(cfg, s),
+    tones,
+    tiles: (s.tiles || []).map((t, i) => ({ title: pick(t.title, locale, base) ?? '', sub: pick(t.sub, locale, base) ?? '', tone: t.tone ?? ['brand', 'dark', 'dark', 'light', 'light', 'dark', 'dark', 'brand'][i % 8], hasScreen: !!t.screen })),
+    safe: spec.safe ? { x: spec.safe.x * size.w / spec.sizes[0].w, y: spec.safe.y * size.h / spec.sizes[0].h, w: spec.safe.w * size.w / spec.sizes[0].w, h: spec.safe.h * size.h / spec.sizes[0].h } : null,
+    hasCentre: !!s.screen,
     app: { name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null },
   };
   return { data, problems, notes };

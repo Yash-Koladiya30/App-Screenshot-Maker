@@ -44,7 +44,7 @@ for (const [target, spec] of Object.entries(SPECS.targets)) {
 // Copy check: words the stores do not allow in listing images.
 if (args.config) {
   const cfg = JSON.parse(fs.readFileSync(String(args.config), 'utf8'));
-  const texts = [...(cfg.slides || []), cfg.featureGraphic || {}].flatMap((s) => [s.headline, s.sub, ...(Array.isArray(s.chips) ? s.chips : [])])
+  const texts = [...(cfg.slides || []), cfg.featureGraphic || {}, cfg.header || {}].flatMap((s) => [s.headline, s.sub, s.eyebrow, ...(Array.isArray(s.chips) ? s.chips : [])])
     .flatMap((t) => (t && typeof t === 'object' ? Object.values(t).flat() : [t])).filter((t) => typeof t === 'string');
   const stores = new Set((cfg.targets || []).map((t) => SPECS.targets[t]?.store).filter(Boolean));
   for (const store of stores) {

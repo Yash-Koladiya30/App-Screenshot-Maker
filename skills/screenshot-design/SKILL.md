@@ -90,6 +90,23 @@ overlap the device edge, never over the headline. Two at most per slide.
 - Data must look like a real working day: plausible names, amounts and times; no "test", "asdf",
   lorem ipsum, 0.00 totals or error toasts.
 
+## Product page header (App Store)
+
+A different job from screenshots: one idea, one short phrase, seen above everything else.
+
+- **The phrase**: two short lines, five words or fewer if you can. It should add to the picture, not
+  describe the app again; the store already shows the app's name and icon beside it, so leave the
+  lockup off.
+- **Inside the safe area only.** The renderer centres and shrinks the phrase to fit. If it reports
+  that the text does not fit, shorten the words.
+- **Outside the safe area is background**: real screens in staggered columns and the theme's art.
+  No text, no feature labels, nothing that matters if it is cropped away.
+- Give it six to eight of the app's best screens as `screens`, and the single best one as `screen`
+  (shown under the phrase on the 16:9 universal asset).
+- Open `sheet-app-store-header-<locale>.png` and `sheet-app-store-universal-<locale>.png`: the safe
+  area is outlined. Check that nothing important sits outside it and that the phrase reads at a glance.
+- No prices, URLs, awards, other platforms' logos or claims you cannot prove.
+
 ## Feature graphic (Play, 1024x500)
 
 Promise on the left, one or two screens on the right, brand colour present. Keep the important

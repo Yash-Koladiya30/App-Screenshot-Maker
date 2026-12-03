@@ -28,6 +28,7 @@ try { cfg = loadConfig(args.config || 'screenshots.json'); } catch (e) { console
 const out = path.resolve(cfg.__dir, args.out || cfg.out || 'output');
 const targets = (args.target ? String(args.target).split(',') : cfg.targets).filter((t) => SPECS.targets[t]);
 if (cfg.featureGraphic && !args.target && !targets.includes('feature-graphic')) targets.push('feature-graphic');
+if (cfg.header && !args.target) for (const t of ['app-store-header', 'app-store-universal']) if (!targets.includes(t)) targets.push(t);
 const locales = args.locale ? String(args.locale).split(',') : cfg.locales;
 const only = args.slide ? Number(args.slide) - 1 : null;
 const url = (f) => pathToFileURL(f).href;
@@ -94,6 +95,9 @@ for (const target of targets) {
   const dropped = droppedFor(cfg, target);
   if (dropped.length) report.warnings.push(`${target}: store allows ${spec.max}; left out ${dropped.map((s) => s.id).join(', ')}`);
   if (slides.length < spec.min) report.warnings.push(`${target}: store needs at least ${spec.min} screenshots, deck has ${slides.length}`);
+  // Drop folders for sizes this target no longer uses, so an old export cannot be uploaded by mistake.
+  const tdir = path.join(out, spec.store, target);
+  if (only == null && fs.existsSync(tdir)) for (const f of fs.readdirSync(tdir)) if (!spec.sizes.some((z) => `${z.w}x${z.h}` === f)) fs.rmSync(path.join(tdir, f), { recursive: true, force: true });
   let sizes = spec.sizes.filter((s) => args['all-sizes'] || s.default);
   if (cfg.sizes?.[target]) sizes = spec.sizes.filter((s) => cfg.sizes[target].includes(`${s.w}x${s.h}`));
   if (args.draft) sizes = sizes.slice(0, 1);
@@ -130,7 +134,8 @@ for (const target of targets) {
           report.files[report.files.length - 1].thumbHeadlinePt = thumbPt;
         }
         if (si === 0) {
-          if (info.textScale < 0.75) report.warnings.push(`${target} ${data.id}: headline had to shrink to ${Math.round(info.textScale * 100)}% - shorten it`);
+          if (info.textScale < 0.75 && spec.kind !== 'header') report.warnings.push(`${target} ${data.id}: headline had to shrink to ${Math.round(info.textScale * 100)}% - shorten it`);
+          if (info.inSafeArea === false) report.errors.push(`${target}: the header text does not fit Apple's safe area even at the smallest size; shorten the headline`);
           if (info.headlineLines > 3) report.warnings.push(`${target} ${data.id}: headline is ${info.headlineLines} lines`);
         }
       }
@@ -140,13 +145,13 @@ for (const target of targets) {
         const w = Math.round((h * size.w) / size.h);
         const sheetW = pad * 2 + made.length * w + (made.length - 1) * gap;
         await page.setViewportSize({ width: sheetW, height: h + pad * 2 });
-        await page.evaluate(({ made, w, h, gap, pad }) => {
+        await page.evaluate(({ made, w, h, gap, pad, safe }) => {
           const s = document.getElementById('stage');
           s.className = '';
           s.style.cssText = `width:100vw;height:100vh;background:#f2f2f4;display:flex;gap:${gap}px;padding:${pad}px;`;
-          s.innerHTML = made.map((m) => `<img src="${m}" style="width:${w}px;height:${h}px;border-radius:${Math.round(w * 0.06)}px;flex:none">`).join('');
+          s.innerHTML = made.map((m) => `<div style="position:relative;flex:none"><img src="${m}" style="width:${w}px;height:${h}px;border-radius:${safe ? 10 : Math.round(w * 0.06)}px;display:block">${safe ? `<div style="position:absolute;left:${safe.x * 100}%;top:${safe.y * 100}%;width:${safe.w * 100}%;height:${safe.h * 100}%;outline:3px dashed #ff2d55;font:600 14px sans-serif;color:#ff2d55"><span style="position:absolute;left:0;top:-22px;white-space:nowrap">safe area: all text must be inside</span></div>` : ''}</div>`).join('');
           return Promise.all([...s.querySelectorAll('img')].map((i) => i.decode()));
-        }, { made: made.map(url), w, h, gap, pad });
+        }, { made: made.map(url), w, h, gap, pad, safe: spec.safe ? { x: spec.safe.x / size.w, y: spec.safe.y / size.h, w: spec.safe.w / size.w, h: spec.safe.h / size.h } : null });
         const sheet = path.join(out, `sheet-${target}-${locale}.png`);
         fs.writeFileSync(sheet, await page.screenshot({ type: 'png' }));
         report.sheets.push(sheet);

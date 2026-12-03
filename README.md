@@ -50,7 +50,7 @@ flowchart LR
 |---|---|
 | **Real screens** | Captured from your running app on a simulator or emulator, with a clean 9:41 status bar. No drawn mock-ups. |
 | **Your brand, not a template** | Colour, font and icon are read from your project. Every background and accent is derived from your one brand colour. |
-| **Every store size** | iPhone 6.9", 6.5", 6.3", iPad 13", Android phone, 7" and 10" tablets, and the Play feature graphic. |
+| **Every store size** | iPhone 6.9", 6.5", 6.3", iPad 13", the new App Store product page header, Android phone, 7" and 10" tablets, and the Play feature graphic. |
 | **Rule-checked** | Sizes, counts, no alpha channel, file size, and words the stores do not allow in listing images. |
 | **Private and free** | Runs locally with your own Claude subscription. Nothing is uploaded. No account, no server. |
 
@@ -280,6 +280,18 @@ node scripts/direct.mjs --category fitness --traits bold,outdoors      # shortli
 node scripts/render.mjs --config app-screenshots/screenshots.json --board contour,bands,grid   # compare by eye
 ```
 
+### The new App Store product page header
+
+iOS 27 added a wide header image at the top of the product page. The plugin makes it in both sizes Apple accepts, 3840x1646 and the 5244x2950 universal asset that is also used in search results.
+
+Apple gives a small central safe area and asks that all text stay inside it, because the rest is cropped differently on every device. So the short phrase is centred and fitted inside that area automatically, real screens fill the sides as background, and the preview outlines the safe area so you can see it:
+
+<p align="center">
+  <img src="docs/images/header.png" alt="App Store product page header with the safe area outlined: the phrase in the centre, real screens at the sides" width="100%">
+</p>
+
+The run fails if the phrase cannot fit, and the copy check flags words Apple does not allow in the header, such as prices and URLs.
+
 ### A closing image that is not the same for every app
 
 The last screenshot takes one of six forms, chosen to fit the app and its theme: a fan of real screens, feature tiles with subject icons, a ticked checklist, an orbit around the app icon, a brand closer over the theme's scene, or plain pills. Icons are matched to each feature automatically and can be changed.
@@ -387,6 +399,8 @@ app-screenshots/
     google-play/android-phone/1080x1920/en/
     google-play/android-tablet-7/1200x1920/en/
     google-play/android-tablet-10/1600x2560/en/
+    app-store/app-store-header/3840x1646/en/
+    app-store/app-store-universal/5244x2950/en/
     google-play/feature-graphic/1024x500/en/
     sheet-<device>-<locale>.png   the whole set side by side
     hook-<device>-<locale>.png    the first three at search-result size
@@ -398,6 +412,8 @@ app-screenshots/
 | `iphone/1284x2778` | App Store Connect, iPhone 6.5" Display |
 | `iphone/1206x2622` | App Store Connect, iPhone 6.3" Display |
 | `ipad/2064x2752` | App Store Connect, iPad 13" Display |
+| `app-store-header/3840x1646` | App Store Connect, Header and Search Results: Header |
+| `app-store-universal/5244x2950` | App Store Connect, Header and Search Results: Universal |
 | `android-phone/1080x1920` | Play Console, Phone screenshots (up to 8) |
 | `android-tablet-7/1200x1920` | Play Console, 7-inch tablet screenshots |
 | `android-tablet-10/1600x2560` | Play Console, 10-inch tablet screenshots |

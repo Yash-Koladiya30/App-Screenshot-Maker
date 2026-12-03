@@ -106,5 +106,18 @@
       "home",
       "stats"
     ]
+  },
+  "header": {
+    "tone": "dark",
+    "eyebrow": "What it is",
+    "headline": "Your promise.\n*In two lines.*",
+    "screen": "home",
+    "screens": [
+      "list",
+      "detail",
+      "stats",
+      "calendar",
+      "progress"
+    ]
   }
 }

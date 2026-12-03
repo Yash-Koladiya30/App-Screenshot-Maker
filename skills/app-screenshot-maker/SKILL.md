@@ -110,6 +110,10 @@ node $S/render.mjs --config app-screenshots/screenshots.json
 node $S/validate.mjs --out app-screenshots/output --config app-screenshots/screenshots.json
 ```
 
+For the App Store also make the **product page header** (iOS 27 and later): add a `header` block to
+the config (see `references/config.md` and the "Product page header" part of `screenshot-design`),
+render, and check the two header sheets, where Apple's safe area is outlined.
+
 `validate.mjs` must exit 0. Load `store-specs` if it reports anything you do not understand.
 
 ## 6. Hand over

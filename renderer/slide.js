@@ -79,7 +79,7 @@
     }
     n.append(el('div', 'body'), el('div', 'bezel'));
     const s = el('div', 'screen');
-    s.append(d.img);
+    s.append(d.img.parentNode ? d.img.cloneNode() : d.img); // one screen may appear more than once
     n.append(s);
     if (d.frame !== 'none' && d.camera === 'punch') n.append(el('div', 'punch'));
     return n;
@@ -120,6 +120,8 @@
     }));
     const devs = await prep(d.devices);
     const ghosts = d.ghost ? await prep(d.ghost.devices) : [];
+
+    if (d.kind === 'header') return renderHeader(d, stage, devs);
 
     let boxes;
     if (d.kind === 'feature') {
@@ -262,6 +264,91 @@
       textShare: +(tr.height * tr.width / (W * H)).toFixed(3),
       deviceWidthShare: main ? +(main.w / W).toFixed(3) : 0,
     };
+  }
+
+  // The App Store product page header. Apple gives a small central safe area: the short phrase
+  // lives there and nowhere else. Everything outside is background art (real screens and the
+  // theme), which each device crops differently.
+  async function renderHeader(d, stage, devs) {
+    const { W, H } = d, v = H / 100;
+    stage.classList.add('header');
+    stage.style.setProperty('--v', v + 'px');
+    const safe = d.safe || { x: W * 0.3, y: H * 0.3, w: W * 0.4, h: H * 0.4 };
+    const centre = d.hasCentre ? devs[0] : null, sides = d.hasCentre ? devs.slice(1) : devs;
+    const below = H - (safe.y + safe.h); // room under the safe area
+
+    // Centre device only when there is room for it to read as a phone (the 16:9 universal asset).
+    let main = null;
+    if (centre && below > H * 0.3) {
+      const w = Math.min(safe.w * 0.78, W * 0.2);
+      main = { x: W / 2 - w / 2, y: safe.y + safe.h + H * 0.035, w, h: w * frameAspect(centre, centre.aspect), z: 5 };
+    }
+
+    // Theme art. Only art that works on a wide canvas is used; pieces stay low, clear of the phrase.
+    const WIDE_SCENES = ['waves', 'skyline', 'mountains', 'field', 'tiles', 'pixels', 'stars', 'clouds', 'bars', 'shelves', 'coins', 'circuit', 'bubbles', 'leaves', 'pulse', 'film'];
+    const WIDE_STYLES = ['paper', 'grid', 'dots', 'rays', 'bands', 'contour', 'scatter', 'editorial'];
+    const ctx = { W, H, u: v * 0.62, main };
+    if (WIDE_STYLES.includes(d.style)) {
+      const art = window.drawArt(d, ctx);
+      stage.insertAdjacentHTML('beforeend', art.back);
+      if (art.grain) stage.append(el('div', 'grain'));
+    } else {
+      stage.style.setProperty('--u', v * 0.75 + 'px'); stage.style.setProperty('--cx', W / 2 + 'px'); stage.style.setProperty('--cy', (safe.y + safe.h / 2) + 'px');
+      stage.append(el('div', 'decor halo'));
+    }
+    if (d.art) {
+      const art = { ...d.art, scene: WIDE_SCENES.includes(d.art.scene) ? d.art.scene : null, mode: 'scatter' };
+      const sc = window.drawScene({ ...d, art, layout: 'header' }, ctx);
+      if (sc.back) stage.insertAdjacentHTML('beforeend', sc.back);
+    }
+
+    // Side screens as background art: two columns each side of the safe area, staggered, no text.
+    if (sides.length) {
+      const gap = W * 0.012, room = safe.x - gap * 3;
+      const cw = Math.min(room / 2, H * 0.3);
+      const startL = safe.x - gap * 1.5 - 2 * cw - gap;
+      let k = 0;
+      for (const side of [0, 1]) {
+        for (let c = 0; c < 2; c++) {
+          const x = side === 0 ? startL + c * (cw + gap) : W - startL - (c + 1) * cw - c * gap;
+          const outer = side === 0 ? c === 0 : c === 1;
+          const h0 = cw * frameAspect(sides[0], sides[0].aspect);
+          let y = (outer ? -0.16 : 0.1) * H + (side ? 0.05 * H : 0);
+          for (let r = 0; r < 4 && y < H; r++, k++) {
+            const dv = sides[k % sides.length];
+            stage.append(deviceNode(dv, { x, y, w: cw, h: cw * frameAspect(dv, dv.aspect), z: 3 }));
+            y += h0 + gap * 1.6;
+          }
+        }
+      }
+    }
+    if (main) stage.append(deviceNode(centre, main));
+
+    // A soft wash behind the phrase so it reads over any background.
+    const wash = el('div', 'hwash');
+    Object.assign(wash.style, { left: safe.x - safe.w * 0.06 + 'px', top: safe.y - safe.h * 0.22 + 'px', width: safe.w * 1.12 + 'px', height: safe.h * 1.44 + 'px' });
+    stage.append(wash);
+
+    // The phrase: inside the safe area, centred, shrunk until it fits.
+    const text = el('div', 'htext center');
+    let html = '';
+    if (d.lockup && (d.lockup.icon || d.lockup.name)) html += `<div class="lock">${d.lockup.icon ? `<img src="${d.lockup.icon}">` : ''}<span>${esc(d.lockup.name)}</span></div>`;
+    if (d.eyebrow) html += `<div class="eye">${esc(d.eyebrow)}</div>`;
+    html += `<h1>${rich(d.headline)}</h1>`;
+    if (d.sub) html += `<p>${rich(d.sub)}</p>`;
+    text.innerHTML = html;
+    Object.assign(text.style, { left: safe.x + 'px', width: safe.w + 'px' });
+    stage.append(text);
+    await Promise.all([...text.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+    await document.fonts.ready;
+    const h1 = text.querySelector('h1');
+    stage.style.setProperty('--hs', safe.h / 100 + 'px');
+    let ts = 1;
+    const fits = () => text.getBoundingClientRect().height <= safe.h && h1.scrollWidth <= safe.w + 1;
+    while (ts > 0.34 && !fits()) { ts -= 0.02; stage.style.setProperty('--ts', ts); }
+    const hgt = text.getBoundingClientRect().height;
+    text.style.top = safe.y + (safe.h - hgt) / 2 + 'px';
+    return { textScale: +ts.toFixed(2), headlineLines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), textShare: 0, deviceWidthShare: 0, inSafeArea: fits(), headlinePx: Math.round(parseFloat(getComputedStyle(h1).fontSize)) };
   }
 
   window.renderSlide = renderSlide;

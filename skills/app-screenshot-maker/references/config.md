@@ -33,7 +33,9 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
       "headline": "Short promise.\n*In two lines.*", "sub": "One plain supporting sentence.",
       "screens": ["home"] }
   ],
-  "featureGraphic": { "tone": "dark", "headline": "...", "sub": "...", "screens": ["home", "detail"] }
+  "featureGraphic": { "tone": "dark", "headline": "...", "sub": "...", "screens": ["home", "detail"] },
+  "header": { "tone": "dark", "eyebrow": "optional small label", "headline": "A short phrase.\n*Two lines.*",
+              "screen": "home", "screens": ["list", "detail", "stats", "calendar", "team", "report"] }
 }
 ```
 
@@ -70,6 +72,21 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `variant` | `tiles`, `checklist`, `fan`, `orbit`, `badge`, `pills` | Form of the closing slide. Defaults to one that suits the theme, so it differs between apps. `fan` needs 3 to 5 `screens`. |
 | `only`, `skip` | target names | Limit a slide to, or hide it from, some targets. |
 | `lockup` | `false` | Hide the icon and name on a hero. |
+
+## header (App Store product page header)
+
+Adds two exports: `app-store-header` (3840x1646) and `app-store-universal` (5244x2950).
+
+| key | meaning |
+|---|---|
+| `headline` | The short phrase. Two lines; kept inside Apple's safe area automatically. |
+| `eyebrow`, `sub` | Optional small label above and line below. Fewer words is better here. |
+| `screen` | The best screen, shown under the phrase on the universal asset. |
+| `screens` | Six to eight screens used as background art at the sides. No text is drawn on them. |
+| `tone` | `dark`, `light`, `tint` or `brand`. |
+| `lockup` | `true` to show the app icon and name above the phrase. Off by default because the store shows them itself. |
+
+The theme applies to the header too (wide-friendly scenes and directions only).
 
 ## render.mjs options
 

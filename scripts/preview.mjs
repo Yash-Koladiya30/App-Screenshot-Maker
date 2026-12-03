@@ -37,7 +37,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/deck') {
       const cfg = loadConfig(file);
-      const targets = [...cfg.targets, ...(cfg.featureGraphic ? ['feature-graphic'] : [])].filter((t, i, a) => a.indexOf(t) === i);
+      const targets = [...cfg.targets, ...(cfg.featureGraphic ? ['feature-graphic'] : []), ...(cfg.header ? ['app-store-header', 'app-store-universal'] : [])].filter((t, i, a) => a.indexOf(t) === i);
       return json(res, 200, {
         mtime: fs.statSync(file).mtimeMs, theme: { ...cfg.theme, style: cfg.__rawTheme.style ?? 'spotlight' }, locales: cfg.locales,
         styles: [...STYLES.map((id) => ({ id, name: id + ' (plain direction)' })), ...Object.values(cfg.__themes).map((t) => ({ id: t.id, name: `${t.name} · ${(t.categories || []).join(', ')}`, idea: t.idea }))],
@@ -129,10 +129,10 @@ async function load(force){
 function draw(){
   locale=deck.locales.includes(locale)?locale:deck.locales[0];$('#locale').innerHTML=deck.locales.map(l=>'<option'+(l===locale?' selected':'')+'>'+l+'</option>').join('');$('#state').textContent='';$('#themes').innerHTML=deck.styles.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');if(document.activeElement!==$('#style'))$('#style').value=deck.theme.style||'spotlight';$('#idea').textContent=(deck.styles.find(x=>x.id===deck.theme.style)||{}).idea||'';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
   $('#tabs').innerHTML=deck.targets.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===target?'on':'')+'">'+t.label+'</button>').join(' ');
-  const t=deck.targets.find(x=>x.id===target),h=t.id==='feature-graphic'?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
+  const t=deck.targets.find(x=>x.id===target),h=t.size.w>t.size.h?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
   const row=$('#row');row.style.setProperty('--cw',w+'px');row.style.setProperty('--ch',h+'px');row.innerHTML='';
   for(let i=0;i<t.count;i++){
-    const s=t.id==='feature-graphic'?null:deck.slides[i];
+    const s=t.size.w>t.size.h?null:deck.slides[i];
     const c=document.createElement('div');c.className='card';
     c.innerHTML='<div class="frame"><iframe src="/renderer/slide.html" style="width:'+t.size.w+'px;height:'+t.size.h+'px;transform:scale('+k+')"></iframe></div>'+
      (s?'<div class="n"><span>'+(i+1)+' · '+s.id+'</span><span><a href="#" data-m="-1">←</a> <a href="#" data-m="1">→</a></span></div>'+

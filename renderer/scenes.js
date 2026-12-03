@@ -346,7 +346,7 @@
       const order = icons.map((_, i) => i).sort(() => r() - 0.5);
       for (let i = 0; i < count; i++) {
         const [sx, lift, size, inFront] = spots[i];
-        if (!main && lift > 22) continue; // closing slide: only the low group, clear of the feature list
+        if ((!main || d.layout === 'header') && lift > 22) continue; // closing slide and header: only the low group, clear of the words
         const x = Math.max(size * 0.12, Math.min(W - size * 0.12, sx + (r() - 0.5) * u * 2)), y = base + up * u * (lift + r() * 3);
         if (y < H * y0 - u * 4 || y > H * 1.02) continue;
         const piece = obj(icons[order[i % order.length]], x, y, size * (0.92 + r() * 0.16), tilt(size === L ? 6 : 11));

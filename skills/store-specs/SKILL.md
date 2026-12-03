@@ -31,6 +31,30 @@ than a few months later, re-read the sources at the bottom and update the JSON f
 - Other platforms (not produced by this tool yet): Mac 2880x1800 / 2560x1600 / 1440x900 / 1280x800,
   Apple TV 3840x2160 / 1920x1080, Vision Pro 3840x2160, Watch 422x514 down to 312x390.
 
+### Product page header (new in iOS 27 and iPadOS 27)
+
+A wide image at the top of the product page. Optional, reviewed by App Review. Uploaded in App Store
+Connect under the version's Product Page Information, "Header and Search Results" tab; it can also
+be set per custom product page and as a product page optimisation treatment.
+
+| asset | size | safe area for all text | exported |
+|---|---|---|---|
+| Product page header | 3840x1646 (21:9) | 1646x661 at x 1097, y 493 | `app-store-header/3840x1646` |
+| Universal (header and search results) | 5244x2950 (16:9) | 1402x962 at x 1921, y 660 | `app-store-universal/5244x2950` |
+| Search results only | 3:2, 1920x1280 to 3840x2560 | up to 2168x1030 at x 836, y 765 | not produced |
+
+- PNG only for the header and universal assets, **no alpha**.
+- One image per placement. It is cropped differently on each device and orientation, so everything
+  outside the safe area must be background only. The renderer keeps the phrase inside the safe area
+  and fails the run if it cannot fit; the sheet image outlines the safe area in red.
+- Text: "a short phrase that enhances your visual rather than describes it", localised for every
+  language. Keep the focal point centred and extend the background to the full canvas.
+- Not allowed: prices or discounts, URLs, copyright symbols, other platforms' logos, Apple
+  accolades, unverifiable claims. Must suit a 4+ rating and relate to the app (guideline 2.3.14).
+- A header video (21:9, 3840x1646, 5 to 30 seconds) is also accepted; this tool makes the image only.
+- Upload one or the other: the dedicated header, or the universal asset if you also want it used in
+  search results. Check the result in App Store Connect's Preview tool before submitting.
+
 Review rules that affect screenshots (guideline 2.3):
 - Show the app in use. Not only a splash, login or title art. More than half of each set must be the app in use.
 - No features the app does not have. No prices or terms unrelated to the listing.
@@ -70,6 +94,8 @@ output/app-store/iphone/1284x2778/<locale>/   -> iPhone 6.5" Display
 output/app-store/iphone/1206x2622/<locale>/   -> iPhone 6.3" / 6.1" Display
 output/app-store/ipad/2064x2752/<locale>/     -> iPad 13" Display
 output/app-store/ipad/2048x2732/<locale>/     -> iPad 12.9" Display (same slot family)
+output/app-store/app-store-header/3840x1646/<locale>/    -> Header and Search Results > Header
+output/app-store/app-store-universal/5244x2950/<locale>/ -> Header and Search Results > Universal
 output/google-play/android-phone/1080x1920/   -> Phone screenshots
 output/google-play/android-tablet-7/1200x1920/  -> 7-inch tablet screenshots
 output/google-play/android-tablet-10/1600x2560/ -> 10-inch tablet screenshots
@@ -82,5 +108,7 @@ To export an extra size, add it under `"sizes"` in the config, for example
 ## Sources
 - https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
 - https://developer.apple.com/app-store/review/guidelines/ (2.3)
+- https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications
+- https://developer.apple.com/app-store/asset-best-practices/
 - https://support.google.com/googleplay/android-developer/answer/9866151
 - https://support.google.com/googleplay/android-developer/answer/9898842
