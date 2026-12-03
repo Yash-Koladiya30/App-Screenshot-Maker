@@ -56,7 +56,24 @@ flowchart LR
 
 ## Install
 
-### 1. Requirements
+### The easy way: paste one prompt
+
+Open Claude Code in your app's folder and paste this. Claude installs the tool and makes the screenshots; you do nothing else.
+
+```
+Read https://raw.githubusercontent.com/Yash-Koladiya30/App-Screenshot-Maker/main/INSTALL.md and follow it:
+set up App Screenshot Maker, then create App Store and Play Store screenshots for the app in this folder.
+```
+
+Want only one store, or more languages? Change the last line, for example "create Play Store screenshots in English and Spanish".
+
+What happens: Claude downloads the tool to `~/.app-screenshot-maker`, installs its one dependency, registers the plugin for your future sessions, then reads your app, captures it, designs the set and exports every size. It asks you only for things it cannot find, usually a demo login.
+
+Next time, in any project, you can simply say "create store screenshots for this app".
+
+### The manual way
+
+#### 1. Requirements
 
 | Need | For | Check |
 |---|---|---|
@@ -68,7 +85,7 @@ flowchart LR
 
 Xcode and the Android SDK are only needed for capturing. Without them you can still supply your own raw screenshots and let the plugin design and export.
 
-### 2. Add the plugin
+#### 2. Add the plugin
 
 In a terminal:
 
@@ -88,11 +105,11 @@ The second line opens the plugin's details panel; confirm the install there.
 
 If Claude Code was already open, run `/reload-plugins` (or start a new session) so it picks the plugin up. On its first run the plugin sets up its one dependency by itself.
 
-### 3. Check it is installed
+#### 3. Check it is installed
 
 Type `/plugin` in Claude Code and look for **app-screenshot-maker** under Installed. Then ask: "what can the app screenshot maker plugin do?"
 
-### 4. Update or remove
+#### 4. Update or remove
 
 ```bash
 # get the newest version
