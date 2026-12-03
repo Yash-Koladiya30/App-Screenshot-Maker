@@ -1,0 +1,21 @@
+{
+  "name": "app-screenshot-maker",
+  "description": "One prompt to App Store and Google Play screenshots: runs your app, captures real screens, designs them in your app's own colours, and exports every required size.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": [
+    "app-store",
+    "google-play",
+    "screenshots",
+    "aso",
+    "flutter",
+    "ios",
+    "android"
+  ],
+  "author": {
+    "name": "Yash Koladiya",
+    "url": "https://github.com/Yash-Koladiya30"
+  },
+  "homepage": "https://github.com/Yash-Koladiya30/App-Screenshot-Maker",
+  "repository": "https://github.com/Yash-Koladiya30/App-Screenshot-Maker"
+}

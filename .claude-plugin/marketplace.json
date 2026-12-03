@@ -1,0 +1,13 @@
+{
+  "name": "app-screenshot-maker",
+  "owner": {
+    "name": "Yash Koladiya"
+  },
+  "plugins": [
+    {
+      "name": "app-screenshot-maker",
+      "source": "./",
+      "description": "One prompt to App Store and Google Play screenshots, in your app's own colours, at every required size."
+    }
+  ]
+}

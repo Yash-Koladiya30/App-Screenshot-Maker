@@ -1,0 +1,85 @@
+/* Every length is in --u (about 1% of the canvas width), so one design scales to every store size. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; overflow: hidden; }
+#stage {
+  position: relative; overflow: hidden;
+  width: var(--W); height: var(--H);
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font), "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Background light: one soft source behind the device. No blobs, no mesh gradients. */
+.decor { position: absolute; inset: 0; pointer-events: none; }
+.decor.halo { background: radial-gradient(circle at var(--cx) var(--cy), var(--glow) 0, transparent calc(var(--u) * 78)); }
+.decor.ring i {
+  position: absolute; left: var(--cx); top: var(--cy); border-radius: 50%;
+  border: calc(var(--u) * 0.28) solid var(--line); transform: translate(-50%, -50%);
+}
+
+/* Text */
+.text { position: absolute; left: calc(var(--u) * 7.2); right: calc(var(--u) * 7.2); z-index: 20; }
+.text.center { text-align: center; }
+.lockup { display: flex; align-items: center; gap: calc(var(--u) * 2.2 * var(--ts)); margin-bottom: calc(var(--u) * 4.2 * var(--ts)); }
+.center .lockup { justify-content: center; }
+.lockup img { width: calc(var(--u) * 7.6 * var(--ts)); height: calc(var(--u) * 7.6 * var(--ts)); border-radius: 23%; display: block; }
+.lockup span { font-size: calc(var(--u) * 4.3 * var(--ts)); font-weight: 700; letter-spacing: -0.02em; }
+h1 {
+  font-size: calc(var(--u) * 10.6 * var(--ts)); font-weight: var(--hw); line-height: 1.03;
+  letter-spacing: -0.038em; text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--accent); }
+p.sub {
+  margin-top: calc(var(--u) * 2.6 * var(--ts)); font-size: calc(var(--u) * 4.05 * var(--ts));
+  font-weight: 500; line-height: 1.28; letter-spacing: -0.012em; color: var(--muted);
+  max-width: calc(var(--u) * 78); text-wrap: pretty;
+}
+.center p.sub { margin-left: auto; margin-right: auto; }
+
+/* Device: a generic slab with no maker-specific details. */
+.dev { position: absolute; }
+.dev .body {
+  position: absolute; inset: 0; border-radius: var(--r);
+  background: linear-gradient(145deg, #3d3e42 0%, #18181a 38%, #0b0b0c 62%, #2c2d30 100%);
+  box-shadow:
+    0 calc(var(--w) * 0.012) calc(var(--w) * 0.03) rgba(0,0,0,.22),
+    0 calc(var(--w) * 0.05) calc(var(--w) * 0.11) rgba(0,0,0,.26),
+    0 calc(var(--w) * 0.12) calc(var(--w) * 0.24) rgba(0,0,0,.2);
+}
+.dev.light .body { background: linear-gradient(145deg, #f4f4f6 0%, #cfd0d4 40%, #b9babf 62%, #e9e9ec 100%); }
+.dev .bezel { position: absolute; inset: var(--rim); border-radius: calc(var(--r) - var(--rim)); background: #050506; }
+.dev .screen {
+  position: absolute; inset: var(--b); border-radius: calc(var(--r) - var(--b)); overflow: hidden; background: #000;
+}
+.dev .screen img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: top; }
+.dev .key { position: absolute; width: calc(var(--w) * 0.008); background: #1d1d20; border-radius: calc(var(--w) * 0.004); }
+.dev.light .key { background: #c4c5ca; }
+.dev .punch {
+  position: absolute; left: 50%; top: calc(var(--b) + var(--w) * 0.028); width: calc(var(--w) * 0.05); height: calc(var(--w) * 0.05);
+  transform: translateX(-50%); border-radius: 50%; background: #050506; z-index: 2;
+}
+/* Frameless: the screenshot as a card. */
+.dev.card .body { background: none; }
+.dev.card .bezel { display: none; }
+.dev.card .screen { inset: 0; border-radius: var(--r); box-shadow: 0 0 0 calc(var(--w) * 0.003) rgba(128,128,128,.28); }
+
+/* Callout: an enlarged piece of the real screen. */
+.callout {
+  position: absolute; z-index: 30; overflow: hidden; background-repeat: no-repeat; background-color: #fff;
+  border-radius: calc(var(--u) * 3.4);
+  box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.6) rgba(0,0,0,.2), 0 calc(var(--u) * 4) calc(var(--u) * 9) rgba(0,0,0,.26), 0 0 0 calc(var(--u) * 0.16) rgba(128,128,128,.25);
+}
+
+/* Feature list */
+.chips { position: absolute; left: calc(var(--u) * 7.2); right: calc(var(--u) * 7.2); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2.2); z-index: 20; }
+.center + .chips, .chips.center { justify-content: center; }
+.chips span {
+  font-size: calc(var(--u) * 4.3); font-weight: 600; letter-spacing: -0.015em; line-height: 1;
+  padding: calc(var(--u) * 3.1) calc(var(--u) * 4.2); border-radius: calc(var(--u) * 6); background: var(--chip);
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.2) var(--line);
+}
+.chips span:nth-child(3n + 1) { background: var(--accent); color: var(--bg); box-shadow: none; }
+
+/* Feature graphic (wide) */
+.feature .text { left: calc(var(--H) * 0.1); right: auto; width: calc(var(--W) * 0.5); }

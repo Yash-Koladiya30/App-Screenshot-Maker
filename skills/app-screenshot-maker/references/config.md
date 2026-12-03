@@ -1,0 +1,67 @@
+# screenshots.json
+
+Paths are relative to the file. Text fields accept a string or `{ "en": "...", "es": "..." }`.
+In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
+
+```json
+{
+  "app": { "name": "App Name", "icon": "../ios/Runner/Assets.xcassets/AppIcon.appiconset/1024.png" },
+  "theme": {
+    "brand": "#1F6FEB",
+    "ink": "#0B0D12",
+    "paper": "#FFFFFF",
+    "font": { "family": "Inter", "headlineWeight": 800,
+              "files": [{ "path": "../assets/fonts/Inter-Bold.ttf", "weight": 700 }] },
+    "align": "left",
+    "decor": "halo",
+    "frame": "device",
+    "finish": "dark",
+    "camera": "none"
+  },
+  "captures": {
+    "iphone": "captures/iphone/{locale}",
+    "ipad": "captures/ipad/{locale}",
+    "android-phone": "captures/android-phone/{locale}",
+    "android-tablet": "captures/android-tablet/{locale}"
+  },
+  "locales": ["en"],
+  "targets": ["iphone", "ipad", "android-phone", "android-tablet-7", "android-tablet-10"],
+  "slides": [
+    { "id": "home", "layout": "hero", "tone": "dark",
+      "headline": "Short promise.\n*In two lines.*", "sub": "One plain supporting sentence.",
+      "screens": ["home"] }
+  ],
+  "featureGraphic": { "tone": "dark", "headline": "...", "sub": "...", "screens": ["home", "detail"] }
+}
+```
+
+## theme
+| key | values | meaning |
+|---|---|---|
+| `brand` | hex | Required. The app's own colour. |
+| `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
+| `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
+| `align` | `left`, `center` | Text alignment for the whole set. |
+| `decor` | `halo`, `ring`, `none` | Background treatment behind the device. |
+| `frame` | `device`, `none` | Generic device body, or the screenshot as a rounded card. |
+| `finish` | `dark`, `light` | Device body colour. |
+| `camera` | `none`, `punch` | `punch` draws a camera dot. Leave `none` for iOS. |
+
+## slide
+| key | values | meaning |
+|---|---|---|
+| `id` | text | File name part. |
+| `layout` | `hero`, `device-bottom`, `device-top`, `duo`, `list` | See the design skill. First slide defaults to `hero`, others to `device-bottom`. |
+| `tone` | `dark`, `light`, `tint`, `brand` | Background and text colours, all derived from `theme.brand`. |
+| `screens` | names | Capture names without extension. `duo` takes two: front, then back. |
+| `bleed` | bool | `duo` only: the back device runs off the right edge and continues on the next slide. |
+| `fit` | `cut`, `full` | Device runs off the bottom edge (default) or is shown whole. |
+| `rotate` | degrees | Tilt the device. Use at most once per set, 6 degrees or less. |
+| `callouts` | list | `{ "screen": "home", "crop": [x, y, w, h], "x": 0.5, "y": 0.6, "w": 0.46 }`. `crop` is in fractions of the screenshot; `x`, `w` are fractions of canvas width, `y` of canvas height. Shows an enlarged piece of the real screen. |
+| `chips` | list of text | For `list`: features shown as pills. |
+| `only`, `skip` | target names | Limit a slide to, or hide it from, some targets. |
+| `lockup` | `false` | Hide the icon and name on a hero. |
+
+## Output
+`output/<store>/<target>/<width>x<height>/<locale>/NN-id.png`, a `sheet-<target>-<locale>.png`
+overview per target, and `report.json` (text shrink, line counts, warnings).

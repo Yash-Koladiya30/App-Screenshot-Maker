@@ -1,0 +1,20 @@
+# Store screenshot tour for native iOS, native Android and React Native apps.
+# Run:  maestro test app-screenshots.yaml   (https://maestro.mobile.dev)
+# Prepare the device first so the status bar is clean:
+#   capture-ios.sh --device "iPhone 16 Pro Max" --out captures/iphone/en --bundle com.example.app
+#   capture-android.sh --out captures/android-phone/en --package com.example.app
+# Maestro saves each takeScreenshot into the folder it runs from, so run it inside the captures folder.
+appId: com.example.app   # TODO
+---
+- launchApp:
+    clearState: false
+# - tapOn: "Email"
+# - inputText: ${DEMO_EMAIL}
+# - tapOn: "Password"
+# - inputText: ${DEMO_PASSWORD}
+# - tapOn: "Sign in"
+- waitForAnimationToEnd
+- takeScreenshot: home
+# - tapOn: "Schedule"
+# - waitForAnimationToEnd
+# - takeScreenshot: schedule

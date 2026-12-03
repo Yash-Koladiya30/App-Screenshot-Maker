@@ -1,0 +1,115 @@
+{
+  "_checked": "2026-12-03",
+  "_sources": {
+    "apple": "https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications",
+    "appleReview": "https://developer.apple.com/app-store/review/guidelines/#2.3",
+    "play": "https://support.google.com/googleplay/android-developer/answer/9866151",
+    "playPolicy": "https://support.google.com/googleplay/android-developer/answer/9898842"
+  },
+  "_note": "Stores change these rules. Re-read the source pages when a run is more than a few months after _checked, and update this file.",
+  "targets": {
+    "iphone": {
+      "store": "app-store",
+      "label": "iPhone",
+      "captures": "iphone",
+      "form": "phone",
+      "min": 1,
+      "max": 10,
+      "alpha": false,
+      "formats": ["png", "jpeg"],
+      "sizes": [
+        { "w": 1320, "h": 2868, "slot": "iPhone, Dynamic Island large (6.9\")", "default": true },
+        { "w": 1284, "h": 2778, "slot": "iPhone, Face ID large (6.5\")", "default": true },
+        { "w": 1206, "h": 2622, "slot": "iPhone, Dynamic Island medium (6.3\")", "default": true },
+        { "w": 1290, "h": 2796, "slot": "iPhone, Dynamic Island large (6.7\")" },
+        { "w": 1260, "h": 2736, "slot": "iPhone, Dynamic Island large" },
+        { "w": 1242, "h": 2688, "slot": "iPhone, Face ID large (6.5\")" },
+        { "w": 1179, "h": 2556, "slot": "iPhone, Dynamic Island medium (6.1\")" },
+        { "w": 1170, "h": 2532, "slot": "iPhone, Face ID medium" },
+        { "w": 1125, "h": 2436, "slot": "iPhone, Face ID medium (5.8\")" },
+        { "w": 1242, "h": 2208, "slot": "iPhone, Home Button large (5.5\")" }
+      ],
+      "notes": [
+        "App Store Connect scales the largest set down for smaller iPhones, so the three default sizes cover every slot.",
+        "Apple's page names the Dynamic Island medium size as the required one and still lists Face ID large as conditionally required. Exporting all three defaults satisfies both readings."
+      ]
+    },
+    "ipad": {
+      "store": "app-store",
+      "label": "iPad",
+      "captures": "ipad",
+      "form": "tablet",
+      "min": 1,
+      "max": 10,
+      "alpha": false,
+      "formats": ["png", "jpeg"],
+      "sizes": [
+        { "w": 2064, "h": 2752, "slot": "iPad 13\"", "default": true },
+        { "w": 2048, "h": 2732, "slot": "iPad 12.9\"", "default": true }
+      ],
+      "notes": ["Required only if the app runs on iPad. Smaller iPads fall back to the 13\" set."]
+    },
+    "android-phone": {
+      "store": "google-play",
+      "label": "Android phone",
+      "captures": "android-phone",
+      "form": "phone",
+      "min": 2,
+      "max": 8,
+      "recommendedMin": 4,
+      "alpha": false,
+      "formats": ["png", "jpeg"],
+      "maxBytes": 8388608,
+      "minSide": 320,
+      "maxSide": 3840,
+      "maxRatio": 2.3,
+      "sizes": [{ "w": 1080, "h": 1920, "slot": "Phone screenshots", "default": true }],
+      "notes": ["At least 4 screenshots of 1080 px or more are needed to be eligible for Play recommendations."]
+    },
+    "android-tablet-7": {
+      "store": "google-play",
+      "label": "Android 7-inch tablet",
+      "captures": "android-tablet",
+      "form": "tablet",
+      "min": 4,
+      "max": 8,
+      "alpha": false,
+      "formats": ["png", "jpeg"],
+      "maxBytes": 8388608,
+      "minSide": 1080,
+      "maxSide": 7680,
+      "sizes": [{ "w": 1200, "h": 1920, "slot": "7-inch tablet screenshots", "default": true }]
+    },
+    "android-tablet-10": {
+      "store": "google-play",
+      "label": "Android 10-inch tablet",
+      "captures": "android-tablet",
+      "form": "tablet",
+      "min": 4,
+      "max": 8,
+      "alpha": false,
+      "formats": ["png", "jpeg"],
+      "maxBytes": 8388608,
+      "minSide": 1080,
+      "maxSide": 7680,
+      "sizes": [{ "w": 1600, "h": 2560, "slot": "10-inch tablet screenshots", "default": true }]
+    },
+    "feature-graphic": {
+      "store": "google-play",
+      "label": "Play feature graphic",
+      "captures": "android-phone",
+      "form": "phone",
+      "kind": "feature",
+      "min": 1,
+      "max": 1,
+      "alpha": false,
+      "formats": ["png", "jpeg"],
+      "sizes": [{ "w": 1024, "h": 500, "slot": "Feature graphic", "default": true }]
+    }
+  },
+  "playIcon": { "w": 512, "h": 512, "format": "32-bit PNG", "maxBytes": 1048576 },
+  "bannedWords": {
+    "google-play": ["best", "#1", "no. 1", "number one", "top", "new", "discount", "sale", "million downloads", "free", "download now", "install now", "try now", "play now", "app of the year", "editor's choice", "editors' choice", "popular", "award"],
+    "app-store": ["#1", "no. 1", "number one", "android", "google play", "free"]
+  }
+}

@@ -1,0 +1,90 @@
+---
+name: screenshot-design
+description: Design rules and review checklist for App Store and Google Play screenshots and feature graphics - layout, type, colour, device frames, set rhythm, and what makes a set look generated. Use when composing or reviewing store screenshots, writing screenshots.json, or judging a rendered set.
+---
+
+# Designing the set
+
+A set is read in a horizontal row at thumbnail size, in under two seconds, mostly the first three
+images. Design the row first and each image second. The app's real screen is the hero; everything
+else exists to make it readable and to say one thing about it.
+
+## Hard rules
+
+1. **The app's own identity only.** Brand colour, font and icon come from the project
+   (`brand-theme`). No preset palettes. Tones are derived from the one brand colour.
+2. **Real screens only.** Every device shows an unedited capture from the running app. No drawn UI,
+   no stock mock-ups, no invented data. Callouts are crops of the same real capture.
+3. **Nothing that marks it as machine-made or as a template.** Do not add:
+   - sparkle, star-burst, magic-wand or robot icons; emoji of any kind;
+   - purple-to-blue or pink-to-orange gradients, mesh gradients, floating blurred blobs, glass cards;
+   - 3D floating phones at steep angles, confetti, arrows scribbled by hand, sticker badges;
+   - "AI-powered" labels unless the feature on that screen is literally that;
+   - watermarks, "made with" marks, laurel wreaths, star ratings, award or ranking badges,
+     download counts, press logos;
+   - the same centred headline over the same centred phone on a different pastel for every slide.
+   The renderer adds no mark of its own. Keep it that way.
+4. **One idea per image.** One headline, at most one supporting line, one focal screen.
+5. **Text is short and large.** Headline two lines, three at most. If the renderer reports a text
+   scale under 0.75, shorten the words; do not accept the shrink. Google asks that taglines take no
+   more than 20% of the image and that there is no small text.
+6. **Consistent geometry.** Devices sit on the same line and at the same width on every slide (the
+   renderer does this). Do not hand-tune one slide to be different without a reason a viewer would see.
+7. **Generic devices.** The frame is a plain slab with no maker-specific details. Do not add a
+   notch or island to it, do not name a device. On an iOS set never show Android hardware, and the
+   other way round.
+
+## Layouts
+
+| layout | use it for |
+|---|---|
+| `hero` | Slide 1. Icon and name, the promise, the single best screen. |
+| `device-bottom` | The default. Headline on top, device rising from the bottom edge. |
+| `device-top` | A change of rhythm once or twice per set, and for screens whose important part is at the top. |
+| `duo` | Two related screens (list and detail, kiosk and PIN). Add `bleed: true` once per set to let the back device continue onto the next slide, which pulls the eye along the row. Not on the last slide. |
+| `list` | Last slide only: other features as pills. Stores want most images to show the app in use, so never more than one of these. |
+
+Callouts enlarge a small but important part of a screen (a total, a status pill). Place them so they
+overlap the device edge, never over the headline. Two at most per slide.
+
+## Rhythm across the row
+
+- Alternate tones so neighbours differ: for example dark, brand, light, dark, brand, dark, tint, dark.
+  Start with the tone that contrasts most with the app's UI (light UI on a dark slide, and the reverse).
+- Use `brand` tone for at most a third of the slides; a row of pure brand colour is tiring.
+- Put `device-top` and `duo` slides apart from each other.
+- Mark one or two words per headline with `*...*` for the accent colour. Not whole headlines, not every slide the same position.
+- If the app has a dark mode, one slide may show it (Apple suggests this). Capture it for real.
+
+## Picking the screen for each slide
+
+- Choose the state that shows value: a running timer, a filled week, a finished total. Not the empty
+  first-run state, a login, a settings page or a splash (Apple rejects sets made of those).
+- The part of the screen that proves the headline must be in the visible upper two thirds, since the
+  bottom of the device runs off the canvas. If it is lower, use `device-top` or `fit: "full"`.
+- Data must look like a real working day: plausible names, amounts and times; no "test", "asdf",
+  lorem ipsum, 0.00 totals or error toasts.
+
+## Feature graphic (Play, 1024x500)
+
+Promise on the left, one or two screens on the right, brand colour present. Keep the important
+parts away from the edges (Play crops it in places). Google's guidance is to avoid device imagery
+here; if the user wants to follow that strictly set `"frame": "none"` so screens show as plain cards.
+
+## Review checklist (do this on the rendered files, with your eyes)
+
+Open the sheet for each target, then full-size images.
+
+- [ ] Squint at the sheet: can you read every headline? Does the row have rhythm, not sameness?
+- [ ] First three images alone tell what the app is and why to install it.
+- [ ] No headline is cut, overlaps a device, or shrank below 0.75 (see `report.json`).
+- [ ] No device hides the part of the screen its headline talks about.
+- [ ] No neighbour's bleeding device covers text on the next slide.
+- [ ] Status bars are clean and the same on every capture: 9:41, full signal, full battery.
+- [ ] No permission prompts, keyboards, spinners, debug banners, placeholder or personal data.
+- [ ] Accent text has enough contrast on every tone (the renderer adjusts it; check it still looks like the brand).
+- [ ] Tablet sets use tablet captures, not stretched phone captures.
+- [ ] Nothing from the "machine-made" list above is present.
+- [ ] `validate.mjs` exits 0.
+
+When something fails, change the config and render again. Do not ship a set you have not looked at.

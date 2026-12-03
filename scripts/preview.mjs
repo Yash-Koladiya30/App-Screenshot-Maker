@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Local editor: shows the whole set side by side and lets you change copy,
+// layout and colour, then export. Runs only on this machine (127.0.0.1).
+//   node preview.mjs --config screenshots.json [--port 4517]
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { loadConfig, resolveSlide, slidesFor, SPECS, ROOT } from './lib/deck.mjs';
+
+const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1] ?? true] : null)).filter(Boolean));
+const file = path.resolve(String(args.config || 'screenshots.json'));
+const port = Number(args.port || 4517);
+const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
+
+// Files the page may load: only ones the config itself points at.
+const served = new Map();
+const url = (f) => { const k = Buffer.from(f).toString('base64url'); served.set(k, f); return `/file/${k}${path.extname(f)}`; };
+const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+const body = (req) => new Promise((ok) => { let d = ''; req.on('data', (c) => (d += c)); req.on('end', () => ok(d ? JSON.parse(d) : {})); });
+
+const server = http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://x');
+  try {
+    if (u.pathname === '/') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
+    if (u.pathname.startsWith('/renderer/')) {
+      const f = path.join(ROOT, 'renderer', path.basename(u.pathname));
+      return res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }).end(fs.readFileSync(f));
+    }
+    if (u.pathname.startsWith('/file/')) {
+      const f = served.get(path.basename(u.pathname, path.extname(u.pathname)));
+      if (!f || !fs.existsSync(f)) return json(res, 404, { error: 'not found' });
+      return res.writeHead(200, { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }).end(fs.readFileSync(f));
+    }
+    if (u.pathname === '/api/deck') {
+      const cfg = loadConfig(file);
+      const targets = [...cfg.targets, ...(cfg.featureGraphic ? ['feature-graphic'] : [])].filter((t, i, a) => a.indexOf(t) === i);
+      return json(res, 200, {
+        mtime: fs.statSync(file).mtimeMs, theme: cfg.theme, locales: cfg.locales,
+        targets: targets.map((t) => ({ id: t, label: SPECS.targets[t].label, size: SPECS.targets[t].sizes[0], count: slidesFor(cfg, t).length })),
+        slides: cfg.slides.map((s) => ({ id: s.id, layout: s.layout, tone: s.tone, headline: s.headline, sub: s.sub })),
+      });
+    }
+    if (u.pathname === '/api/slide') {
+      const cfg = loadConfig(file);
+      const t = u.searchParams.get('target');
+      const { data, problems } = resolveSlide(cfg, t, u.searchParams.get('locale') || cfg.locales[0], Number(u.searchParams.get('i')), SPECS.targets[t].sizes[0], url);
+      return json(res, 200, { data, problems });
+    }
+    if (u.pathname === '/api/save' && req.method === 'POST') {
+      const patch = await body(req);
+      const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (patch.theme) Object.assign(cfg.theme, patch.theme);
+      if (patch.slide) {
+        const s = cfg.slides.find((x) => x.id === patch.slide.id);
+        if (!s) return json(res, 404, { error: 'no such slide' });
+        for (const k of ['headline', 'sub', 'layout', 'tone']) if (k in patch.slide) s[k] = patch.slide[k];
+      }
+      if (patch.move) {
+        const i = cfg.slides.findIndex((x) => x.id === patch.move.id), j = i + patch.move.by;
+        if (i >= 0 && j >= 0 && j < cfg.slides.length) [cfg.slides[i], cfg.slides[j]] = [cfg.slides[j], cfg.slides[i]];
+      }
+      fs.writeFileSync(file, JSON.stringify(cfg, null, 2) + '\n');
+      return json(res, 200, { ok: true });
+    }
+    if (u.pathname === '/api/export' && req.method === 'POST') {
+      const p = spawn(process.execPath, [path.join(ROOT, 'scripts', 'render.mjs'), '--config', file], { env: process.env });
+      let log = '';
+      p.stdout.on('data', (d) => (log += d));
+      p.stderr.on('data', (d) => (log += d));
+      p.on('close', (code) => json(res, 200, { ok: code === 0, log }));
+      return;
+    }
+    json(res, 404, { error: 'not found' });
+  } catch (e) {
+    json(res, 500, { error: e.message });
+  }
+});
+server.listen(port, '127.0.0.1', () => console.log(`App Screenshot Maker by Yash Koladiya - editor: http://127.0.0.1:${port}  (editing ${file})`));
+
+const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>App Screenshot Maker by Yash Koladiya</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;background:#f3f3f5;color:#111}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:12px 20px;background:#fff;border-bottom:1px solid #e3e3e8}
+header b{font-size:15px}header small{color:#777;margin-right:10px}
+button,select,input,textarea{font:inherit;border:1px solid #d5d5db;border-radius:8px;background:#fff;padding:6px 10px;color:inherit}
+button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}button.go{background:#111;color:#fff;border-color:#111;margin-left:auto}
+#row{display:flex;gap:18px;padding:22px 20px 40px;overflow-x:auto;align-items:flex-start}
+.card{flex:none;width:var(--cw)}
+.frame{width:var(--cw);height:var(--ch);border-radius:14px;overflow:hidden;background:#ddd;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.frame iframe{border:0;transform-origin:0 0}
+.card textarea{width:100%;margin-top:8px;resize:vertical}.card .r{display:flex;gap:6px;margin-top:6px}.card .r>*{flex:1;min-width:0}
+.card .n{display:flex;justify-content:space-between;margin-top:10px;color:#666;font-size:12px}
+#msg{color:#666;white-space:pre-wrap;padding:0 20px 20px;font:12px/1.5 ui-monospace,monospace}
+</style></head><body>
+<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
+<div id="row"></div><div id="msg"></div>
+<script>
+const $=(s)=>document.querySelector(s);let deck,target,seen=0;
+const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:undefined).then(r=>r.json());
+const save=async(b)=>{$('#state').textContent='saving';await api('/api/save',b);await load(true)};
+const text=(v)=>typeof v==='object'&&v?v[deck.locales[0]]??'':v??'';
+async function load(force){
+  const d=await api('/api/deck');if(d.error){$('#msg').textContent=d.error;return}
+  if(!force&&d.mtime===seen)return;seen=d.mtime;deck=d;target=deck.targets.find(t=>t.id===target)?target:deck.targets[0].id;draw()}
+function draw(){
+  $('#state').textContent='';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
+  $('#tabs').innerHTML=deck.targets.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===target?'on':'')+'">'+t.label+'</button>').join(' ');
+  const t=deck.targets.find(x=>x.id===target),h=t.id==='feature-graphic'?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
+  const row=$('#row');row.style.setProperty('--cw',w+'px');row.style.setProperty('--ch',h+'px');row.innerHTML='';
+  for(let i=0;i<t.count;i++){
+    const s=t.id==='feature-graphic'?null:deck.slides[i];
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="frame"><iframe src="/renderer/slide.html" style="width:'+t.size.w+'px;height:'+t.size.h+'px;transform:scale('+k+')"></iframe></div>'+
+     (s?'<div class="n"><span>'+(i+1)+' · '+s.id+'</span><span><a href="#" data-m="-1">←</a> <a href="#" data-m="1">→</a></span></div>'+
+      '<textarea rows="2" data-k="headline">'+text(s.headline).replace(/</g,'&lt;')+'</textarea><textarea rows="2" data-k="sub">'+text(s.sub).replace(/</g,'&lt;')+'</textarea>'+
+      '<div class="r"><select data-k="layout">'+['hero','device-bottom','device-top','duo','list'].map(o=>'<option'+(o===(s.layout||(i?'device-bottom':'hero'))?' selected':'')+'>'+o+'</option>').join('')+'</select>'+
+      '<select data-k="tone">'+['dark','light','tint','brand'].map(o=>'<option'+(o===(s.tone||'dark')?' selected':'')+'>'+o+'</option>').join('')+'</select></div>':'');
+    const f=c.querySelector('iframe');
+    f.onload=async()=>{const r=await api('/api/slide?target='+t.id+'&i='+i);if(r.data)f.contentWindow.renderSlide(r.data);else $('#msg').textContent=(r.problems||[r.error]).join('\\n')};
+    if(s){c.querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>save({slide:{id:s.id,[e.dataset.k]:e.value}}));
+      c.querySelectorAll('[data-m]').forEach(e=>e.onclick=(ev)=>{ev.preventDefault();save({move:{id:s.id,by:+e.dataset.m}})})}
+    row.append(c)}}
+$('#tabs').onclick=(e)=>{if(e.target.dataset.t){target=e.target.dataset.t;draw()}};
+$('#brand').onchange=(e)=>save({theme:{brand:e.target.value.toUpperCase()}});
+$('#export').onclick=async()=>{$('#msg').textContent='exporting...';const r=await api('/api/export',{});$('#msg').textContent=r.log||r.error};
+load();setInterval(load,1500);
+</script></body></html>`;
