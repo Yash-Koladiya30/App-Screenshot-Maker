@@ -24,6 +24,9 @@ If a needed simulator is missing, create it (`xcrun simctl create`, `avdmanager 
 `references/devices.md`. Skip a family the app does not support and tell the user. A real phone
 plugged in over USB works for Android too, but ask the user before using a personal device.
 
+Before the tour: run the `clean-capture` skill so no ad, upgrade banner, debug ribbon or popup ends up
+in a capture.
+
 ## 2. Write the tour
 
 A tour is a script that opens each chosen screen and prints `APP_SCREENSHOT <name>` when it is ready.

@@ -33,7 +33,11 @@ or phone numbers in a capture.
 
 ## 2. Capture real screens
 
-Load the `app-capture` skill and follow it. The output is one PNG per screen in
+First load the `clean-capture` skill: scan for ads, upgrade banners, debug ribbons and popups, and get
+the app into a clean state. If that needs a code change, it is temporary, made only through `temp.mjs`,
+and restored as soon as capturing ends.
+
+Then load the `app-capture` skill and follow it. The output is one PNG per screen in
 `captures/<family>/<locale>/<name>.png` where family is `iphone`, `ipad`, `android-phone`,
 `android-tablet`. Use the same `<name>` for the same screen on every device.
 
@@ -109,6 +113,8 @@ Tell the user, briefly:
 - where the folders are, mapped to the upload slot each belongs to (`store-specs` has the map);
 - the alternates for the first three (see `first-three`), which one you recommend, and that they can be
   tested with App Store product page optimisation or Play store listing experiments;
+- what you switched off for the captures (ads, banners, prompts), that `temp.mjs status` is clean and the
+  code is restored, and which screens show paid-only features;
 - anything you could not capture or had to leave out (Play takes 8, so slide 9+ are dropped there);
 - that they can adjust copy, order, layout and colour in the local editor:
   `node $S/preview.mjs --config app-screenshots/screenshots.json` then open http://127.0.0.1:4517.

@@ -172,6 +172,28 @@ From that it writes down who the app is for, the job it does and what makes it d
 node scripts/scan.mjs --project path/to/app
 ```
 
+### It cleans the app up before capturing, and puts your code back
+
+Real apps are not screenshot-ready. A free app shows ads. A trial shows "3 days left". A test build shows a DEBUG ribbon. A rating popup appears on the third screen. The plugin looks for these before the capture run:
+
+```bash
+node scripts/blockers.mjs --project path/to/app
+```
+
+It reports ads, upgrade banners and paywalls, debug and staging labels, and prompts that can pop up mid-tour, each with file and line, plus the switches your app already has (premium flags, launch arguments, demo modes).
+
+Then it takes the gentlest fix that works: an existing flag first, a demo account on the paid plan second, a release build third. Only if none of those work does it change code, and then only through a safety tool:
+
+```bash
+node scripts/temp.mjs save lib/widgets/ad_banner.dart --why "hide ads for store captures"
+# ...edit, capture...
+node scripts/temp.mjs restore        # originals back, verified byte for byte
+```
+
+Your original files are kept and restored exactly. The final check refuses to pass while any temporary change is still in your project, so a "hide the ads" edit cannot ship by accident.
+
+It also stays honest: if a screenshot features something that needs a purchase, the caption says so, as App Store guideline 2.3.2 requires.
+
 ### The first three are treated as the whole pitch
 
 Search results show only the first one to three screenshots, and most people decide there. The plugin gives them a fixed job each, **the promise, the proof, the difference**, and holds them to a stricter standard than the rest.
@@ -340,6 +362,8 @@ You do not need these when using Claude, but every part also works alone.
 |---|---|
 | `bash scripts/setup.sh` | One-time setup |
 | `node scripts/scan.mjs --project <app>` | Inventory of the app: start screen, navigation, ranked screens, permissions |
+| `node scripts/blockers.mjs --project <app>` | Finds ads, banners, debug labels and popups that would spoil a capture |
+| `node scripts/temp.mjs save\|status\|diff\|restore` | Temporary code changes for capturing, restored exactly |
 | `node scripts/theme.mjs --project <app>` | Finds the brand colour, fonts and icon |
 | `node scripts/direct.mjs --category <c> --traits <a,b,c>` | Ranks the art directions for an app, with reasons |
 | `bash scripts/capture-ios.sh --device "<simulator>" --bundle <id> --out <dir> -- <command>` | Captures iOS screens while `<command>` drives the app |
@@ -359,6 +383,7 @@ The config format is documented in [`skills/app-screenshot-maker/references/conf
 | `app-analysis` | finding the app's main functionality in the code and planning which screens to capture |
 | `first-three` | making the opening three screenshots carry the pitch, and testing them at search-result size |
 | `design-director` | choosing the art direction, type, tones and ideas for this specific app (also available as an agent) |
+| `clean-capture` | finding and temporarily switching off ads, upgrade banners, debug labels and popups, then restoring the code |
 | `app-capture` | running apps and capturing clean screens |
 | `brand-theme` | finding the app's own colour, font and icon |
 | `aso-copy` | keyword research, captions, ordering, store word rules |
@@ -376,6 +401,8 @@ The config format is documented in [`skills/app-screenshot-maker/references/conf
 | `xcrun simctl not found` | Install Xcode (not only the command line tools) and open it once |
 | `adb: more than one device` | Pass `--serial`, for example `--serial emulator-5554` |
 | Every capture is the same image | A system permission prompt is covering the app. Restart the simulator and pass `--bundle` or `--package` |
+| An ad or "Upgrade" banner is in a capture | Ask Claude to "hide ads for the captures"; it uses a flag or a temporary change and restores the code |
+| `temporary code change(s) ... are still in the project` | Run `node scripts/temp.mjs restore --project <app>` |
 | `missing capture "name"` | The slide refers to a screen that was not captured. Capture it or remove the slide |
 | "File dimensions are invalid" at upload | The file went into the wrong slot. Match the folder name to the slot table above |
 | Headline shrinks | It is too long. Keep it to two lines of two to five words |

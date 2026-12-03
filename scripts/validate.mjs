@@ -55,6 +55,13 @@ if (args.config) {
   }
 }
 
+// Safety net: code changed only for capturing must never be left in the project.
+const pending = path.join(path.dirname(out), '.temp-changes', 'manifest.json');
+if (fs.existsSync(pending)) {
+  const n = JSON.parse(fs.readFileSync(pending, 'utf8')).files.length;
+  if (n) errors.push(`${n} temporary code change(s) made for capturing are still in the project. Run: node temp.mjs restore --project <app>`);
+}
+
 for (const l of ok) console.log('ok     ' + l);
 for (const l of [...new Set(warnings)]) console.log('WARN   ' + l);
 for (const l of errors) console.log('ERROR  ' + l);
