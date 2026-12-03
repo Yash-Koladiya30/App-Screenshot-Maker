@@ -12,6 +12,8 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
     "paper": "#FFFFFF",
     "font": { "family": "Inter", "headlineWeight": 800,
               "files": [{ "path": "../assets/fonts/Inter-Bold.ttf", "weight": 700 }] },
+    "style": "paper",
+    "type": "calm",
     "align": "left",
     "decor": "halo",
     "frame": "device",
@@ -41,8 +43,12 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `brand` | hex | Required. The app's own colour. |
 | `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
 | `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
+| `style` | `spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial` | The art direction. Chosen per app by the `design-director`. |
+| `type` | `bold`, `calm`, `caps`, `serif` | Headline treatment. |
+| `deviceScale` | 0.8 to 1 | Device size. Defaults to 1 for `spotlight` and 0.88 for the others so the art shows. |
+| `seed` | number | Changes the generated shapes. Defaults to a number made from the app name. |
 | `align` | `left`, `center` | Text alignment for the whole set. |
-| `decor` | `halo`, `ring`, `none` | Background treatment behind the device. |
+| `decor` | `halo`, `ring`, `none` | Background for the `spotlight` style only. |
 | `frame` | `device`, `none` | Generic device body, or the screenshot as a rounded card. |
 | `finish` | `dark`, `light` | Device body colour. |
 | `camera` | `none`, `punch` | `punch` draws a camera dot. Leave `none` for iOS. |
@@ -56,6 +62,7 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `screens` | names | Capture names without extension. `duo` takes two: front, then back. |
 | `bleed` | bool | `duo` only: the back device runs off the right edge and continues on the next slide. |
 | `fit` | `cut`, `full` | Device runs off the bottom edge (default) or is shown whole. |
+| `eyebrow` | text | Small label above the headline. |
 | `rotate` | degrees | Tilt the device. Use at most once per set, 6 degrees or less. |
 | `callouts` | list | `{ "screen": "home", "crop": [x, y, w, h], "x": 0.5, "y": 0.6, "w": 0.46 }`. `crop` is in fractions of the screenshot; `x`, `w` are fractions of canvas width, `y` of canvas height. Shows an enlarged piece of the real screen. |
 | `chips` | list of text | For `list`: features shown as pills. |

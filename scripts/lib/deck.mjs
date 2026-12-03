@@ -9,6 +9,8 @@ export const SPECS = JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'stores
 
 const LAYOUTS = ['hero', 'device-bottom', 'device-top', 'duo', 'list'];
 const TONES = ['dark', 'light', 'tint', 'brand'];
+export const STYLES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob'];
+const TYPES = ['bold', 'calm', 'caps', 'serif'];
 
 export function loadConfig(file) {
   const abs = path.resolve(file);
@@ -23,6 +25,8 @@ export function loadConfig(file) {
     if (s.tone && !TONES.includes(s.tone)) errs.push(`slides[${i}].tone "${s.tone}" is not one of ${TONES.join(', ')}`);
     if (!s.headline) errs.push(`slides[${i}].headline is required`);
   }
+  if (cfg.theme?.style && !STYLES.includes(cfg.theme.style)) errs.push(`theme.style "${cfg.theme.style}" is not one of ${STYLES.join(', ')}`);
+  if (cfg.theme?.type && !TYPES.includes(cfg.theme.type)) errs.push(`theme.type "${cfg.theme.type}" is not one of ${TYPES.join(', ')}`);
   for (const t of cfg.targets || []) if (!SPECS.targets[t]) errs.push(`unknown target "${t}" (known: ${Object.keys(SPECS.targets).join(', ')})`);
   if (errs.length) throw new Error('screenshots.json:\n  - ' + errs.join('\n  - '));
   cfg.locales ||= ['en'];
@@ -96,7 +100,14 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     tone: tones[s.tone ?? 'dark'],
     align: s.align ?? cfg.theme.align ?? 'left',
     decor: s.decor ?? cfg.theme.decor ?? 'halo',
-    font: { family: cfg.theme.font?.family ?? null, faces: fontFaces, headlineWeight: cfg.theme.font?.headlineWeight ?? 800 },
+    style: s.style ?? cfg.theme.style ?? 'spotlight',
+    type: cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold'),
+    seed: cfg.theme.seed ?? [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7),
+    index,
+    // Art needs room to be seen, so every direction except the plain one draws the device a little smaller.
+    deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? ({ spotlight: 1, editorial: 0.94 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
+    eyebrow: pick(s.eyebrow, locale, base) ?? '',
+    font: { family: cfg.theme.font?.family ?? null, faces: fontFaces, headlineWeight: cfg.theme.font?.headlineWeight ?? ({ calm: 600, serif: 600 }[cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold')] ?? 800) },
     headline: pick(s.headline, locale, base),
     sub: pick(s.sub, locale, base) ?? '',
     lockup: s.lockup === false || !(s.layout === 'hero' || s.layout === 'feature' || (!s.layout && index === 0)) ? null : {

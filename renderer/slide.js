@@ -36,7 +36,7 @@
     const g = geometry(W, H);
     const fa = devs.map((d) => frameAspect(d, d.aspect));
     if (!devs.length) return [];
-    const w = stdWidth(W, H, fa[0], opt.fit);
+    const w = stdWidth(W, H, fa[0], opt.fit) * (opt.deviceScale || 1);
     if (layout === 'duo' && devs.length > 1) {
       const wb = w * 0.925, dy = 0.038 * H;
       let xf, xb;
@@ -98,7 +98,7 @@
   async function renderSlide(d) {
     const stage = document.getElementById('stage');
     stage.innerHTML = '';
-    stage.className = d.kind === 'feature' ? 'feature' : '';
+    stage.className = `${d.kind === 'feature' ? 'feature' : ''} type-${d.type || 'bold'} style-${d.style || 'spotlight'}`;
     const { W, H } = d;
     const u = d.kind === 'feature' ? H / 64 : Math.min(W, H * 0.66) / 100;
     const set = (k, v) => stage.style.setProperty(k, v);
@@ -132,8 +132,13 @@
     const main = boxes[0];
     set('--cx', (main ? main.x + main.w / 2 : W / 2) + 'px');
     set('--cy', (main ? Math.min(H * 0.62, main.y + main.h * 0.45) : H * 0.5) + 'px');
-    if (d.decor === 'halo') stage.append(el('div', 'decor halo'));
-    if (d.decor === 'ring') {
+    if (d.style && d.style !== 'spotlight') {
+      const art = window.drawArt(d, { W, H, u, main });
+      stage.insertAdjacentHTML('beforeend', art.back);
+      if (art.grain) stage.append(el('div', 'grain'));
+      if (art.front) stage.insertAdjacentHTML('beforeend', art.front.replace('class="art"', 'class="art front"'));
+    } else if (d.decor === 'halo') stage.append(el('div', 'decor halo'));
+    if ((!d.style || d.style === 'spotlight') && d.decor === 'ring') {
       const r = el('div', 'decor ring');
       for (const k of [1.08, 1.62]) { const i = el('i'); i.style.width = i.style.height = (main ? main.w : W * 0.7) * k + 'px'; r.append(i); }
       stage.append(r);
@@ -153,6 +158,7 @@
       if (d.lockup.name) l.append(el('span', '', esc(d.lockup.name)));
       text.append(l);
     }
+    if (d.eyebrow) text.append(el('div', 'eyebrow', esc(d.eyebrow)));
     text.append(el('h1', '', rich(d.headline)));
     if (d.sub) text.append(el('p', 'sub', rich(d.sub)));
     stage.append(text);

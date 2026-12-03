@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadConfig, resolveSlide, slidesFor, droppedFor, SPECS, ROOT } from './lib/deck.mjs';
+import { loadConfig, resolveSlide, slidesFor, droppedFor, SPECS, ROOT, STYLES } from './lib/deck.mjs';
 import { launch } from './lib/browser.mjs';
 import { opaque } from './lib/png.mjs';
 
@@ -24,6 +24,49 @@ const browser = await launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 await page.goto(url(path.join(ROOT, 'renderer', 'slide.html')));
+
+// --board [a,b,c]: the first three slides in several art directions on one image, for choosing a direction by eye.
+if (args.board) {
+  const styles = args.board === true || args.board === 'all' ? STYLES : String(args.board).split(',').filter((x) => STYLES.includes(x));
+  const target = targets.find((t) => !SPECS.targets[t].kind);
+  const size = SPECS.targets[target].sizes[0], locale = locales[0];
+  const dir = path.join(out, 'board');
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  const keep = { style: cfg.theme.style, type: cfg.theme.type };
+  const cells = [];
+  for (const style of styles) {
+    cfg.theme.style = style;
+    if (style === 'editorial' && !keep.type) delete cfg.theme.type;
+    await page.setViewportSize({ width: size.w, height: size.h });
+    const shots = [];
+    for (let i = 0; i < Math.min(3, slidesFor(cfg, target).length); i++) {
+      const { data } = resolveSlide(cfg, target, locale, i, size, url);
+      if (!data) continue;
+      await page.evaluate((d) => window.renderSlide(d), data);
+      const file = path.join(dir, `${style}-${i + 1}.png`);
+      fs.writeFileSync(file, await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.w, height: size.h } }));
+      shots.push(url(file));
+    }
+    cells.push({ style, shots });
+  }
+  Object.assign(cfg.theme, keep);
+  const th = 430, tw = Math.round((th * size.w) / size.h), cols = Math.min(3, cells.length);
+  const cellW = tw * 3 + 16 * 2 + 40, rows = Math.ceil(cells.length / cols);
+  await page.setViewportSize({ width: cols * cellW + 40, height: rows * (th + 96) + 40 });
+  await page.evaluate(({ cells, tw, th, cellW }) => {
+    const s = document.getElementById('stage');
+    s.className = '';
+    s.style.cssText = 'width:100vw;height:100vh;background:#ececef;display:flex;flex-wrap:wrap;align-content:flex-start;padding:20px;font-family:-apple-system,system-ui,sans-serif;color:#111';
+    s.innerHTML = cells.map((c) => `<div style="width:${cellW}px;padding:20px"><div style="font-size:26px;font-weight:700;margin-bottom:12px">${c.style}</div><div style="display:flex;gap:16px">${c.shots.map((x) => `<img src="${x}" style="width:${tw}px;height:${th}px;border-radius:14px">`).join('')}</div></div>`).join('');
+    return Promise.all([...s.querySelectorAll('img')].map((i) => i.decode()));
+  }, { cells, tw, th, cellW });
+  const board = path.join(out, `directions-${target}.png`);
+  fs.writeFileSync(board, await page.screenshot({ type: 'png' }));
+  await browser.close();
+  console.log(`board  ${board}`);
+  process.exit(0);
+}
 
 const report = { out, files: [], warnings: [], errors: [], sheets: [], hooks: [] };
 for (const target of targets) {

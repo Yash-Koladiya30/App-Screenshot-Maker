@@ -56,10 +56,17 @@ project, never from a preset.
 Load the `aso-copy` skill. Produce one headline (and optional sub line) per slide, ordered so the
 first three carry the whole pitch. Run the store word check in that skill.
 
-## 5. Compose
+## 5. Decide the direction, then compose
 
-Load the `screenshot-design` skill and write `screenshots.json` (schema in
-`references/config.md`). Then:
+Every app gets its own look. Before composing, hand the decision to the `design-director` agent
+(pass it the plugin root, the app folder, the captures folder, the analysis and the theme result),
+or, if agents are not available, load the `design-director` skill and do its steps yourself. It
+shortlists art directions for this app, renders them side by side on a direction board, chooses by
+looking, and writes `app-screenshots/design-brief.md`. Do not skip this and do not reuse a previous
+app's settings.
+
+Then load the `screenshot-design` skill and write `screenshots.json` (schema in
+`references/config.md`) using the brief. Then:
 
 ```bash
 node $S/render.mjs --config app-screenshots/screenshots.json --draft

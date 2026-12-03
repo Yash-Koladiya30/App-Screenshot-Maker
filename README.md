@@ -167,6 +167,47 @@ Every render also produces a hook preview: the first three at the size they appe
 
 The renderer warns when one of the first three has a headline that shrinks, runs past two lines or seven words, is too small to read at thumbnail size, repeats its neighbour's background, or is a feature list. Claude also prepares alternates of the first three, so you can run them as treatments in App Store product page optimisation or Play store listing experiments instead of guessing.
 
+### Every app gets its own look
+
+A tool that gives every app the same layout on three background colours produces sets that look generated. This one decides the visual direction per app.
+
+**Twelve art directions**, all drawn from your brand colour, with shapes seeded from your app's name so two apps on the same direction still differ:
+
+| Direction | Feels | Typical fit |
+|---|---|---|
+| `paper` | Layered cut-paper hills, a paper sun, the device resting in the scene | Habits, journaling, education, travel, wellbeing |
+| `scatter` | Cut-paper confetti behind the device | Games, kids, social, events |
+| `arch` | A doorway arch and an orb, paper grain | Wellness, beauty, food, fashion |
+| `blob` | One soft organic shape | Health, parenting, community |
+| `blocks` | Flat poster geometry | Productivity, design tools, marketplaces |
+| `bands` | Diagonal speed bands | Sport, delivery, mobility |
+| `rays` | Sunburst | Games, deals, milestones |
+| `dots` | Print halftone | Music, comics, creator tools |
+| `grid` | Blueprint grid with registration marks | Finance, developer tools, logistics, field work |
+| `contour` | Map contour lines | Outdoors, maps, travel, location-based work |
+| `editorial` | Hairline frame, serif headline, folio number | Reading, news, banking, luxury |
+| `spotlight` | Flat colour and one soft light | Apps whose own UI is already rich |
+
+<p align="center">
+  <img src="docs/images/directions.png" alt="Direction board: the same three screenshots in six art directions" width="100%">
+</p>
+
+**A design director decides.** A dedicated agent with a design knowledge base (the directions and when each fails, what each app category usually looks like and how to stand apart, and a bank of about forty screenshot ideas) reads your app's category, mood, brand and UI. It shortlists three directions, renders them side by side on a direction board like the one above, and chooses by looking. It also sets the type treatment (`bold`, `calm`, `caps`, `serif`), text alignment, tone order and device treatment, then writes a short design brief with what it chose and what it rejected.
+
+The same content in two directions:
+
+<p align="center">
+  <img src="docs/images/set-paper.png" alt="The sample set in the cut-paper direction with calm centred type" width="100%">
+</p>
+<p align="center">
+  <img src="docs/images/set-grid.png" alt="The sample set in the blueprint grid direction with caps type and numbered labels" width="100%">
+</p>
+
+```bash
+node scripts/direct.mjs --category fitness --traits bold,outdoors      # shortlist with reasons
+node scripts/render.mjs --config app-screenshots/screenshots.json --board contour,bands,grid   # compare by eye
+```
+
 ### Your app's colour drives the whole set
 
 The plugin reads the brand colour from your code (Flutter `ColorScheme`, Android `colors.xml`, iOS colour sets, Expo `app.json`, Tailwind and theme files), confirms it against your icon and screens, and builds the dark, light, tinted and brand backgrounds from it. Accent text is adjusted automatically so it stays readable.
@@ -213,7 +254,7 @@ The same design is laid out again for each store's canvas, not stretched.
 node scripts/preview.mjs --config app-screenshots/screenshots.json
 ```
 
-Opens `http://127.0.0.1:4517` on your own machine. Change captions, layout, tone, order and brand colour, see the set redraw, and export all sizes with one button. You can also just tell Claude what to change.
+Opens `http://127.0.0.1:4517` on your own machine. Change captions, layout, tone, order, art direction and brand colour, see the set redraw, and export all sizes with one button. You can also just tell Claude what to change.
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The local editor showing the set with caption, layout and tone controls" width="100%">
@@ -283,9 +324,10 @@ You do not need these when using Claude, but every part also works alone.
 | `bash scripts/setup.sh` | One-time setup |
 | `node scripts/scan.mjs --project <app>` | Inventory of the app: start screen, navigation, ranked screens, permissions |
 | `node scripts/theme.mjs --project <app>` | Finds the brand colour, fonts and icon |
+| `node scripts/direct.mjs --category <c> --traits <a,b,c>` | Ranks the art directions for an app, with reasons |
 | `bash scripts/capture-ios.sh --device "<simulator>" --bundle <id> --out <dir> -- <command>` | Captures iOS screens while `<command>` drives the app |
 | `bash scripts/capture-android.sh --serial <adb serial> --package <id> --out <dir> -- <command>` | Same for Android |
-| `node scripts/render.mjs --config <screenshots.json>` | Composes and exports. `--draft` for one size, `--target iphone`, `--slide 3` |
+| `node scripts/render.mjs --config <screenshots.json>` | Composes and exports. `--draft` for one size, `--target iphone`, `--slide 3`, `--board a,b,c` to compare directions |
 | `node scripts/validate.mjs --out <output> --config <screenshots.json>` | Checks the files against store rules |
 | `node scripts/preview.mjs --config <screenshots.json>` | Local editor |
 
@@ -299,6 +341,7 @@ The config format is documented in [`skills/app-screenshot-maker/references/conf
 | `app-screenshot-maker` | the whole flow, start to finish |
 | `app-analysis` | finding the app's main functionality in the code and planning which screens to capture |
 | `first-three` | making the opening three screenshots carry the pitch, and testing them at search-result size |
+| `design-director` | choosing the art direction, type, tones and ideas for this specific app (also available as an agent) |
 | `app-capture` | running apps and capturing clean screens |
 | `brand-theme` | finding the app's own colour, font and icon |
 | `aso-copy` | keyword research, captions, ordering, store word rules |

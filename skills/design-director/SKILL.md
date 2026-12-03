@@ -1,0 +1,87 @@
+---
+name: design-director
+description: Decide the visual direction of an app's store screenshots so the set fits that app instead of following one fixed pattern - picks an art direction (cut paper, colour blocks, contour lines, blueprint grid, editorial and more), tone sequence, type treatment and device treatment from the app's category, audience, brand and UI, then confirms the choice on a rendered direction board. Use before composing store screenshots, or when a set looks generic, templated or the same as other apps.
+---
+
+# Design director
+
+Two apps should never leave this tool looking like siblings. The direction is decided per app, from
+evidence, and confirmed by looking at rendered candidates. Never reuse the last app's choices, and
+never default to `spotlight` with dark, brand, light because it is first in the list.
+
+`$S` is `${CLAUDE_PLUGIN_ROOT}/scripts`. Knowledge lives beside this file:
+- `references/directions.md` - the twelve art directions, what each says, when it fails
+- `references/ideas.md` - a bank of screenshot ideas and how to build each one
+- `references/categories.md` - what shoppers expect in each app category, and how to stand apart
+
+Read all three before deciding.
+
+## 1. Read the app's character
+
+From `app-analysis`, `brand-theme` and the captures, write down:
+
+| question | where to look |
+|---|---|
+| Category and audience | the analysis: who installs it, what job |
+| Mood words (pick 3) from: calm, energetic, playful, serious, technical, premium, friendly, outdoors, creative, craft, data, minimal, bold, kids, trust, fast, social, editorial, utility, wellbeing | onboarding copy, tone of button labels, the icon |
+| UI character | captures: light or dark, dense or airy, rounded or sharp, colourful or restrained, photos or data |
+| Brand colour | hue, and how saturated (`theme.mjs`) |
+| What competitors do | the category's usual look (`references/categories.md`); if you can search the store, look at the top five |
+
+## 2. Shortlist
+
+```bash
+node $S/direct.mjs --category <one or two> --traits <your 3 mood words> --saturation <0..1>
+```
+
+It scores every direction and returns three with reasons, plus the ones it ruled out. Adjust by
+judgment:
+- If the app's UI is already busy or colourful, prefer a quiet direction; the screen is the art.
+- If the UI is plain (lists, forms, numbers), a richer direction gives the set its character.
+- If every competitor uses the same look, the direction that still fits the mood but differs is worth a place on the shortlist.
+- A direction must be explainable in one sentence that mentions this app: "contour lines, because
+  the app is about where crews are on site". If the sentence would fit any app, pick again.
+
+## 3. Look before deciding
+
+```bash
+node $S/render.mjs --config app-screenshots/screenshots.json --board <a>,<b>,<c>
+```
+
+Open `output/directions-<target>.png`: the first three screenshots in each candidate. Choose on
+these questions, in order:
+
+1. In which one is the **app screen** still the first thing you see?
+2. Which one could only belong to this app?
+3. Which headline is easiest to read?
+4. Which would stand out beside the category's usual look?
+
+If none is right, change the shortlist or the tones and render the board again. Do not settle.
+
+## 4. Set the whole direction, not just the background
+
+| decision | options | guide |
+|---|---|---|
+| `theme.style` | the chosen direction | from steps 2 and 3 |
+| `theme.type` | `bold`, `calm`, `caps`, `serif` | match the app's voice: bold for confident utility, calm for wellbeing, caps for sport and tech, serif for editorial and premium |
+| `theme.align` | `left`, `center` | left reads as editorial and modern; centre as classic and balanced. Centre suits `arch`, `rays`, `paper` |
+| tone sequence | `dark`, `light`, `tint`, `brand` per slide | start on the tone that contrasts with the app's UI; no two neighbours alike; `brand` for at most a third; a light-UI app on all-dark slides looks heavier than it is |
+| `theme.frame` | `device`, `none` | `none` (screens as cards) suits editorial and minimal sets and avoids device imagery |
+| `theme.finish` | `dark`, `light` | light bodies on dark or brand slides for a softer look |
+| `theme.deviceScale` | 0.8 to 1 | smaller shows more art; never so small that the screen stops being readable |
+| per-slide `eyebrow` | short label | use with `editorial` and `grid` ("01 Schedule"); skip for playful directions |
+| layouts and ideas | `references/ideas.md` | pick two or three ideas that suit the content, not all of them |
+| `theme.seed` | any number | changes the shapes if a composition is unlucky (a piece over a face, a line through the headline) |
+
+## 5. Write the brief
+
+Save `app-screenshots/design-brief.md` with: the three mood words, the chosen direction and the
+one-sentence reason, the two rejected candidates and why, the type and tone decisions, and the
+ideas from the bank you will use on which slide. Then compose.
+
+## Non-negotiable
+
+- The app's real screen stays the subject. Art supports it and never covers the part a headline talks about.
+- Colours come only from the app's brand. Art uses shades derived from it.
+- One direction per set. Do not mix `paper` slides with `grid` slides.
+- No sparkle icons, emoji, purple or rainbow gradients, glass panels, 3D floating phones, fake badges or watermarks.

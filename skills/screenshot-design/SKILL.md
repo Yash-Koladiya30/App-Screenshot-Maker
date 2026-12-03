@@ -9,6 +9,10 @@ A set is read in a horizontal row at thumbnail size, in under two seconds, mostl
 images. Design the row first and each image second. The app's real screen is the hero; everything
 else exists to make it readable and to say one thing about it.
 
+The look of the set (art direction, type, tones, device treatment) is decided per app by the
+`design-director` skill or agent before you compose. This skill covers how to build and review the
+set once that brief exists.
+
 ## Hard rules
 
 1. **The app's own identity only.** Brand colour, font and icon come from the project

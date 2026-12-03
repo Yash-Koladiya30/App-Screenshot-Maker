@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { loadConfig, resolveSlide, slidesFor, SPECS, ROOT } from './lib/deck.mjs';
+import { loadConfig, resolveSlide, slidesFor, SPECS, ROOT, STYLES } from './lib/deck.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1] ?? true] : null)).filter(Boolean));
 const file = path.resolve(String(args.config || 'screenshots.json'));
@@ -78,6 +78,7 @@ const server = http.createServer(async (req, res) => {
 });
 server.listen(port, '127.0.0.1', () => console.log(`App Screenshot Maker by Yash Koladiya - editor: http://127.0.0.1:${port}  (editing ${file})`));
 
+const STYLE_OPTIONS = STYLES.map((x) => `<option>${x}</option>`).join('');
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>App Screenshot Maker by Yash Koladiya</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;background:#f3f3f5;color:#111}
@@ -93,7 +94,7 @@ button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}but
 .card .n{display:flex;justify-content:space-between;margin-top:10px;color:#666;font-size:12px}
 #msg{color:#666;white-space:pre-wrap;padding:0 20px 20px;font:12px/1.5 ui-monospace,monospace}
 </style></head><body>
-<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
+<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Style <select id="style">${STYLE_OPTIONS}</select></label><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
 <div id="row"></div><div id="msg"></div>
 <script>
 const $=(s)=>document.querySelector(s);let deck,target,seen=0;
@@ -104,7 +105,7 @@ async function load(force){
   const d=await api('/api/deck');if(d.error){$('#msg').textContent=d.error;return}
   if(!force&&d.mtime===seen)return;seen=d.mtime;deck=d;target=deck.targets.find(t=>t.id===target)?target:deck.targets[0].id;draw()}
 function draw(){
-  $('#state').textContent='';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
+  $('#state').textContent='';$('#style').value=deck.theme.style||'spotlight';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
   $('#tabs').innerHTML=deck.targets.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===target?'on':'')+'">'+t.label+'</button>').join(' ');
   const t=deck.targets.find(x=>x.id===target),h=t.id==='feature-graphic'?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
   const row=$('#row');row.style.setProperty('--cw',w+'px');row.style.setProperty('--ch',h+'px');row.innerHTML='';
@@ -122,6 +123,7 @@ function draw(){
       c.querySelectorAll('[data-m]').forEach(e=>e.onclick=(ev)=>{ev.preventDefault();save({move:{id:s.id,by:+e.dataset.m}})})}
     row.append(c)}}
 $('#tabs').onclick=(e)=>{if(e.target.dataset.t){target=e.target.dataset.t;draw()}};
+$('#style').onchange=(e)=>save({theme:{style:e.target.value}});
 $('#brand').onchange=(e)=>save({theme:{brand:e.target.value.toUpperCase()}});
 $('#export').onclick=async()=>{$('#msg').textContent='exporting...';const r=await api('/api/export',{});$('#msg').textContent=r.log||r.error};
 load();setInterval(load,1500);

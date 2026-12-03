@@ -74,10 +74,19 @@ export function buildTones({ brand, ink, paper }) {
   const WHITE = [255, 255, 255];
   const onBrand = contrast(B, INK) >= contrast(B, WHITE) ? INK : WHITE;
   const other = onBrand === INK ? WHITE : INK;
-  const tone = (bg, fg, accent, mutedA) => ({
-    bg: toHex(bg), fg: toHex(fg), accent: toHex(accent), muted: rgba(fg, mutedA),
-    line: rgba(fg, 0.1), chip: rgba(fg, 0.08), isDark: luminance(bg) < 0.25,
-  });
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const tone = (bg, fg, accent, mutedA) => {
+    // Art colours sit between the background and the accent, so shapes belong to the brand
+    // without competing with the screen. On a brand background they step toward the text colour.
+    const pull = contrast(accent, bg) < 1.6 ? fg : accent;
+    const [ah, as, al] = rgbToHsl(accent);
+    const second = ensureContrast(hslToRgb([ah + 32, Math.min(1, as * 0.95), al]), bg, 1.6);
+    return {
+      bg: toHex(bg), fg: toHex(fg), accent: toHex(accent), muted: rgba(fg, mutedA),
+      line: rgba(fg, 0.1), chip: rgba(fg, 0.08), isDark: luminance(bg) < 0.25,
+      art: [0.1, 0.2, 0.34, 0.52].map((t) => toHex(mix(bg, pull, t))), accent2: toHex(second),
+    };
+  };
   return {
     dark: { ...tone(INK, WHITE, ensureContrast(B, INK, 4.5), 0.68), glow: rgba(B, 0.22) },
     light: { ...tone(PAPER, INK, ensureContrast(B, PAPER, 3), 0.64), glow: rgba(B, 0.2) },

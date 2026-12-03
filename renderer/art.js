@@ -1,0 +1,174 @@
+// Background art for each art direction. Everything is drawn as SVG from the app's own colours and
+// a seed taken from the app's name, so two apps with the same direction still get different shapes.
+(() => {
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const f = (n) => +n.toFixed(1);
+
+  // A soft wavy line through evenly spaced points, closed down to the bottom edge.
+  function wave(W, H, yBase, amp, r) {
+    const n = 4, pts = [];
+    for (let i = -1; i <= n + 1; i++) pts.push([(i / n) * W, yBase + (r() - 0.5) * 2 * amp]);
+    let d = `M ${f(pts[0][0])} ${f(H + 10)} L ${f(pts[0][0])} ${f(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], mx = (x0 + x1) / 2;
+      d += ` C ${f(mx)} ${f(y0)} ${f(mx)} ${f(y1)} ${f(x1)} ${f(y1)}`;
+    }
+    return d + ` L ${f(pts[pts.length - 1][0])} ${f(H + 10)} Z`;
+  }
+
+  function blob(cx, cy, R, r, wob = 0.12) {
+    const p = [r() * 6.28, r() * 6.28, r() * 6.28];
+    let d = '';
+    for (let i = 0; i <= 72; i++) {
+      const t = (i / 72) * Math.PI * 2;
+      const rad = R * (1 + wob * Math.sin(3 * t + p[0]) + wob * 0.6 * Math.sin(5 * t + p[1]) + wob * 0.45 * Math.sin(2 * t + p[2]));
+      d += `${i ? 'L' : 'M'} ${f(cx + Math.cos(t) * rad)} ${f(cy + Math.sin(t) * rad)} `;
+    }
+    return d + 'Z';
+  }
+
+  const shadow = (id, u, dy, blur, op) => `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="${f(u * dy)}" stdDeviation="${f(u * blur)}" flood-color="#000" flood-opacity="${op}"/></filter>`;
+
+  /** Returns HTML for the art layer. g = { W, H, u, main } where main is the front device box or null. */
+  function drawArt(d, g) {
+    const { W, H, u, main } = g;
+    const A = d.tone.art, r = rng((d.seed || 1) + (d.index || 0) * 977);
+    const flip = d.layout === 'device-top';
+    const cx = main ? main.x + main.w / 2 : W / 2;
+    // With no device (feature list) the art moves low, clear of the words.
+    const cy = main ? Math.min(H * 0.62, main.y + main.h * 0.45) : H * 0.88;
+    const svg = (inner) => `<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${inner}</svg>`;
+    const flipG = (inner) => (flip ? `<g transform="translate(0 ${H}) scale(1 -1)">${inner}</g>` : inner);
+    const side = r() < 0.5 ? -1 : 1;
+    const textured = ['paper', 'arch', 'scatter', 'blob'].includes(d.style);
+    const one = (back) => ({ back, front: '', grain: textured });
+
+    switch (d.style) {
+      case 'paper': {
+        // Layered cut paper. Two sheets sit behind the device and two in front, so it rests in the scene.
+        const defs = `<defs>${shadow('sh', u, -0.55, 1.2, d.tone.isDark ? 0.5 : 0.2)}</defs>`;
+        const sun = `<circle cx="${f(W * (side < 0 ? 0.17 : 0.83))}" cy="${f(H * 0.43)}" r="${f(W * 0.12)}" fill="${d.tone.accent2}" filter="url(#sh)"/>`;
+        const sheet = (i, y) => `<path d="${wave(W, H, H * y, H * 0.03, r)}" fill="${A[i]}" filter="url(#sh)"/>`;
+        // With no device there is nothing for the sun to sit behind, and with the device on top the
+        // front sheets would cover its status bar, so both cases keep the scene behind.
+        const s0 = sheet(0, 0.52), s1 = sheet(1, 0.66), s2 = sheet(2, 0.872), s3 = sheet(3, 0.945);
+        if (!main || flip) return { back: svg(defs + flipG((main ? sun : '') + s0 + s1 + s2 + s3)), front: '', grain: true };
+        return {
+          back: svg(defs + sun + s0 + s1),
+          grain: true,
+          front: svg(defs.replace('"sh"', '"shf"') + (s2 + s3).replaceAll('#sh', '#shf')),
+        };
+      }
+      case 'blocks': {
+        // Flat geometric colour fields.
+        const R = W * 0.52, bx = cx + side * W * 0.2, by = cy + H * 0.04;
+        const sq = W * 0.46;
+        return one(svg(flipG(
+          `<circle cx="${f(bx)}" cy="${f(by)}" r="${f(R)}" fill="${A[1]}"/>` +
+          `<rect x="${f(side < 0 ? W - sq * 0.8 : -sq * 0.2)}" y="${f(H - sq * 0.9)}" width="${f(sq)}" height="${f(sq)}" rx="${f(sq * 0.14)}" fill="${A[2]}"/>` +
+          `<path d="M ${f(cx - side * W * 0.5)} ${f(H * 0.4)} a ${f(W * 0.2)} ${f(W * 0.2)} 0 0 ${side < 0 ? 0 : 1} 0 ${f(W * 0.4)} Z" fill="${d.tone.accent2}" opacity="0.9"/>`)));
+      }
+      case 'arch': {
+        const aw = (main ? main.w : W * 0.7) * 1.2, top = (main ? main.y : H * 0.7) - u * 4.5;
+        const x0 = cx - aw / 2;
+        const arch = `<path d="M ${f(x0)} ${f(H + 10)} L ${f(x0)} ${f(top + aw / 2)} A ${f(aw / 2)} ${f(aw / 2)} 0 0 1 ${f(x0 + aw)} ${f(top + aw / 2)} L ${f(x0 + aw)} ${f(H + 10)} Z" fill="${A[2]}"/>`;
+        const orb = `<circle cx="${f(cx + side * aw * 0.47)}" cy="${f(top + aw * 0.2)}" r="${f(W * 0.058)}" fill="${d.tone.accent2}"/>`;
+        return one(svg(flipG(arch + orb)));
+      }
+      case 'scatter': {
+        // Cut-paper pieces tucked behind the device edges.
+        const cols = [A[2], A[3], d.tone.accent2, d.tone.accent, A[1]];
+        let s = `<defs>${shadow('sh', u, 0.45, 0.8, d.tone.isDark ? 0.45 : 0.2)}</defs>`, pieces = '';
+        for (let i = 0; i < 13; i++) {
+          const left = i % 2 === 0;
+          const x = (left ? -0.02 + r() * 0.2 : 0.82 + r() * 0.2) * W;
+          const y = (flip ? 0.03 + r() * 0.66 : 0.3 + r() * 0.67) * H;
+          const sz = u * (5 + r() * 7), c = cols[i % cols.length], rot = Math.round(r() * 360);
+          const k = Math.floor(r() * 5);
+          const shape = k === 0 ? `<circle r="${f(sz / 2)}" fill="${c}"/>`
+            : k === 1 ? `<path d="M ${f(-sz / 2)} 0 a ${f(sz / 2)} ${f(sz / 2)} 0 0 1 ${f(sz)} 0 Z" fill="${c}"/>`
+            : k === 2 ? `<path d="M 0 ${f(-sz * 0.55)} L ${f(sz * 0.55)} ${f(sz * 0.45)} L ${f(-sz * 0.55)} ${f(sz * 0.45)} Z" fill="${c}"/>`
+            : k === 3 ? `<rect x="${f(-sz * 0.65)}" y="${f(-sz * 0.17)}" width="${f(sz * 1.3)}" height="${f(sz * 0.34)}" rx="${f(sz * 0.17)}" fill="${c}"/>`
+            : `<circle r="${f(sz * 0.42)}" fill="none" stroke="${c}" stroke-width="${f(sz * 0.2)}"/>`;
+          pieces += `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})" filter="url(#sh)">${shape}</g>`;
+        }
+        return one(svg(s + pieces));
+      }
+      case 'contour': {
+        // Map-style contour lines around a peak placed off to one side.
+        const ox = W * (side < 0 ? 0.12 : 0.88), oy = H * (flip ? 0.3 : 0.66);
+        const rr = rng((d.seed || 1) + 31); // same hill on every slide; only its place moves
+        const p = [rr() * 6.28, rr() * 6.28, rr() * 6.28];
+        let lines = '';
+        for (let k = 1; k <= 15; k++) {
+          const R = k * W * 0.082;
+          let path = '';
+          for (let i = 0; i <= 90; i++) {
+            const t = (i / 90) * Math.PI * 2;
+            const rad = R * (1 + 0.13 * Math.sin(3 * t + p[0]) + 0.08 * Math.sin(5 * t + p[1] + k * 0.15) + 0.06 * Math.sin(2 * t + p[2]));
+            path += `${i ? 'L' : 'M'} ${f(ox + Math.cos(t) * rad)} ${f(oy + Math.sin(t) * rad * 1.15)} `;
+          }
+          lines += `<path d="${path}Z" fill="none" stroke="${A[3]}" stroke-width="${f(u * (k % 5 === 0 ? 0.46 : 0.24))}"/>`;
+        }
+        return one(svg(lines));
+      }
+      case 'grid': {
+        const step = u * 6.2, id = 'g' + (d.index || 0);
+        let marks = '';
+        for (const [mx, my] of [[0.14, 0.3], [0.86, 0.3], [0.14, 0.9], [0.86, 0.9]]) {
+          const x = Math.round((mx * W) / step) * step, y = Math.round((my * H) / step) * step, k = u * 1.5;
+          marks += `<path d="M ${f(x - k)} ${f(y)} H ${f(x + k)} M ${f(x)} ${f(y - k)} V ${f(y + k)}" stroke="${d.tone.accent}" stroke-width="${f(u * 0.3)}"/>`;
+        }
+        return one(svg(
+          `<defs><pattern id="${id}" width="${f(step)}" height="${f(step)}" patternUnits="userSpaceOnUse"><path d="M ${f(step)} 0 H 0 V ${f(step)}" fill="none" stroke="${A[3]}" stroke-width="${f(u * 0.18)}"/></pattern>` +
+          `<radialGradient id="${id}m" gradientUnits="userSpaceOnUse" cx="${f(cx)}" cy="${f(cy)}" r="${f(W * 1.05)}"><stop offset="0.3" stop-color="#fff"/><stop offset="1" stop-color="#666"/></radialGradient>` +
+          `<mask id="${id}k"><rect width="${W}" height="${H}" fill="url(#${id}m)"/></mask></defs>` +
+          `<g mask="url(#${id}k)"><rect width="${W}" height="${H}" fill="url(#${id})"/>${marks}</g>`));
+      }
+      case 'dots': {
+        // Halftone: dots shrink with distance from one corner.
+        const step = u * 4.4, ox = side < 0 ? 0 : W, oy = flip ? 0 : H;
+        let dots = '';
+        for (let y = step / 2; y < H; y += step) {
+          for (let x = step / 2; x < W; x += step) {
+            const rad = u * 1.9 * (1 - Math.hypot(x - ox, y - oy) / (W * 1.75));
+            if (rad > u * 0.12) dots += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(rad)}"/>`;
+          }
+        }
+        return one(svg(`<g fill="${A[2]}">${dots}</g>`));
+      }
+      case 'rays': {
+        const from = Math.round(r() * 14);
+        return one(`<div class="art" style="background:repeating-conic-gradient(from ${from}deg at ${f(cx)}px ${f(cy)}px, ${A[1]} 0 7deg, transparent 7deg 14deg);-webkit-mask-image:radial-gradient(circle at ${f(cx)}px ${f(cy)}px, #000 0, transparent ${f(u * 104)}px);mask-image:radial-gradient(circle at ${f(cx)}px ${f(cy)}px, #000 0, transparent ${f(u * 104)}px)"></div>`);
+      }
+      case 'bands': {
+        const ang = side * 24, bh = H * 0.15;
+        return one(svg(`<g transform="rotate(${ang} ${f(cx)} ${f(cy)})">` +
+          `<rect x="${f(-W)}" y="${f(cy - bh * 1.25)}" width="${f(W * 3)}" height="${f(bh)}" fill="${A[1]}"/>` +
+          `<rect x="${f(-W)}" y="${f(cy + bh * 0.1)}" width="${f(W * 3)}" height="${f(bh * 0.62)}" fill="${A[2]}"/>` +
+          `<rect x="${f(-W)}" y="${f(cy + bh * 0.95)}" width="${f(W * 3)}" height="${f(bh * 0.16)}" fill="${d.tone.accent2}"/></g>`));
+      }
+      case 'editorial': {
+        // A hairline frame and a folio number; the type does the work.
+        const m = u * 3.4, n = String((d.index || 0) + 1).padStart(2, '0');
+        return one(svg(`<rect x="${f(m)}" y="${f(m)}" width="${f(W - 2 * m)}" height="${f(H - 2 * m)}" fill="none" stroke="${A[3]}" stroke-width="${f(u * 0.14)}"/>` +
+          `<text x="${f(W - m - u * 3.2)}" y="${f(flip ? H - m - u * 3.4 : m + u * 6)}" text-anchor="end" font-size="${f(u * 3.3)}" font-weight="600" letter-spacing="${f(u * 0.3)}" fill="${d.tone.muted}" font-family="inherit">${n}</text>`));
+      }
+      case 'blob': {
+        return one(svg(flipG(`<path d="${blob(cx + side * W * 0.1, cy + H * 0.05, W * 0.56, r, 0.1)}" fill="${A[2]}"/>` +
+          `<path d="${blob(cx - side * W * 0.34, H * 0.86, W * 0.22, r, 0.14)}" fill="${d.tone.accent2}"/>`)));
+      }
+      default:
+        return one('');
+    }
+  }
+  window.drawArt = drawArt;
+})();
