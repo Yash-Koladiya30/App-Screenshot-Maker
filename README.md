@@ -1,100 +1,320 @@
-# App Screenshot Maker
+<h1 align="center">App Screenshot Maker</h1>
 
-A Claude Code plugin that makes your App Store and Google Play screenshots from one prompt.
-Created by **Yash Koladiya**.
+<p align="center">
+  <b>App Store and Play Store screenshots from one prompt.</b><br>
+  A free Claude Code plugin that runs your app, captures the real screens, designs them in your app's own colours,<br>
+  and exports every size both stores ask for.
+</p>
+
+<p align="center">
+  <img src="docs/images/set-iphone.png" alt="A finished iPhone screenshot set made by App Screenshot Maker" width="100%">
+</p>
+
+<p align="center"><sub>Output of the bundled sample. The grey screens are placeholders; with your app they are real captures from the running app.</sub></p>
+
+---
+
+## Contents
+
+- [What it does](#what-it-does)
+- [Install](#install)
+- [Use it](#use-it)
+- [Try the sample in one minute](#try-the-sample-in-one-minute)
+- [Features](#features)
+- [What you get](#what-you-get)
+- [Which apps it works with](#which-apps-it-works-with)
+- [Command reference](#command-reference)
+- [Troubleshooting](#troubleshooting)
+- [Questions](#questions)
+
+## What it does
+
+You type one sentence in Claude Code:
 
 ```
 create App Store and Play Store screenshots for this app
 ```
 
-Claude then:
+Claude then works through six stages on your own machine:
 
-1. reads your app and picks the screens that sell it;
-2. runs the app on a simulator or emulator and captures the **real** screens, with a clean 9:41 status bar;
-3. takes your app's **own brand colour, font and icon** from the project;
-4. writes the captions using App Store Optimisation practice;
-5. composes the set and exports **every size the stores ask for**, plus the Play feature graphic;
-6. looks at the result, fixes what is off, and checks the files against the store rules.
+```mermaid
+flowchart LR
+  A[1. Read the app<br>pick the screens that sell it] --> B[2. Run the app<br>capture real screens]
+  B --> C[3. Take the app's own<br>colour, font, icon]
+  C --> D[4. Write captions<br>ASO practice]
+  D --> E[5. Compose<br>and export every size]
+  E --> F[6. Review<br>and check store rules]
+```
 
-Everything runs on your machine with your own Claude subscription. Nothing is uploaded.
+| | |
+|---|---|
+| **Real screens** | Captured from your running app on a simulator or emulator, with a clean 9:41 status bar. No drawn mock-ups. |
+| **Your brand, not a template** | Colour, font and icon are read from your project. Every background and accent is derived from your one brand colour. |
+| **Every store size** | iPhone 6.9", 6.5", 6.3", iPad 13", Android phone, 7" and 10" tablets, and the Play feature graphic. |
+| **Rule-checked** | Sizes, counts, no alpha channel, file size, and words the stores do not allow in listing images. |
+| **Private and free** | Runs locally with your own Claude subscription. Nothing is uploaded. No account, no server. |
 
 ## Install
+
+### 1. Requirements
+
+| Need | For | Check |
+|---|---|---|
+| [Claude Code](https://claude.com/claude-code) | running the plugin | `claude --version` |
+| [Node.js](https://nodejs.org) 20 or newer | composing and exporting | `node -v` |
+| Google Chrome (or Edge) | rendering the images | installed on the machine |
+| Xcode with an iOS simulator | capturing iOS screens (macOS only) | `xcrun simctl list devices` |
+| Android SDK with an emulator | capturing Android screens | `adb devices` |
+
+Xcode and the Android SDK are only needed for capturing. Without them you can still supply your own raw screenshots and let the plugin design and export.
+
+### 2. Add the plugin
+
+In a terminal:
 
 ```bash
 claude plugin marketplace add Yash-Koladiya30/App-Screenshot-Maker
 claude plugin install app-screenshot-maker@app-screenshot-maker
 ```
 
-Requirements: Node 20+, Google Chrome. For capturing: Xcode (iOS) and/or the Android SDK with an
-emulator. Without those you can still drop your own raw screenshots into `app-screenshots/captures/`
-and let it design and export.
-
-## What you get
+Or inside a Claude Code session:
 
 ```
-app-screenshots/
-  screenshots.json                 the design: theme, slides, captions
-  captures/<device>/<locale>/      raw screens from the running app
-  output/
-    app-store/iphone/1320x2868/en/   iPhone 6.9"
-    app-store/iphone/1284x2778/en/   iPhone 6.5"
-    app-store/iphone/1206x2622/en/   iPhone 6.3"
-    app-store/ipad/2064x2752/en/     iPad 13"
-    google-play/android-phone/1080x1920/en/
-    google-play/android-tablet-7/1200x1920/en/
-    google-play/android-tablet-10/1600x2560/en/
-    google-play/feature-graphic/1024x500/en/
+/plugin marketplace add Yash-Koladiya30/App-Screenshot-Maker
+/plugin install app-screenshot-maker@app-screenshot-maker
 ```
 
-## Editing by hand
+The second line opens the plugin's details panel; confirm the install there.
+
+If Claude Code was already open, run `/reload-plugins` (or start a new session) so it picks the plugin up. On its first run the plugin sets up its one dependency by itself.
+
+### 3. Check it is installed
+
+Type `/plugin` in Claude Code and look for **app-screenshot-maker** under Installed. Then ask: "what can the app screenshot maker plugin do?"
+
+### 4. Update or remove
+
+```bash
+# get the newest version
+claude plugin marketplace update app-screenshot-maker
+claude plugin update app-screenshot-maker@app-screenshot-maker
+
+# remove it
+claude plugin uninstall app-screenshot-maker@app-screenshot-maker
+```
+
+## Use it
+
+Open Claude Code in your app's folder and ask in plain words. Examples:
+
+```
+create App Store and Play Store screenshots for this app
+```
+```
+make iPhone and iPad screenshots in English and Spanish
+```
+```
+I already have raw screenshots in ./shots, design them for Google Play and make the feature graphic
+```
+```
+the third screenshot headline is too long, shorten it and re-export
+```
+
+Claude asks only for what it cannot find in the project, usually a demo login so the screens show believable data.
+
+When it finishes you get the export folders, an overview image of each set, and a note of anything it could not capture.
+
+## Try the sample in one minute
+
+No app needed. This renders the set shown at the top of this page.
+
+```bash
+git clone https://github.com/Yash-Koladiya30/App-Screenshot-Maker.git
+cd App-Screenshot-Maker
+bash scripts/setup.sh
+node scripts/render.mjs --config examples/sample/screenshots.json
+node scripts/validate.mjs --out examples/sample/output --config examples/sample/screenshots.json
+```
+
+Open `examples/sample/output/sheet-iphone-en.png`. Then change a headline or the `brand` colour in `examples/sample/screenshots.json` and run the render line again.
+
+## Features
+
+### Your app's colour drives the whole set
+
+The plugin reads the brand colour from your code (Flutter `ColorScheme`, Android `colors.xml`, iOS colour sets, Expo `app.json`, Tailwind and theme files), confirms it against your icon and screens, and builds the dark, light, tinted and brand backgrounds from it. Accent text is adjusted automatically so it stays readable.
+
+<p align="center">
+  <img src="docs/images/theme.png" alt="The same set generated for three different brand colours" width="78%">
+</p>
+
+<p align="center"><sub>The same four slides for three apps with different brand colours. Nothing else was changed.</sub></p>
+
+### Layouts that stay consistent
+
+Devices sit at the same size and on the same line across the set, and headlines shrink to fit instead of pushing things around.
+
+| Layout | Use |
+|---|---|
+| `hero` | First image: icon, name, the promise and your best screen |
+| `device-bottom` | The default: headline on top, device rising from the bottom |
+| `device-top` | A change of rhythm, or screens whose key part is at the top |
+| `duo` | Two related screens; with `bleed` the back device continues onto the next image |
+| `list` | Last image: other features as pills |
+
+Callouts enlarge a real part of a screen, as on the fourth image at the top of this page.
+
+<p align="center">
+  <img src="docs/images/single.png" alt="One exported iPhone screenshot at full size" width="300">
+</p>
+
+### Android and the Play feature graphic
+
+The same design is laid out again for each store's canvas, not stretched.
+
+<p align="center">
+  <img src="docs/images/set-android.png" alt="The Android phone set" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/images/feature-graphic.png" alt="Play Store feature graphic, 1024 by 500" width="70%">
+</p>
+
+### A local editor
 
 ```bash
 node scripts/preview.mjs --config app-screenshots/screenshots.json
 ```
 
-opens a local editor at http://127.0.0.1:4517: the whole set side by side, with caption, layout,
-tone, order and brand colour controls, and an export button. Or just tell Claude what to change.
+Opens `http://127.0.0.1:4517` on your own machine. Change captions, layout, tone, order and brand colour, see the set redraw, and export all sizes with one button. You can also just tell Claude what to change.
 
-## Skills inside
+<p align="center">
+  <img src="docs/images/editor.png" alt="The local editor showing the set with caption, layout and tone controls" width="100%">
+</p>
 
-| skill | what it knows |
+### Captions written for the store
+
+Claude orders the set so the first three images carry the pitch, writes short benefit-led headlines, and uses the phrases people search for. It also gives you a keyword list for your title, subtitle and description, where the stores actually index text.
+
+### No machine-made look
+
+The design rules forbid the usual giveaways: sparkle icons, emoji, purple gradients, floating blobs, fake badges, ranking claims and watermarks. The plugin adds no mark of its own to your images.
+
+## What you get
+
+Everything is written to an `app-screenshots/` folder in your project:
+
+```
+app-screenshots/
+  screenshots.json              the design: theme, slides, captions
+  captures/<device>/<locale>/   raw screens from the running app
+  output/
+    app-store/iphone/1320x2868/en/
+    app-store/iphone/1284x2778/en/
+    app-store/iphone/1206x2622/en/
+    app-store/ipad/2064x2752/en/
+    app-store/ipad/2048x2732/en/
+    google-play/android-phone/1080x1920/en/
+    google-play/android-tablet-7/1200x1920/en/
+    google-play/android-tablet-10/1600x2560/en/
+    google-play/feature-graphic/1024x500/en/
+    sheet-<device>-<locale>.png   the whole set side by side
+```
+
+| Folder | Upload slot |
+|---|---|
+| `iphone/1320x2868` | App Store Connect, iPhone 6.9" Display |
+| `iphone/1284x2778` | App Store Connect, iPhone 6.5" Display |
+| `iphone/1206x2622` | App Store Connect, iPhone 6.3" Display |
+| `ipad/2064x2752` | App Store Connect, iPad 13" Display |
+| `android-phone/1080x1920` | Play Console, Phone screenshots (up to 8) |
+| `android-tablet-7/1200x1920` | Play Console, 7-inch tablet screenshots |
+| `android-tablet-10/1600x2560` | Play Console, 10-inch tablet screenshots |
+| `feature-graphic/1024x500` | Play Console, Feature graphic |
+
+All files are PNG without an alpha channel, as both stores require. Store rules were checked against Apple's and Google's pages on 3 December 2026 and are kept in [`specs/stores.json`](specs/stores.json).
+
+## Which apps it works with
+
+| App type | Capture | Status |
+|---|---|---|
+| Flutter | integration test tour | Tested end to end on an iOS simulator and an Android emulator |
+| React Native / Expo | Maestro flow | Guidance and template included, not yet tested |
+| Native iOS (Swift) | XCUITest or Maestro | Guidance included, not yet tested |
+| Native Android (Kotlin) | Maestro | Guidance and template included, not yet tested |
+| Any app | your own raw screenshots | Works: put PNGs in `app-screenshots/captures/` |
+
+Design, export, checking and the editor are the same for every app type.
+
+## Command reference
+
+You do not need these when using Claude, but every part also works alone.
+
+| Command | Does |
+|---|---|
+| `bash scripts/setup.sh` | One-time setup |
+| `node scripts/theme.mjs --project <app>` | Finds the brand colour, fonts and icon |
+| `bash scripts/capture-ios.sh --device "<simulator>" --bundle <id> --out <dir> -- <command>` | Captures iOS screens while `<command>` drives the app |
+| `bash scripts/capture-android.sh --serial <adb serial> --package <id> --out <dir> -- <command>` | Same for Android |
+| `node scripts/render.mjs --config <screenshots.json>` | Composes and exports. `--draft` for one size, `--target iphone`, `--slide 3` |
+| `node scripts/validate.mjs --out <output> --config <screenshots.json>` | Checks the files against store rules |
+| `node scripts/preview.mjs --config <screenshots.json>` | Local editor |
+
+The config format is documented in [`skills/app-screenshot-maker/references/config.md`](skills/app-screenshot-maker/references/config.md).
+
+<details>
+<summary>Skills inside the plugin</summary>
+
+| Skill | Knows |
 |---|---|
 | `app-screenshot-maker` | the whole flow, start to finish |
-| `app-capture` | running Flutter, React Native, native iOS and Android apps and capturing clean screens |
+| `app-capture` | running apps and capturing clean screens |
 | `brand-theme` | finding the app's own colour, font and icon |
-| `aso-copy` | keyword research, caption writing, ordering, store word bans |
-| `screenshot-design` | layout, type, rhythm, and what to avoid so a set does not look generated |
-| `store-specs` | exact sizes, counts, formats and upload slots for both stores |
+| `aso-copy` | keyword research, captions, ordering, store word rules |
+| `screenshot-design` | layout, type, rhythm, and the review checklist |
+| `store-specs` | exact sizes, counts, formats and upload slots |
 
-## Design principles
+</details>
 
-- Real screens only. No drawn mock-ups, no invented data.
-- The app's own colours and font. No preset palettes.
-- Generic device bodies drawn in CSS. No manufacturer artwork is bundled.
-- No watermark, no badges, no ranking or award claims.
+## Troubleshooting
 
-## Honest limits
+| Problem | Fix |
+|---|---|
+| `playwright-core not found` | Run `bash scripts/setup.sh` |
+| `No browser could be started` | Install Google Chrome, or run `bash scripts/setup.sh --chromium` |
+| `xcrun simctl not found` | Install Xcode (not only the command line tools) and open it once |
+| `adb: more than one device` | Pass `--serial`, for example `--serial emulator-5554` |
+| Every capture is the same image | A system permission prompt is covering the app. Restart the simulator and pass `--bundle` or `--package` |
+| `missing capture "name"` | The slide refers to a screen that was not captured. Capture it or remove the slide |
+| "File dimensions are invalid" at upload | The file went into the wrong slot. Match the folder name to the slot table above |
+| Headline shrinks | It is too long. Keep it to two lines of two to five words |
 
-- Screenshots change how many visitors install. They do not move search ranking on their own, and
-  this tool does not promise a ranking.
-- Capturing needs your app to build and run locally with demo data.
-- Store rules change. `specs/stores.json` records the date it was last checked.
+## Questions
 
-## Use without Claude
+**Does it cost anything?**
+The plugin is free. Claude Code uses your own Claude subscription.
 
-The scripts are plain Node with one dependency (`playwright-core`, installed by `scripts/setup.sh`):
+**Do my screenshots or code leave my machine?**
+No. Capturing, composing and the editor all run locally.
 
-```bash
-bash scripts/setup.sh
-node scripts/theme.mjs --project path/to/app
-node scripts/render.mjs --config app-screenshots/screenshots.json
-node scripts/validate.mjs --out app-screenshots/output --config app-screenshots/screenshots.json
-```
+**Will this get my app to the top of search?**
+No tool can promise that. Screenshots change how many visitors install, which you can measure with App Store product page optimisation or Play store listing experiments. They do not move search ranking on their own.
+
+**Can I use my own screenshots?**
+Yes. Put them in `app-screenshots/captures/<device>/<locale>/` and ask Claude to design and export.
+
+**Can I change the result?**
+Yes: ask Claude, use the local editor, or edit `screenshots.json`.
+
+**Why generic device frames?**
+The frames are drawn in code, so no manufacturer artwork is bundled, and they do not date when a new phone comes out. Set `"frame": "none"` for plain rounded screens.
 
 ## Credits
 
-Created and maintained by Yash Koladiya.
+Created and maintained by [Yash Koladiya](https://github.com/Yash-Koladiya30).
+
+Found a problem or want a framework supported? [Open an issue](https://github.com/Yash-Koladiya30/App-Screenshot-Maker/issues).
 
 ## Licence
 
-MIT
+[MIT](LICENSE)

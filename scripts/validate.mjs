@@ -50,7 +50,7 @@ if (args.config) {
   for (const store of stores) {
     for (const word of SPECS.bannedWords[store] || []) {
       const re = new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i');
-      for (const t of texts) if (re.test(t)) warnings.push(`copy: "${t.replace(/\n/g, ' ')}" contains "${word}", which ${store} discourages or bans in listing images`);
+      for (const t of texts) if (re.test(t)) warnings.push(`copy: "${t.replace(/\n/g, ' ')}" contains "${word}", which ${store} does not allow as a ranking, price or call-to-action claim - check the wording`);
     }
   }
 }

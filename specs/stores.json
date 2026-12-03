@@ -109,7 +109,7 @@
   },
   "playIcon": { "w": 512, "h": 512, "format": "32-bit PNG", "maxBytes": 1048576 },
   "bannedWords": {
-    "google-play": ["best", "#1", "no. 1", "number one", "top", "new", "discount", "sale", "million downloads", "free", "download now", "install now", "try now", "play now", "app of the year", "editor's choice", "editors' choice", "popular", "award"],
+    "google-play": ["best", "#1", "no. 1", "number one", "top rated", "top-rated", "top app", "top 10", "brand new", "discount", "sale", "million downloads", "free", "download now", "install now", "try now", "play now", "app of the year", "editor's choice", "editors' choice", "popular", "award"],
     "app-store": ["#1", "no. 1", "number one", "android", "google play", "free"]
   }
 }
