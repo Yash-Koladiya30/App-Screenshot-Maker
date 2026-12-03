@@ -44,6 +44,9 @@ judgment:
 
 ## 3. Look before deciding
 
+The board is rendered from `app-screenshots/screenshots.json`, so that file must exist first with
+at least the first three slides (screens and captions). If it does not, write that draft now.
+
 ```bash
 node $S/render.mjs --config app-screenshots/screenshots.json --board <a>,<b>,<c>
 ```
@@ -65,7 +68,7 @@ If none is right, change the shortlist or the tones and render the board again. 
 | `theme.style` | the chosen direction | from steps 2 and 3 |
 | `theme.type` | `bold`, `calm`, `caps`, `serif` | match the app's voice: bold for confident utility, calm for wellbeing, caps for sport and tech, serif for editorial and premium |
 | `theme.align` | `left`, `center` | left reads as editorial and modern; centre as classic and balanced. Centre suits `arch`, `rays`, `paper` |
-| tone sequence | `dark`, `light`, `tint`, `brand` per slide | start on the tone that contrasts with the app's UI; no two neighbours alike; `brand` for at most a third; a light-UI app on all-dark slides looks heavier than it is |
+| tone sequence | `dark`, `light`, `tint`, `brand` per slide | This is the one place tone order is decided. In priority order: (1) no two neighbours alike; (2) a `brand` or `tint` slide in position 1 or 2, because `dark` and `light` each vanish on one of the store's backgrounds; (3) position 1 should contrast with the app's own UI (light UI: `brand` or `dark`); (4) `brand` for at most a third; (5) the tones listed for a direction in `directions.md` are a starting palette, not a quota |
 | `theme.frame` | `device`, `none` | `none` (screens as cards) suits editorial and minimal sets and avoids device imagery |
 | `theme.finish` | `dark`, `light` | light bodies on dark or brand slides for a softer look |
 | `theme.deviceScale` | 0.8 to 1 | smaller shows more art; never so small that the screen stops being readable |

@@ -11,6 +11,18 @@ import { launch } from './lib/browser.mjs';
 import { opaque } from './lib/png.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => (a.startsWith('--') ? [a.slice(2), all[i + 1]?.startsWith('--') || all[i + 1] == null ? true : all[i + 1]] : null)).filter(Boolean));
+if (args.help || process.argv.includes('-h')) {
+  console.log(`Usage: node render.mjs --config <screenshots.json> [options]
+
+  --out <dir>          output folder (default: "output" beside the config)
+  --target a,b         only these targets (iphone, ipad, android-phone, android-tablet-7, android-tablet-10, feature-graphic)
+  --locale a,b         only these languages
+  --slide <n>          only slide number n
+  --draft              first size of each target only (fast)
+  --all-sizes          every size the store accepts, not just the usual ones
+  --board [a,b,c|all]  the first three slides in several art directions on one image; nothing else is rendered`);
+  process.exit(0);
+}
 let cfg;
 try { cfg = loadConfig(args.config || 'screenshots.json'); } catch (e) { console.error('ERROR  ' + e.message); process.exit(1); }
 const out = path.resolve(cfg.__dir, args.out || cfg.out || 'output');
@@ -44,6 +56,7 @@ if (args.board) {
       const { data } = resolveSlide(cfg, target, locale, i, size, url);
       if (!data) continue;
       await page.evaluate((d) => window.renderSlide(d), data);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const file = path.join(dir, `${style}-${i + 1}.png`);
       fs.writeFileSync(file, await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.w, height: size.h } }));
       shots.push(url(file));
@@ -68,6 +81,9 @@ if (args.board) {
   process.exit(0);
 }
 
+// Let the browser finish a resize or redraw before a screenshot; without this a frame from the
+// previous viewport size can be captured.
+const settle = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const report = { out, files: [], warnings: [], errors: [], sheets: [], hooks: [] };
 for (const target of targets) {
   const spec = SPECS.targets[target];
@@ -92,6 +108,7 @@ for (const target of targets) {
         if (si === 0) report.errors.push(...problems.map((p) => `${target}: ${p}`));
         if (!data) continue;
         const info = await page.evaluate((d) => window.renderSlide(d), data);
+        await settle();
         const file = path.join(dir, `${String(i + 1).padStart(2, '0')}-${data.id}.png`);
         fs.writeFileSync(file, opaque(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.w, height: size.h } })));
         made.push(file);

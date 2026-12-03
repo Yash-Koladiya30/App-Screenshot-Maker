@@ -82,4 +82,9 @@ grant the permission, run again.
 | Xcode build fails for lack of space | clear `~/Library/Developer/Xcode/DerivedData` after asking the user. |
 | data looks empty | seed demo data first; if the project has no seed, ask the user for a demo account. |
 
+Do not use one platform's captures for the other store on your own. An iPhone capture in a Play
+set looks like an iPhone app, and Apple rejects Android imagery outright. Capture each platform; if
+that is impossible, follow "Bring your own screenshots" in the main skill and get the person's
+agreement first.
+
 Never edit a capture to add or change app content. If a screen cannot be captured, leave it out and say so.

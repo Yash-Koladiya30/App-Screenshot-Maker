@@ -44,6 +44,24 @@ and do not draw mock-ups of the app.
 Look at every capture before moving on. Reject and redo any with a permission prompt, a keyboard,
 a spinner, a debug banner, an empty state, or a status bar that is not clean.
 
+### Bring your own screenshots
+
+When the person supplies screenshots, or the app cannot be run here, skip `app-capture`:
+
+1. Look at every image and name it after what it shows (`home.png`, `schedule.png`).
+2. Check the pixel size to learn the device family: about 1320x2868 or 1290x2796 is `iphone`,
+   2064x2752 is `ipad`, 1080x2400 is `android-phone`, 1600x2560 is `android-tablet`. Put each image in
+   `app-screenshots/captures/<family>/<locale>/`.
+3. Apply the same quality bar as a capture: reject images with prompts, keyboards, debug banners or
+   silly data, and tell the person which ones and why.
+4. One family for two stores: only if the person agrees. An iPhone capture has an iPhone status bar
+   and shape, so a Play set made from it looks like an iPhone app. Apple does not allow another
+   platform's look in an App Store set at all. Say this plainly, offer to capture the other platform,
+   and if they still want it, copy the folder to the other family's captures path and say so in the
+   hand-over.
+5. With no screen code to scan, base the analysis on the README, the store text and the images
+   themselves, and say the plan is built from those.
+
 ## 3. Take the app's own colours
 
 Load the `brand-theme` skill. Run `node $S/theme.mjs --project <app> --captures <one captures folder>`
@@ -56,17 +74,18 @@ project, never from a preset.
 Load the `aso-copy` skill. Produce one headline (and optional sub line) per slide, ordered so the
 first three carry the whole pitch. Run the store word check in that skill.
 
-## 5. Decide the direction, then compose
+## 5. Draft, decide the direction, then compose
 
-Every app gets its own look. Before composing, hand the decision to the `design-director` agent
-(pass it the plugin root, the app folder, the captures folder, the analysis and the theme result),
-or, if agents are not available, load the `design-director` skill and do its steps yourself. It
-shortlists art directions for this app, renders them side by side on a direction board, chooses by
-looking, and writes `app-screenshots/design-brief.md`. Do not skip this and do not reuse a previous
-app's settings.
-
-Then load the `screenshot-design` skill and write `screenshots.json` (schema in
-`references/config.md`) using the brief. Then:
+1. **Draft.** Load the `screenshot-design` skill and write a first `app-screenshots/screenshots.json`
+   (schema in `references/config.md`): the theme from stage 3, every slide with its screen and
+   caption, and no `style` yet. The direction board needs this file to exist.
+2. **Decide the direction.** Every app gets its own look. Hand the decision to the `design-director`
+   agent (pass it the plugin root, the app folder, the captures folder, the config path, the analysis
+   and the theme result), or, if agents are not available, load the `design-director` skill and do
+   its steps yourself. It shortlists art directions for this app, renders them side by side with
+   `render.mjs --board`, chooses by looking, and writes `app-screenshots/design-brief.md`. Do not skip
+   this and do not reuse a previous app's settings.
+3. **Compose.** Put the brief's settings into `screenshots.json`, then:
 
 ```bash
 node $S/render.mjs --config app-screenshots/screenshots.json --draft

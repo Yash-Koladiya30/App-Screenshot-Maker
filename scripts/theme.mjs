@@ -108,7 +108,7 @@ for (const f of walk(project, (p) => /(tailwind\.config\.\w+|[\\/](theme|colors?
 const iconPaths = [
   ...walk(project, (p) => /AppIcon\.appiconset[\\/].*\.png$/i.test(p)),
   ...walk(project, (p) => /mipmap-xxxhdpi[\\/]ic_launcher(_foreground|_round)?\.png$/.test(p)),
-  ...['assets/icon.png', 'assets/images/icon.png', 'assets/icon/icon.png', 'assets/app_icon.png'].map((p) => path.join(project, p)).filter((p) => fs.existsSync(p)),
+  ...['icon.png', 'app-icon.png', 'app_icon.png', 'logo.png', 'assets/icon.png', 'assets/images/icon.png', 'assets/icon/icon.png', 'assets/app_icon.png', 'assets/logo.png', 'resources/icon.png', 'public/icon.png'].map((p) => path.join(project, p)).filter((p) => fs.existsSync(p)),
 ];
 let icon = null;
 for (const p of iconPaths) {

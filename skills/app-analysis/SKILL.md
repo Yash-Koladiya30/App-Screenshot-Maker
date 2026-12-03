@@ -19,6 +19,11 @@ It prints: what the app says about itself (`about`, `existingListing`), where it
 folders by code size, screens ranked by weight, button labels, OS permissions with their stated
 reasons, languages, and signals (dark mode, offline, camera, maps, paid features).
 
+If the project has no screen code (a design-only repo, or the person only supplied screenshots),
+the lists come back empty. That is expected: base the plan on the README, any store text and the
+screenshots themselves, skip the "route found in the code" check in step 5, and say in the plan
+that it rests on those.
+
 The scan ranks; it does not decide. Labels are often localised, so lists can be empty: then read
 the file that builds the main navigation.
 

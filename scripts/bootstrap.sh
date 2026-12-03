@@ -2,6 +2,7 @@
 # One-step setup for people who paste the install prompt into Claude Code.
 # Downloads (or updates) the tool, installs its one dependency, registers the plugin for
 # future sessions when the `claude` command is available, and prints where everything is.
+# Pass --no-register to skip the plugin registration and only download and set up.
 set -e
 REPO="https://github.com/Yash-Koladiya30/App-Screenshot-Maker.git"
 HOME_DIR="${APP_SCREENSHOT_MAKER_HOME:-$HOME/.app-screenshot-maker}"
@@ -22,7 +23,7 @@ bash "$ROOT/scripts/setup.sh" >/dev/null
 
 # Register as a Claude Code plugin so later sessions have it built in. Never fatal, never waits long.
 REGISTERED="no"
-if command -v claude >/dev/null 2>&1; then
+if [ "${1:-}" != "--no-register" ] && command -v claude >/dev/null 2>&1; then
   (
     claude plugin marketplace add Yash-Koladiya30/App-Screenshot-Maker </dev/null >/dev/null 2>&1
     claude plugin install app-screenshot-maker@app-screenshot-maker </dev/null >/dev/null 2>&1

@@ -51,7 +51,7 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `decor` | `halo`, `ring`, `none` | Background for the `spotlight` style only. |
 | `frame` | `device`, `none` | Generic device body, or the screenshot as a rounded card. |
 | `finish` | `dark`, `light` | Device body colour. |
-| `camera` | `none`, `punch` | `punch` draws a camera dot. Leave `none` for iOS. |
+| `camera` | `none`, `punch` | `punch` draws a camera dot on Google Play targets only; App Store targets never get one. |
 
 ## slide
 | key | values | meaning |
@@ -68,6 +68,19 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `chips` | list of text | For `list`: features shown as pills. |
 | `only`, `skip` | target names | Limit a slide to, or hide it from, some targets. |
 | `lockup` | `false` | Hide the icon and name on a hero. |
+
+## render.mjs options
+
+| option | does |
+|---|---|
+| `--config <file>` | the config to render (default `screenshots.json` in the current folder) |
+| `--out <dir>` | output folder (default `output` beside the config) |
+| `--target a,b` | only these targets, for example `--target feature-graphic` |
+| `--locale a,b` | only these languages |
+| `--slide <n>` | only slide number n (other files are kept) |
+| `--draft` | first size of each target only; use while designing |
+| `--all-sizes` | every size the store accepts |
+| `--board a,b,c` | direction board of the first three slides; `all` for every direction |
 
 ## Output
 `output/<store>/<target>/<width>x<height>/<locale>/NN-id.png`, a `sheet-<target>-<locale>.png`

@@ -13,6 +13,12 @@ mkdir -p ~/.app-screenshot-maker \
   && bash ~/.app-screenshot-maker/plugin/scripts/bootstrap.sh
 ```
 
+What it changes on the machine, all of which the person asked for by pasting the prompt:
+- downloads this tool to `~/.app-screenshot-maker/plugin` and one Node dependency beside it;
+- registers the tool as a Claude Code plugin (`claude plugin install`), so future sessions have it
+  built in. If the person said they do not want anything installed permanently, add `--no-register`
+  to the `bootstrap.sh` call.
+
 It prints `PLUGIN_ROOT=...`, whether it could register the plugin for future sessions, and which
 capture tools this machine has. If it prints `MISSING: ...`, tell the person exactly that one thing
 and stop; everything else you handle.
@@ -26,6 +32,13 @@ the app in the current folder. When it tells you to load another skill, read
 `PLUGIN_ROOT/skills/<that-skill>/SKILL.md` (and its `references/` files). Wherever a skill says
 `${CLAUDE_PLUGIN_ROOT}`, use `PLUGIN_ROOT`. For the design decision, read
 `PLUGIN_ROOT/agents/design-director.md` and act on it yourself if you cannot start it as an agent.
+
+### If the person already has screenshots
+
+Skip capturing. Copy their images to `app-screenshots/captures/<family>/<locale>/` (family is
+`iphone`, `ipad`, `android-phone` or `android-tablet`), and rename each file after what it shows
+(`home.png`, `stats.png`). Then continue from stage 3 of the main skill. The details are in the
+"Bring your own screenshots" part of that skill.
 
 ## 3. How to behave
 

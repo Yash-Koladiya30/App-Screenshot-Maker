@@ -43,6 +43,6 @@ captures, and prints ranked `candidates`, the `icon` path, the app's `fonts`, an
 - **ink / paper**: leave them out unless the app has a distinctive dark or off-white surface, then
   copy those exact values.
 - **finish**: `dark` device bodies suit most apps; use `light` when the set is mostly dark tone.
-- Start the set on the tone that contrasts with `uiMode` (light UI: start `dark`).
+- Note `uiMode` for the design decision. Tone order is decided in `design-director`, not here.
 
 The renderer derives every tone and keeps accent text readable, so do not invent extra colours.

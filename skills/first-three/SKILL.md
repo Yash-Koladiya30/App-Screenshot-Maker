@@ -61,7 +61,8 @@ Different scores. Then apply these, in order:
 - Mark the two or three words that carry the meaning with `*...*`.
 - A `duo` with `bleed: true` at position 2 or 3 pulls the eye across the row. Use it only if both
   screens are strong; a weak second screen dilutes the hook.
-- No `list` layout, no callout clutter, no tilt in the first three. Calm and large.
+- No `list` layout, no callout clutter, no tilt in the first three. Calm and large. (A `list` slide with no device is fine as the
+  last image of the set, and only there.)
 
 ## Test the hook (required)
 
