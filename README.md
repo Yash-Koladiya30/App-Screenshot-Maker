@@ -280,6 +280,14 @@ node scripts/direct.mjs --category fitness --traits bold,outdoors      # shortli
 node scripts/render.mjs --config app-screenshots/screenshots.json --board contour,bands,grid   # compare by eye
 ```
 
+### A closing image that is not the same for every app
+
+The last screenshot takes one of six forms, chosen to fit the app and its theme: a fan of real screens, feature tiles with subject icons, a ticked checklist, an orbit around the app icon, a brand closer over the theme's scene, or plain pills. Icons are matched to each feature automatically and can be changed.
+
+<p align="center">
+  <img src="docs/images/closers.png" alt="Six forms of the closing screenshot: tiles, checklist, fan, orbit, badge, pills" width="100%">
+</p>
+
 ### Your app's colour drives the whole set
 
 The plugin reads the brand colour from your code (Flutter `ColorScheme`, Android `colors.xml`, iOS colour sets, Expo `app.json`, Tailwind and theme files), confirms it against your icon and screens, and builds the dark, light, tinted and brand backgrounds from it. Accent text is adjusted automatically so it stays readable.

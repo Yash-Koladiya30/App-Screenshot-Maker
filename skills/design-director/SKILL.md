@@ -86,6 +86,7 @@ If none is right, change the shortlist or the tones and render the board again. 
 | `theme.deviceScale` | 0.8 to 1 | smaller shows more art; never so small that the screen stops being readable |
 | per-slide `eyebrow` | short label | use with `editorial` and `grid` ("01 Schedule"); skip for playful directions |
 | layouts and ideas | `references/ideas.md` | pick two or three ideas that suit the content, not all of them |
+| closing slide | `variant`: `fan`, `tiles`, `checklist`, `orbit`, `badge`, `pills` | decide it deliberately for this app (see `screenshot-design`, "The closing slide"); prefer `fan` when there are good unused screens |
 | `theme.seed` | any number | changes the shapes if a composition is unlucky (a piece over a face, a line through the headline) |
 
 ## 5. Write the brief

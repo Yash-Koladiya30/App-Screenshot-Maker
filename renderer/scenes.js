@@ -335,7 +335,7 @@
       // over the device body by no more than the bezel, so it never covers the app's screen.
       const up = flip ? 1 : -1;
       const gl = main ? main.x : W * 0.2, gr = main ? main.x + main.w : W * 0.8;
-      const base = !main ? H * 0.9 : flip ? Math.max(H * 0.06, main.y + u * 8) : Math.min(H * 0.93, main.y + main.h - u * 5);
+      const base = !main ? H * 0.94 : flip ? Math.max(H * 0.06, main.y + u * 8) : Math.min(H * 0.93, main.y + main.h - u * 5);
       const spots = [
         // [x, lift from the base in u, size, in front of the device?]
         [gl - L * 0.4, 0, L, false], [gl - M * 0.32, 21, M, true], [gl - S * 1.5, 36, S, false],
@@ -346,6 +346,7 @@
       const order = icons.map((_, i) => i).sort(() => r() - 0.5);
       for (let i = 0; i < count; i++) {
         const [sx, lift, size, inFront] = spots[i];
+        if (!main && lift > 22) continue; // closing slide: only the low group, clear of the feature list
         const x = Math.max(size * 0.12, Math.min(W - size * 0.12, sx + (r() - 0.5) * u * 2)), y = base + up * u * (lift + r() * 3);
         if (y < H * y0 - u * 4 || y > H * 1.02) continue;
         const piece = obj(icons[order[i % order.length]], x, y, size * (0.92 + r() * 0.16), tilt(size === L ? 6 : 11));

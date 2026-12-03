@@ -50,7 +50,24 @@ rules every subject object must follow.
 | `device-bottom` | The default. Headline on top, device rising from the bottom edge. |
 | `device-top` | A change of rhythm once or twice per set, and for screens whose important part is at the top. |
 | `duo` | Two related screens (list and detail, kiosk and PIN). Add `bleed: true` once per set to let the back device continue onto the next slide, which pulls the eye along the row. Not on the last slide. |
-| `list` | Last slide only: other features as pills. Stores want most images to show the app in use, so never more than one of these. |
+| `list` | Last slide only: the closing image. Choose its form with `variant` (see below). Stores want most images to show the app in use, so never more than one of these. |
+
+### The closing slide
+
+The last image must not be the same pills for every app. Pick the form that fits this app and its theme:
+
+| `variant` | what it is | choose it when |
+|---|---|---|
+| `fan` | Three to five **real screens** fanned like a hand of cards, with a few pills above | The app has several good screens you could not fit earlier. The strongest closer, because it shows more app. Give it `screens` |
+| `tiles` | A grid of feature tiles, each with a subject icon | Six to eight extra features of equal weight; friendly and paper themes |
+| `checklist` | A ruled list with ticks, large type | Serious, technical and editorial themes; features that read as reassurance ("Works offline") |
+| `orbit` | The app icon in the centre with features on a ring around it | The app is a hub that connects things; clock, ring and target themes |
+| `badge` | Large app icon and name over the theme's scene, a few pills | A calm, brand-led finish; premium and wellbeing themes |
+| `pills` | Plain pills | Only when the set is deliberately minimal |
+
+Rules: six to eight features at most, two or three words each, all true and all different from what
+earlier slides showed. Check the icon matched to each feature; set `icon` when the automatic one is
+wrong or generic. The theme's scene and objects still appear, kept low so they do not touch the list.
 
 Callouts enlarge a small but important part of a screen (a total, a status pill). Place them so they
 overlap the device edge, never over the headline. Two at most per slide.

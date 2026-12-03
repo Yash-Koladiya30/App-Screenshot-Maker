@@ -29,6 +29,44 @@ export function loadThemes(projectDir) {
   if (projectDir) take(path.join(projectDir, 'themes.json'), 'this project');
   return out;
 }
+export const CLOSERS = ['pills', 'tiles', 'checklist', 'fan', 'orbit', 'badge'];
+let TAGS = null, FEATURE = null;
+/** Best icon name for a short feature label ("Offline mode" -> wifi-off), or null. */
+export function matchIcon(label) {
+  TAGS ||= readJson(path.join(ROOT, 'renderer', 'motifs', 'tags.json'), {});
+  const words = String(label).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !['and', 'the', 'for', 'with', 'your', 'mode', 'all'].includes(w));
+  if (!words.length) return null;
+  if (/time[ -]?off|day[s]? off|paid leave/i.test(label)) return icons()['tree-palm'] ? 'tree-palm' : 'calendar';
+  // Common feature words first; a wrong-but-plausible icon is worse than a plain tick.
+  FEATURE ||= readJson(path.join(ROOT, 'renderer', 'motifs', 'feature-icons.json'), {});
+  for (const w of words) {
+    const hit = Object.keys(FEATURE).find((k) => w === k || w.replace(/(ing|es|s)$/, '') === k || (k.length > 4 && w.startsWith(k)));
+    if (hit) return FEATURE[hit];
+  }
+  let best = null, bestScore = 0;
+  for (const name of Object.keys(icons())) {
+    const parts = name.split('-'), tags = TAGS[name] || [];
+    let score = 0;
+    for (const w of words) {
+      const stem = w.replace(/(ing|es|s)$/, '');
+      if (name === w || name === stem) score += 6;
+      else if (parts.includes(w) || parts.includes(stem)) score += 4;
+    }
+    score -= parts.length * 0.3; // prefer the plain icon over its variants
+    if (score > bestScore) { bestScore = score; best = name; }
+  }
+  return bestScore >= 3 ? best : 'check';
+}
+/** A closing-slide form that suits the theme, so the last image is not the same for every app. */
+function defaultCloser(cfg, slide) {
+  const t = cfg.theme, hasScreens = (slide.screens || []).length >= 3;
+  const byLook = { paper: ['tiles', 'badge'], arch: ['badge', 'tiles'], blob: ['tiles', 'orbit'], scatter: ['fan', 'orbit'], rays: ['orbit', 'fan'], dots: ['fan', 'tiles'],
+    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'] }[t.style] || ['tiles', 'checklist'];
+  const fromArt = t.art?.mode === 'orbit' || t.art?.scene === 'rings' ? ['orbit'] : [];
+  const options = [...fromArt, ...byLook].filter((v) => v !== 'fan' || hasScreens);
+  const seed = [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+  return options[seed % Math.min(2, options.length)] || 'tiles';
+}
 export const STYLES = ENGINES; // kept for callers that list the plain directions
 
 /** Turns theme.style (a plain direction or a theme id) plus any inline theme.art into final settings. */
@@ -53,6 +91,7 @@ export function loadConfig(file) {
   if (!cfg.theme?.brand) errs.push('theme.brand is required (run theme.mjs to find it)');
   if (!Array.isArray(cfg.slides) || !cfg.slides.length) errs.push('slides[] is required');
   for (const [i, s] of (cfg.slides || []).entries()) {
+    if (s.variant && !CLOSERS.includes(s.variant)) errs.push(`slides[${i}].variant "${s.variant}" is not one of ${CLOSERS.join(', ')}`);
     if (s.layout && !LAYOUTS.includes(s.layout)) errs.push(`slides[${i}].layout "${s.layout}" is not one of ${LAYOUTS.join(', ')}`);
     if (s.tone && !TONES.includes(s.tone)) errs.push(`slides[${i}].tone "${s.tone}" is not one of ${TONES.join(', ')}`);
     if (!s.headline) errs.push(`slides[${i}].headline is required`);
@@ -181,7 +220,14 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
       if (!f) problems.push(`missing capture "${c.screen}" for a callout`);
       return f ? { ...c, src: url(f) } : null;
     }).filter(Boolean),
-    chips: (pick(s.chips, locale, base) || []),
+    // The closing slide: features as { label, icon }. An icon is matched to each label when none is given.
+    chips: (pick(s.chips, locale, base) || []).map((c) => {
+      const label = typeof c === 'string' ? c : pick(c.label, locale, base) ?? '';
+      const name = (typeof c === 'object' && c.icon) || matchIcon(typeof c === 'string' ? c : (c.match ?? pick(c.label, base, base) ?? ''));
+      return { label, icon: name ? icons()[name] ?? null : null };
+    }),
+    variant: s.variant ?? cfg.theme.closer ?? defaultCloser(cfg, s),
+    app: { name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null },
   };
   return { data, problems, notes };
 }

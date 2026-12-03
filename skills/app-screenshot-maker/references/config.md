@@ -66,7 +66,8 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `eyebrow` | text | Small label above the headline. |
 | `rotate` | degrees | Tilt the device. Use at most once per set, 6 degrees or less. |
 | `callouts` | list | `{ "screen": "home", "crop": [x, y, w, h], "x": 0.5, "y": 0.6, "w": 0.46 }`. `crop` is in fractions of the screenshot; `x`, `w` are fractions of canvas width, `y` of canvas height. Shows an enlarged piece of the real screen. |
-| `chips` | list of text | For `list`: features shown as pills. |
+| `chips` | list of text, or of `{ "label": "...", "icon": "<motif name>" }` | For `list`, the closing slide: the features to show. An icon is matched to each label automatically; set `icon` to choose one (`themes.mjs motifs <word>`). |
+| `variant` | `tiles`, `checklist`, `fan`, `orbit`, `badge`, `pills` | Form of the closing slide. Defaults to one that suits the theme, so it differs between apps. `fan` needs 3 to 5 `screens`. |
 | `only`, `skip` | target names | Limit a slide to, or hide it from, some targets. |
 | `lockup` | `false` | Hide the icon and name on a hero. |
 

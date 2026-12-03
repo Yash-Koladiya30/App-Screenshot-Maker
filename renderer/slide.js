@@ -6,6 +6,7 @@
   const RADIUS = { phone: 0.15, tablet: 0.06 };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>');
+  const f1 = (n) => +n.toFixed(1);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   const loadImage = (src) => new Promise((res, rej) => {
@@ -127,7 +128,7 @@
         x: (i === 0 ? 0.565 : 0.775) * W, y: (i === 0 ? 0.11 : 0.25) * H, w, h: w * frameAspect(dv, dv.aspect), z: 5 - i,
       }));
     } else {
-      boxes = place(d.layout, W, H, devs, d);
+      boxes = d.layout === 'list' ? [] : place(d.layout, W, H, devs, d);
     }
 
     // Light source sits behind the main device.
@@ -182,16 +183,55 @@
       fitText(text, H - g.textTop - top, stage);
       text.style.top = top + 'px';
     } else if (d.layout === 'list') {
-      fitText(text, H * 0.3, stage);
-      text.style.top = g.textTop + 'px';
-      const chips = el('div', `chips ${d.align === 'center' ? 'center' : ''}`);
-      for (const c of d.chips) chips.append(el('span', '', esc(c)));
-      stage.append(chips);
-      // Centre the headline and pills as one block, a little above the middle.
-      const th = text.getBoundingClientRect().height, block = th + 7 * u + chips.getBoundingClientRect().height;
-      const y = Math.max(g.textTop, (H - block) * 0.42);
+      // The closing slide. Its form follows the theme so the last image differs from app to app.
+      const centered = d.align === 'center' || ['orbit', 'badge', 'fan'].includes(d.variant);
+      if (centered) text.classList.add('center');
+      const icon = (c, size) => (c.icon ? `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>` : '');
+      const items = d.chips;
+      fitText(text, H * 0.26, stage);
+      const th = () => text.getBoundingClientRect().height;
+      const body = el('div', `closer closer-${d.variant} ${centered ? 'center' : ''}`);
+      let top = null; // set when the variant places the headline itself
+
+      if (d.variant === 'tiles') {
+        body.innerHTML = items.slice(0, 8).map((c, i) => `<div class="tile ${i % 5 === 0 ? 'on' : ''}"><i>${icon(c, u * 6.4)}</i><b>${esc(c.label)}</b></div>`).join('');
+      } else if (d.variant === 'checklist') {
+        body.innerHTML = items.slice(0, 7).map((c) => `<div class="row"><i><svg viewBox="0 0 24 24" width="${f1(u * 4)}" height="${f1(u * 4)}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><b>${esc(c.label)}</b></div>`).join('');
+      } else if (d.variant === 'orbit') {
+        const n = Math.min(items.length, 8), R = W * 0.34, size = W * 0.9;
+        body.style.width = body.style.height = size + 'px';
+        let h = `<div class="ring" style="width:${f1(R * 2)}px;height:${f1(R * 2)}px"></div><div class="core">${d.app.icon ? `<img src="${d.app.icon}">` : ''}</div>`;
+        for (let i = 0; i < n; i++) {
+          const a = -Math.PI / 2 + (i / n) * Math.PI * 2, x = size / 2 + Math.cos(a) * R, y = size / 2 + Math.sin(a) * R;
+          h += `<div class="sat ${i % 3 === 0 ? 'on' : ''}" style="left:${f1(x)}px;top:${f1(y)}px"><i>${icon(items[i], u * 5.4)}</i><b>${esc(items[i].label)}</b></div>`;
+        }
+        body.innerHTML = h;
+      } else if (d.variant === 'badge') {
+        body.innerHTML = `${d.app.icon ? `<img class="mark" src="${d.app.icon}">` : ''}<div class="name">${esc(d.app.name)}</div><div class="pills">${items.slice(0, 6).map((c) => `<span>${esc(c.label)}</span>`).join('')}</div>`;
+      } else if (d.variant === 'fan' && devs.length >= 3) {
+        // A hand of real screens, fanned like cards.
+        const show = devs.slice(0, 5), n = show.length, cw = W * 0.4, mid = (n - 1) / 2;
+        const order = show.map((_, i) => i).sort((a, b) => Math.abs(b - mid) - Math.abs(a - mid));
+        for (const i of order) {
+          const k = i - mid, dv = { ...show[i], frame: 'none' }, h = cw * dv.aspect;
+          const node = deviceNode(dv, { x: W / 2 - cw / 2 + k * cw * 0.5, y: H * 0.5 + Math.abs(k) * u * 5, w: cw, h, z: 5 - Math.abs(Math.round(k)) }, k * 7);
+          node.style.transformOrigin = '50% 85%';
+          stage.append(node);
+        }
+        body.innerHTML = `<div class="pills">${items.slice(0, 5).map((c) => `<span>${esc(c.label)}</span>`).join('')}</div>`;
+        top = g.textTop + u * 2;
+      } else {
+        body.className = `chips ${d.align === 'center' ? 'center' : ''}`;
+        for (const c of items) body.append(el('span', '', esc(c.label)));
+      }
+      stage.append(body);
+      const gapY = d.variant === 'orbit' ? 2 * u : 6.5 * u;
+      const bh = body.getBoundingClientRect().height;
+      // Headline and body sit together as one block, a little above the middle.
+      const y = top ?? Math.max(g.textTop, (H - (th() + gapY + bh)) * 0.4);
       text.style.top = y + 'px';
-      chips.style.top = y + th + 7 * u + 'px';
+      body.style.top = y + th() + gapY + 'px';
+      if (d.variant === 'orbit') body.style.left = (W - W * 0.9) / 2 + 'px';
     } else {
       fitText(text, g.top - g.textTop - gap, stage);
       text.style.top = g.textTop + 'px';

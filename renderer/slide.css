@@ -111,3 +111,36 @@ p.sub {
 #stage[dir="rtl"] .chips:not(.center) { justify-content: flex-start; }
 #stage[dir="rtl"] h1 { letter-spacing: 0; }
 #stage[dir="rtl"] .dev, #stage[dir="rtl"] .callout, #stage[dir="rtl"] .art { direction: ltr; }
+
+/* Closing slide forms */
+.closer { position: absolute; left: calc(var(--u) * 7.2); right: calc(var(--u) * 7.2); z-index: 20; }
+.closer .pills { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.8); }
+.closer.center .pills { justify-content: center; }
+.closer .pills span { font-size: calc(var(--u) * 3.7); font-weight: 600; padding: calc(var(--u) * 2.4) calc(var(--u) * 3.6); border-radius: calc(var(--u) * 5); background: var(--chip); box-shadow: inset 0 0 0 calc(var(--u) * 0.2) var(--line); line-height: 1; }
+
+.closer-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2.6); }
+.closer-tiles .tile { background: var(--chip); border-radius: calc(var(--u) * 5); padding: calc(var(--u) * 4.4) calc(var(--u) * 4); box-shadow: inset 0 0 0 calc(var(--u) * 0.2) var(--line); display: flex; flex-direction: column; gap: calc(var(--u) * 3.4); min-height: calc(var(--u) * 29); }
+.closer-tiles .tile i { width: calc(var(--u) * 11.5); height: calc(var(--u) * 11.5); border-radius: calc(var(--u) * 3.4); background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; }
+.closer-tiles .tile b { font-size: calc(var(--u) * 4.3); font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; margin-top: auto; text-wrap: balance; }
+.closer-tiles .tile.on { background: var(--accent); color: var(--bg); box-shadow: none; }
+.closer-tiles .tile.on i { background: var(--bg); color: var(--accent); }
+
+.closer-checklist .row { display: flex; align-items: center; gap: calc(var(--u) * 3.6); padding: calc(var(--u) * 3.3) 0; border-top: calc(var(--u) * 0.22) solid var(--line); }
+.closer-checklist .row:last-child { border-bottom: calc(var(--u) * 0.22) solid var(--line); }
+.closer-checklist .row i { width: calc(var(--u) * 7.4); height: calc(var(--u) * 7.4); border-radius: 50%; background: var(--accent); color: var(--bg); display: flex; align-items: center; justify-content: center; flex: none; }
+.closer-checklist .row b { font-size: calc(var(--u) * 5.3); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+
+.closer-orbit { right: auto; }
+.closer-orbit .ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: calc(var(--u) * 0.3) dashed var(--line); }
+.closer-orbit .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--u) * 27); height: calc(var(--u) * 27); border-radius: 23%; background: var(--chip); overflow: hidden; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 5) rgba(0,0,0,.28); }
+.closer-orbit .core img { width: 100%; height: 100%; display: block; }
+.closer-orbit .sat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.4); width: calc(var(--u) * 26); text-align: center; }
+.closer-orbit .sat i { width: calc(var(--u) * 11.5); height: calc(var(--u) * 11.5); border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 calc(var(--u) * 0.3) var(--line), 0 calc(var(--u) * 0.8) calc(var(--u) * 2) rgba(0,0,0,.16); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.closer-orbit .sat.on i { background: var(--accent); color: var(--bg); box-shadow: none; }
+.closer-orbit .sat b { font-size: calc(var(--u) * 3.2); font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; }
+
+.closer-badge { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3.4); }
+.closer-badge .mark { width: calc(var(--u) * 30); height: calc(var(--u) * 30); border-radius: 23%; box-shadow: 0 calc(var(--u) * 2.4) calc(var(--u) * 6) rgba(0,0,0,.3); }
+.closer-badge .name { font-size: calc(var(--u) * 6.4); font-weight: 800; letter-spacing: -0.03em; }
+.closer-badge .pills { margin-top: calc(var(--u) * 2); }
+.closer-fan { top: auto; }
