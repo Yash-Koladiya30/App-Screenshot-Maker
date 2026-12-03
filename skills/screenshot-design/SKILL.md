@@ -13,6 +13,10 @@ The look of the set (art direction, type, tones, device treatment) is decided pe
 `design-director` skill or agent before you compose. This skill covers how to build and review the
 set once that brief exists.
 
+When a set or a background object looks generated and you cannot say why, read
+`references/craft.md`: it lists the tells and what a designer would have done instead, and the
+rules every subject object must follow.
+
 ## Hard rules
 
 1. **The app's own identity only.** Brand colour, font and icon come from the project
@@ -89,6 +93,8 @@ Open the sheet for each target, then full-size images.
 - [ ] Accent text has enough contrast on every tone (the renderer adjusts it; check it still looks like the brand).
 - [ ] Tablet sets use tablet captures, not stretched phone captures.
 - [ ] Nothing from the "machine-made" list above is present.
+- [ ] Background objects pass the craft check in `references/craft.md`: one pen, one light, three
+      sizes, grouped, true to the subject, never over the app's interface.
 - [ ] `validate.mjs` exits 0.
 
 When something fails, change the config and render again. Do not ship a set you have not looked at.

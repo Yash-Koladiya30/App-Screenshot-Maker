@@ -25,7 +25,7 @@
      "key-round",
      "map-pin"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -110,7 +110,7 @@
      "car",
      "map-pin"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -141,7 +141,7 @@
      "package",
      "clipboard-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -170,7 +170,7 @@
      "ticket",
      "map-pin"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -201,7 +201,7 @@
      "leaf",
      "glass-water"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -233,7 +233,7 @@
      "glass-water",
      "check-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -263,7 +263,7 @@
      "wheat",
      "droplet"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -320,7 +320,7 @@
      "egg",
      "wheat"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -374,7 +374,7 @@
      "milk",
      "fish"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -402,7 +402,7 @@
      "cake",
      "heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "left",
@@ -429,7 +429,7 @@
      "cup-soda",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -458,7 +458,7 @@
      "timer",
      "navigation"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -486,7 +486,7 @@
      "check-check",
      "bell"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -515,7 +515,7 @@
      "check-check",
      "list-checks"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -544,7 +544,7 @@
      "target",
      "calendar-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -572,7 +572,7 @@
      "sun",
      "leaf"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -601,7 +601,7 @@
      "cloud-rain",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -629,7 +629,7 @@
      "heart",
      "sun"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -655,7 +655,7 @@
      "sun",
      "heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "serif",
    "align": "center",
@@ -685,7 +685,7 @@
      "thermometer",
      "pill"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -713,7 +713,7 @@
      "calendar-check",
      "shield-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "left",
@@ -742,7 +742,7 @@
      "check-check",
      "syringe"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -770,7 +770,7 @@
      "timer",
      "trophy"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -799,7 +799,7 @@
      "medal",
      "heart-pulse"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -828,7 +828,7 @@
      "compass",
      "trees"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -857,7 +857,7 @@
      "compass",
      "binoculars"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -885,7 +885,7 @@
      "mountain",
      "flame"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -912,7 +912,7 @@
      "leaf",
      "timer"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -940,7 +940,7 @@
      "timer",
      "users"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -967,7 +967,7 @@
      "target",
      "medal"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1023,7 +1023,7 @@
      "life-buoy",
      "flame"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1052,7 +1052,7 @@
      "banknote",
      "target"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1082,7 +1082,7 @@
      "percent",
      "target"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1166,7 +1166,7 @@
      "hand-coins",
      "shield-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1195,7 +1195,7 @@
      "zap",
      "coins"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1223,7 +1223,7 @@
      "pizza",
      "banknote"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -1253,7 +1253,7 @@
      "hourglass",
      "check-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1283,7 +1283,7 @@
      "clipboard-check",
      "truck"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1313,7 +1313,7 @@
      "bell",
      "check-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1370,7 +1370,7 @@
      "scan-line",
      "clipboard-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1397,7 +1397,7 @@
      "check-check",
      "lightbulb"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1426,7 +1426,7 @@
      "clipboard-check",
      "target"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1481,7 +1481,7 @@
      "users",
      "zap"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "left",
@@ -1509,7 +1509,7 @@
      "image",
      "check-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1567,7 +1567,7 @@
      "box",
      "atom"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1623,7 +1623,7 @@
      "ghost",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "center",
@@ -1650,7 +1650,7 @@
      "star",
      "gift"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -1679,7 +1679,7 @@
      "trophy",
      "swords"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -1705,7 +1705,7 @@
      "flag",
      "ghost"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1734,7 +1734,7 @@
      "ticket",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -1763,7 +1763,7 @@
      "clapperboard",
      "map-pin"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1792,7 +1792,7 @@
      "star",
      "ticket"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "center",
@@ -1820,7 +1820,7 @@
      "guitar",
      "radio"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1848,7 +1848,7 @@
      "star",
      "heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -1876,7 +1876,7 @@
      "mic",
      "headphones"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -1906,7 +1906,7 @@
      "star",
      "tv"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "center",
@@ -1990,7 +1990,7 @@
      "pen-tool",
      "swatch-book"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2019,7 +2019,7 @@
      "star",
      "lightbulb"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "serif",
    "align": "left",
@@ -2074,7 +2074,7 @@
      "lightbulb",
      "trophy"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2101,7 +2101,7 @@
      "ruler",
      "flask-conical"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -2129,7 +2129,7 @@
      "book-open",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2157,7 +2157,7 @@
      "dna",
      "telescope"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2185,7 +2185,7 @@
      "rabbit",
      "cat"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -2214,7 +2214,7 @@
      "rabbit",
      "bed"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -2242,7 +2242,7 @@
      "heart",
      "calendar-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -2270,7 +2270,7 @@
      "list-checks",
      "sofa"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -2299,7 +2299,7 @@
      "bone",
      "heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -2327,7 +2327,7 @@
      "sun",
      "trees"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -2356,7 +2356,7 @@
      "ruler",
      "paintbrush"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "left",
@@ -2385,7 +2385,7 @@
      "sofa",
      "heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "serif",
    "align": "center",
@@ -2415,7 +2415,7 @@
      "train-front",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2444,7 +2444,7 @@
      "thermometer",
      "lamp"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2500,7 +2500,7 @@
      "timer",
      "check-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "left",
@@ -2528,7 +2528,7 @@
      "globe",
      "ticket"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -2556,7 +2556,7 @@
      "map",
      "camera"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2584,7 +2584,7 @@
      "train-front",
      "luggage"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2613,7 +2613,7 @@
      "compass",
      "signpost"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2642,7 +2642,7 @@
      "compass",
      "life-buoy"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2671,7 +2671,7 @@
      "map-pin",
      "timer"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -2700,7 +2700,7 @@
      "signpost",
      "binoculars"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2727,7 +2727,7 @@
      "trees",
      "binoculars"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -2755,7 +2755,7 @@
      "umbrella",
      "thermometer"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2783,7 +2783,7 @@
      "thermometer",
      "compass"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2810,7 +2810,7 @@
      "percent",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2838,7 +2838,7 @@
      "shopping-bag",
      "heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "serif",
    "align": "center",
@@ -2865,7 +2865,7 @@
      "shopping-cart",
      "banknote"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -2918,7 +2918,7 @@
      "star",
      "cake"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -2944,7 +2944,7 @@
      "bell",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -2971,7 +2971,7 @@
      "flame",
      "hand-heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "center",
@@ -2999,7 +2999,7 @@
      "calendar-check",
      "hand-heart"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -3027,7 +3027,7 @@
      "camera",
      "mic"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -3054,7 +3054,7 @@
      "users",
      "gift"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "calm",
    "align": "center",
@@ -3083,7 +3083,7 @@
      "handshake",
      "graduation-cap"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -3112,7 +3112,7 @@
      "bell",
      "clock"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -3221,7 +3221,7 @@
      "sun",
      "cloud-rain"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -3249,7 +3249,7 @@
      "cross",
      "sun"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "serif",
    "align": "center",
@@ -3306,7 +3306,7 @@
      "atom",
      "star"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",
@@ -3335,7 +3335,7 @@
      "sun",
      "gauge"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "bold",
    "align": "left",
@@ -3364,7 +3364,7 @@
      "bell",
      "shield-check"
     ],
-    "mode": "scatter"
+    "mode": "still"
    },
    "type": "caps",
    "align": "left",

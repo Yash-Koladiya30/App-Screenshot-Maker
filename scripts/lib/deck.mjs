@@ -11,7 +11,8 @@ const LAYOUTS = ['hero', 'device-bottom', 'device-top', 'duo', 'list'];
 const TONES = ['dark', 'light', 'tint', 'brand'];
 export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob'];
 export const SCENES = ['road', 'horizon', 'mountains', 'waves', 'skyline', 'track', 'court', 'plate', 'rings', 'bars', 'calendar', 'pulse', 'circuit', 'pixels', 'stars', 'clouds', 'leaves', 'bubbles', 'route', 'film', 'shelves', 'coins', 'ticket', 'beams', 'field', 'tiles'];
-const MODES = ['scatter', 'pattern', 'hero', 'orbit', 'border', 'corner'];
+const MODES = ['still', 'scatter', 'pattern', 'hero', 'orbit', 'border'];
+const FINISHES = ['cutout', 'riso', 'ink', 'line'];
 import os from 'node:os';
 
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
@@ -64,6 +65,7 @@ export function loadConfig(file) {
     if (art) {
       if (art.scene && !SCENES.includes(art.scene)) errs.push(`theme.art.scene "${art.scene}" is not one of ${SCENES.join(', ')}`);
       if (art.mode && !MODES.includes(art.mode)) errs.push(`theme.art.mode "${art.mode}" is not one of ${MODES.join(', ')}`);
+      if (art.finish && !FINISHES.includes(art.finish)) errs.push(`theme.art.finish "${art.finish}" is not one of ${FINISHES.join(', ')}`);
       const unknown = (art.motifs || []).filter((m) => !icons()[m] && !(art.custom || {})[m]);
       if (unknown.length) errs.push(`theme.art.motifs not found: ${unknown.join(', ')}. Search names with: node themes.mjs motifs <word>`);
     }

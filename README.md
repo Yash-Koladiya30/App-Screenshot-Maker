@@ -239,6 +239,8 @@ node scripts/themes.mjs motifs surf            # find motif names for a subject
 node scripts/themes.mjs add my-theme.json      # save a new theme for every project on this machine
 ```
 
+**Objects that look made by hand.** Fruit, tools, coins and other subject objects are not outline icons floating in space. Each is drawn as a cut-paper piece with ink detail, using the rules a designer would: one pen weight for every object, one light direction for every shadow, three sizes only, small tilts, slightly irregular scissor-cut edges, and objects grouped against the phone where they would really rest. They never cover the app's screen. Other finishes are a two-colour print look and a hand-drawn ink line.
+
 **You stay in control.** Change the theme any time in the editor's Theme box, or go back to `spotlight`, the plain default. All colours still come from your brand.
 
 **Twelve base directions** sit under the themes and can be used on their own. All are drawn from your brand colour, with shapes seeded from your app's name so two apps on the same direction still differ:
@@ -486,7 +488,7 @@ The frames are drawn in code, so no manufacturer artwork is bundled, and they do
 
 ## Credits
 
-Created and maintained by [Yash Koladiya](https://github.com/Yash-Koladiya30).
+Created and maintained by [Yash Koladiya](https://github.com/Yash-Koladiya30). Third-party material is listed in [NOTICE.md](NOTICE.md).
 
 Found a problem or want a framework supported? [Open an issue](https://github.com/Yash-Koladiya30/App-Screenshot-Maker/issues).
 

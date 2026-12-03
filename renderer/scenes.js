@@ -262,57 +262,97 @@
     },
   };
 
-  // Line icons of the app's subject, placed as a pattern, a scatter, one giant mark, a ring or side columns.
+  // Objects of the app's subject. They are drawn to look made by hand, not generated:
+  //  - one line weight for every object, whatever its size (a real pen does not change with scale);
+  //  - a cut-paper body under the ink line, slightly irregular at the edge like scissor work;
+  //  - one light source: every shadow has the same direction and softness;
+  //  - three sizes only (large, medium, small), small tilts, and objects grouped where things
+  //    would really rest instead of spread evenly across the canvas;
+  //  - at most three body colours, all from the app's brand.
   function motifLayer(d, g, r) {
     const { W, H, u, main } = g;
     const A = d.tone.art, t = d.tone, icons = d.art.motifs || [];
-    if (!icons.length) return { back: '', front: '' };
+    if (!icons.length) return { back: '', front: '', defs: '' };
     const flip = d.layout === 'device-top';
-    const weight = d.art.weight || 1.9;
-    const cols = [A[2], A[3], t.accent2, A[3], A[2]];
-    const icon = (svg, x, y, size, rot, color, sw = weight, op = 1) =>
-      `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${f(size / 24 * 10) / 10}) translate(-12 -12)" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}">${svg}</g>`;
+    const mode = d.art.mode || 'still';
+    const quiet = mode === 'pattern' || mode === 'orbit';
+    const finish = d.art.finish || (quiet ? 'line' : ({ grid: 'ink', editorial: 'ink', contour: 'ink', dots: 'riso', blocks: 'riso', bands: 'riso', rays: 'riso' }[d.style] || 'cutout'));
+    const line = u * 0.42 * ((d.art.weight || 1.9) / 1.9); // the pen: constant on the canvas
+    const bodies = [A[2], A[3], t.accent2];
+    const seedN = ((d.seed || 1) % 97) + 1;
+    const defs = `<filter id="mot" x="-25%" y="-25%" width="150%" height="160%">` +
+      `<feTurbulence type="fractalNoise" baseFrequency="${(0.9 / u).toFixed(4)}" numOctaves="2" seed="${seedN}" result="n"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="n" scale="${f(u * (finish === 'ink' ? 0.5 : 0.36))}" xChannelSelector="R" yChannelSelector="G" result="cut"/>` +
+      (finish === 'cutout' || finish === 'riso' ? `<feDropShadow in="cut" dx="${f(u * 0.18)}" dy="${f(u * 0.5)}" stdDeviation="${f(u * 0.55)}" flood-color="#000" flood-opacity="${t.isDark ? 0.5 : 0.22}"/>` : '') +
+      `</filter>`;
+    let n = 0;
+    const obj = (svg, x, y, size, rot) => {
+      const k = size / 24, sw = f(line / k * 100) / 100, body = bodies[n++ % bodies.length];
+      const place = `transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${f(k * 100) / 100}) translate(-12 -12)" stroke-linecap="round" stroke-linejoin="round"`;
+      const ink = (color, op = 1) => `<g fill="none" stroke="${color}" stroke-width="${sw}" opacity="${op}">${svg}</g>`;
+      if (finish === 'line') return `<g ${place}>${ink(A[2])}</g>`;
+      if (finish === 'ink') return `<g filter="url(#mot)"><g ${place}>${ink(A[3])}</g></g>`;
+      if (finish === 'riso') {
+        // Two-colour print with the colour plate slightly off register.
+        return `<g filter="url(#mot)"><g ${place}><g transform="translate(1.1 0.9)" fill="${body}" stroke="${body}" stroke-width="4.4">${svg}</g>${ink(t.fg, 0.92)}</g></g>`;
+      }
+      // cutout: a paper shape with drawn detail on it
+      return `<g filter="url(#mot)"><g ${place}><g fill="${body}" stroke="${body}" stroke-width="5">${svg}</g>${ink(t.bg, 0.9)}</g></g>`;
+    };
     const cx = main ? main.x + main.w / 2 : W / 2, cy = main ? main.y + main.h * 0.45 : H * 0.7;
-    // With no device (the feature-list slide) motifs stay low, clear of the words and pills.
     const y0 = !main ? 0.6 : flip ? 0.03 : 0.3, y1 = flip && main ? 0.7 : 0.98;
+    const tilt = (max = 9) => (r() - 0.5) * 2 * max;
+    const L = u * 21, M = u * 13.5, S = u * 8.2;
     let back = '', front = '';
-    const mode = d.art.mode || 'scatter';
+
     if (mode === 'pattern') {
-      const step = u * (12 - 4 * (d.art.density ?? 0.5)), size = step * 0.46;
+      const step = u * (13 - 4 * (d.art.density ?? 0.5)), size = step * 0.46;
       let row = 0, k = 0;
       for (let y = H * y0 + step / 2; y < H * y1 + step; y += step * 0.86, row++) {
-        for (let x = (row % 2 ? step / 2 : 0) - step / 2; x < W + step; x += step, k++) {
-          back += icon(icons[(row + k) % icons.length], x, y, size, ((row + k) % 2 ? 12 : -12), A[2], weight);
-        }
+        for (let x = (row % 2 ? step / 2 : 0) - step / 2; x < W + step; x += step, k++) back += obj(icons[(row + k) % icons.length], x, y, size, (row + k) % 2 ? 8 : -8);
       }
     } else if (mode === 'hero') {
-      const size = W * 1.15, side = r() < 0.5 ? -1 : 1;
-      back += icon(icons[0], cx + side * W * 0.34, flip ? H * 0.34 : H * 0.72, size, side * -12, A[1], Math.max(0.9, weight * 0.75));
-      for (let i = 1; i < Math.min(icons.length, 5); i++) back += icon(icons[i], (i % 2 ? 0.1 : 0.9) * W, H * (y0 + 0.08 + ((i * 0.19) % (y1 - y0 - 0.1))), u * 9, (i % 2 ? -14 : 14), cols[i % 5]);
+      const side = r() < 0.5 ? -1 : 1;
+      back += obj(icons[0], cx + side * W * 0.36, flip ? H * 0.3 : H * 0.74, W * 0.62, side * -8);
+      for (let i = 1; i < Math.min(icons.length, 4); i++) back += obj(icons[i], (i % 2 ? 0.1 : 0.9) * W, H * (y0 + 0.07 + i * 0.13), i === 1 ? M : S, tilt());
     } else if (mode === 'orbit') {
-      const n = Math.max(8, icons.length * 2), R = (main ? main.w : W * 0.6) * 0.78;
+      const count = Math.max(8, icons.length * 2), R = (main ? main.w : W * 0.6) * 0.78;
       back += `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(R)}" ry="${f(R * 1.28)}" fill="none" stroke="${A[1]}" stroke-width="${f(u * 0.3)}" stroke-dasharray="${f(u * 1.2)} ${f(u * 1.6)}"/>`;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + r() * 0.2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 1.28;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + 0.3, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 1.28;
         if (y < H * y0 || y > H * y1) continue;
-        back += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(u * 5.2)}" fill="${A[i % 3 === 0 ? 2 : 1]}"/>` + icon(icons[i % icons.length], x, y, u * 6, 0, i % 3 === 0 ? t.bg : A[3], weight * 1.1);
+        back += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(u * 5.4)}" fill="${A[1]}"/>` + obj(icons[i % icons.length], x, y, u * 6.2, 0);
       }
     } else if (mode === 'border') {
-      for (const [x, dir] of [[u * 6.2, 1], [W - u * 6.2, -1]]) {
+      for (const [x, dir] of [[u * 6.4, 1], [W - u * 6.4, -1]]) {
         let i = 0;
-        for (let y = H * y0 + u * 6; y < H * y1; y += u * 12.5, i++) back += icon(icons[(i + (dir > 0 ? 0 : 2)) % icons.length], x, y, u * 7.4, dir * 8, cols[i % 5]);
+        for (let y = H * y0 + u * 7; y < H * y1; y += u * 13.5, i++) back += obj(icons[(i + (dir > 0 ? 0 : 2)) % icons.length], x, y, S * 1.05, dir * 6);
       }
     } else {
-      // scatter: mixed sizes hugging the device edges, a few in front for depth
-      const n = 9 + Math.round((d.art.density ?? 0.5) * 10);
-      for (let i = 0; i < n; i++) {
-        const left = i % 2 === 0;
-        const x = (left ? -0.01 + r() * 0.2 : 0.81 + r() * 0.2) * W, y = (y0 + r() * (y1 - y0)) * H;
-        const size = u * (8.5 + r() * r() * 16), g2 = icon(icons[i % icons.length], x, y, size, (r() - 0.5) * 50, cols[i % 5], weight * (size > u * 12 ? 0.85 : 1.1));
-        if (i % 6 === 5 && main && d.art.mode !== 'corner') front += g2; else back += g2;
+      // "still" (default) and "scatter": two groups where objects would really rest, at the lower
+      // corners of the device, overlapping it and each other, plus one or two smaller pieces higher up.
+      // Positions are tied to the device so pieces tuck against its sides. A piece "in front" laps
+      // over the device body by no more than the bezel, so it never covers the app's screen.
+      const up = flip ? 1 : -1;
+      const gl = main ? main.x : W * 0.2, gr = main ? main.x + main.w : W * 0.8;
+      const base = !main ? H * 0.9 : flip ? Math.max(H * 0.06, main.y + u * 8) : Math.min(H * 0.93, main.y + main.h - u * 5);
+      const spots = [
+        // [x, lift from the base in u, size, in front of the device?]
+        [gl - L * 0.4, 0, L, false], [gl - M * 0.32, 21, M, true], [gl - S * 1.5, 36, S, false],
+        [gr + L * 0.38, 3, L, false], [gr + M * 0.32, 25, M, true], [gr + S * 1.3, 41, S, false],
+        [gl - S * 0.9, 62, S, false], [gr + S * 1.0, 74, M, false], [gr + S * 1.2, 96, S, false], [gl - S * 1.1, 104, S, false],
+      ];
+      const count = Math.min(spots.length, 6 + Math.round((d.art.density ?? 0.5) * 4));
+      const order = icons.map((_, i) => i).sort(() => r() - 0.5);
+      for (let i = 0; i < count; i++) {
+        const [sx, lift, size, inFront] = spots[i];
+        const x = Math.max(size * 0.12, Math.min(W - size * 0.12, sx + (r() - 0.5) * u * 2)), y = base + up * u * (lift + r() * 3);
+        if (y < H * y0 - u * 4 || y > H * 1.02) continue;
+        const piece = obj(icons[order[i % order.length]], x, y, size * (0.92 + r() * 0.16), tilt(size === L ? 6 : 11));
+        if (inFront && main && mode !== 'scatter') front += piece; else back += piece;
       }
     }
-    return { back, front };
+    return { back, front, defs };
   }
 
   /** Draws the theme's scene and motifs. Returns { back, front } HTML, either may be empty. */
@@ -339,7 +379,8 @@
     }
     const m = motifLayer(d, g, r);
     const flipG = (inner) => (flip && inner ? `<g transform="translate(0 ${H}) scale(1 -1)">${inner}</g>` : inner);
-    return { back: svg(flipG(scene) + custom + m.back), front: svg(m.front, 'art front') };
+    const defs = m.defs ? `<defs>${m.defs}</defs>` : '';
+    return { back: svg(defs + flipG(scene) + custom + m.back), front: svg(m.front ? defs.replaceAll('"mot"', '"motf"') + m.front.replaceAll('#mot', '#motf') : '', 'art front') };
   }
   window.drawScene = drawScene;
   window.SCENE_NAMES = Object.keys(SCENES);

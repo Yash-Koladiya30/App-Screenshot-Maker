@@ -37,7 +37,8 @@ picture (a surf school, a beekeeping log, a chess trainer).
 | `engine` | `spotlight`, `paper`, `blocks`, `arch`, `scatter`, `contour`, `grid`, `dots`, `rays`, `bands`, `editorial`, `blob` | the base direction underneath; `spotlight` when a scene should carry the image alone |
 | `art.scene` | `road`, `horizon`, `mountains`, `waves`, `skyline`, `track`, `court`, `plate`, `rings`, `bars`, `calendar`, `pulse`, `circuit`, `pixels`, `stars`, `clouds`, `leaves`, `bubbles`, `route`, `film`, `shelves`, `coins`, `ticket`, `beams`, `field`, `tiles` | optional; one scene |
 | `art.motifs` | names from `node $S/themes.mjs motifs <word>` (2,177 line icons) | 3 to 5 that a user of the app would recognise at once |
-| `art.mode` | `scatter` (around the device edges), `pattern` (wallpaper), `hero` (one giant mark), `orbit` (on a ring round the device), `border` (columns down both sides) | |
+| `art.mode` | `still` (default: two groups resting against the device's lower corners, plus a few small pieces higher), `scatter` (the same, all behind the device), `pattern` (wallpaper), `hero` (one giant object), `orbit` (on a ring round the device), `border` (columns down both sides) | |
+| `art.finish` | `cutout` (paper body with ink detail and a soft shadow), `riso` (two-colour print slightly off register), `ink` (hand-drawn line), `line` (clean line) | defaults to `cutout`; technical and editorial bases default to `ink`, poster bases to `riso` |
 | `art.custom` | `{ "name": "<svg shapes in a 24 x 24 box>" }` | draw a motif that does not exist; stroke only, no fill, like the others |
 | `art.svg` | SVG shapes in a box 100 wide and about 217 tall (the canvas scaled to width 100) | for a scene that does not exist; colours via `{a0}` `{a1}` `{a2}` `{a3}` (faint to strong brand shades), `{accent}`, `{accent2}`, `{bg}`, `{fg}`. Shapes only: no text, images, scripts or links |
 | `art.density`, `art.weight` | 0 to 1, about 1.2 to 2.4 | how many motifs, how heavy the line |
@@ -79,6 +80,11 @@ The tool checks the theme (motif names exist, the drawing is shapes only, the id
 Tell the person you created and saved a theme, in one line, with its name.
 
 ## Rules for subject art
+
+Objects must look made by a person. Read `screenshot-design/references/craft.md` before writing
+`art.custom` or `art.svg`: one pen, one light, three sizes, grouped and grounded, three body colours,
+true detail.
+
 
 - The subject must be **true**: draw what the app is about, not what its category usually shows.
 - Motifs are seasoning. Three to five kinds, never a wall of icons that fights the screen.
