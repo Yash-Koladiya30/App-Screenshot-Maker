@@ -69,8 +69,14 @@ Rules: six to eight features at most, two or three words each, all true and all 
 earlier slides showed. Check the icon matched to each feature; set `icon` when the automatic one is
 wrong or generic. The theme's scene and objects still appear, kept low so they do not touch the list.
 
-Callouts enlarge a small but important part of a screen (a total, a status pill). Place them so they
-overlap the device edge, never over the headline. Two at most per slide.
+**Zoom** highlights the one part of a screen the headline is about (a total, a status card, a chart):
+`"zoom": { "area": [x, y, w, h] }`. The area is enlarged over its own place on the device and runs a
+little past the device edges, so it reads at thumbnail size. To find the area, open the capture and
+measure the part as fractions of the image (left, top, width, height); cut on the card's own edges so
+no half-rows show. Rules: zoom what the headline says, one zoom per image (two at most), not on every
+image of a set (two or three in a set of eight), and check each device type because layouts differ
+(`area` can be given per target). Use `callouts` only when the enlarged piece must sit somewhere
+other than over its source; keep those off the headline. Two at most per slide.
 
 ## Rhythm across the row
 

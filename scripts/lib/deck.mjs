@@ -150,6 +150,15 @@ export function slidesFor(cfg, target) {
   return { kept: all.slice(0, spec.max), dropped: all.slice(spec.max) }.kept;
 }
 
+/** A slide's zoom entries for one target. `zoom` is one entry or a list; `area` is [x, y, w, h] or { default, <target>: [...] }. */
+export function zoomsFor(s, target) {
+  const list = !s.zoom ? [] : Array.isArray(s.zoom) ? s.zoom : [s.zoom];
+  return list.slice(0, 2).map((z) => {
+    const a = z.area && !Array.isArray(z.area) ? z.area[target] ?? z.area.default : z.area;
+    return a ? { ...z, area: a } : null;
+  }).filter(Boolean);
+}
+
 export function droppedFor(cfg, target) {
   const spec = SPECS.targets[target];
   if (spec.kind === 'feature' || spec.kind === 'header') return [];
@@ -222,11 +231,23 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     // In right-to-left stores the next image sits to the left, so a device running off the right edge would lead nowhere.
     bleed: !!s.bleed && index < slides.length - 1 && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     devices, ghost,
-    callouts: (s.callouts || []).map((c) => {
-      const f = findScreen(dir, c.screen);
-      if (!f) problems.push(`missing capture "${c.screen}" for a callout`);
-      return f ? { ...c, src: url(f) } : null;
-    }).filter(Boolean),
+    callouts: [
+      ...(s.callouts || []).map((c) => {
+        const f = findScreen(dir, c.screen);
+        if (!f) problems.push(`missing capture "${c.screen}" for a callout`);
+        return f ? { ...c, src: url(f) } : null;
+      }),
+      // Zoom: an area of a shown screen, enlarged in place. Only the area is given; the renderer places it.
+      ...zoomsFor(s, target).map((z) => {
+        const name = z.screen ?? (s.screens || [])[0], at = (s.screens || []).indexOf(name);
+        const a = z.area;
+        if (at < 0) { problems.push(`zoom on slide "${s.id}": screen "${name}" is not one of the slide's screens`); return null; }
+        if (!Array.isArray(a) || a.length !== 4 || a.some((n) => typeof n !== 'number' || n < 0 || n > 1) || a[2] <= 0 || a[3] <= 0 || a[0] + a[2] > 1.001 || a[1] + a[3] > 1.001) {
+          problems.push(`zoom on slide "${s.id}": "area" must be [x, y, w, h] as fractions of the screenshot, each between 0 and 1`); return null;
+        }
+        return { src: devices[at].src, crop: a, auto: true, device: at, scale: z.scale ?? null, rotate: z.rotate ?? 0 };
+      }),
+    ].filter(Boolean),
     // The closing slide: features as { label, icon }. An icon is matched to each label when none is given.
     chips: (pick(s.chips, locale, base) || []).map((c) => {
       const label = typeof c === 'string' ? c : pick(c.label, locale, base) ?? '';

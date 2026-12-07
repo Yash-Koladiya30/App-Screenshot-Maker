@@ -42,7 +42,7 @@ const server = http.createServer(async (req, res) => {
         mtime: fs.statSync(file).mtimeMs, theme: { ...cfg.theme, style: cfg.__rawTheme.style ?? 'spotlight' }, locales: cfg.locales,
         styles: [...STYLES.map((id) => ({ id, name: id + ' (plain direction)' })), ...Object.values(cfg.__themes).map((t) => ({ id: t.id, name: `${t.name} · ${(t.categories || []).join(', ')}`, idea: t.idea }))],
         targets: targets.map((t) => ({ id: t, label: SPECS.targets[t].label, size: SPECS.targets[t].sizes[0], count: slidesFor(cfg, t).length })),
-        slides: cfg.slides.map((s) => ({ id: s.id, layout: s.layout, tone: s.tone, headline: s.headline, sub: s.sub })),
+        slides: cfg.slides.map((s) => ({ id: s.id, layout: s.layout, tone: s.tone, headline: s.headline, sub: s.sub, zoom: s.zoom ?? null, screens: s.screens || [] })),
       });
     }
     if (u.pathname === '/api/slide') {
@@ -61,6 +61,7 @@ const server = http.createServer(async (req, res) => {
         if (!s) return json(res, 404, { error: 'no such slide' });
         const base = (cfg.locales || ['en'])[0], loc = patch.locale || base;
         for (const k of ['layout', 'tone']) if (k in patch.slide) s[k] = patch.slide[k];
+        if ('zoom' in patch.slide) { if (patch.slide.zoom) s.zoom = patch.slide.zoom; else delete s.zoom; }
         for (const k of ['headline', 'sub']) {
           if (!(k in patch.slide)) continue;
           // With several languages each caption is stored per language, so editing Spanish leaves English alone.
@@ -114,10 +115,21 @@ button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}but
 .frame iframe{border:0;transform-origin:0 0}
 .card textarea{width:100%;margin-top:8px;resize:vertical}.card .r{display:flex;gap:6px;margin-top:6px}.card .r>*{flex:1;min-width:0}
 .card .n{display:flex;justify-content:space-between;margin-top:10px;color:#666;font-size:12px}
+.card .z{display:flex;gap:6px;margin-top:6px;align-items:center}.card .z small{color:#777}
+#zoom{position:fixed;inset:0;z-index:20;background:rgba(20,20,24,.72);display:none;align-items:center;justify-content:center}
+#zoom.on{display:flex}#zoom .box{background:#fff;border-radius:14px;padding:16px;display:flex;gap:18px;max-height:96vh}
+#zoom .pick{position:relative;cursor:crosshair;user-select:none;line-height:0}#zoom .pick img{height:min(78vh,760px);border-radius:8px;display:block;-webkit-user-drag:none}
+#zoom .sel{position:absolute;border:2px solid #ff3b5c;background:rgba(255,59,92,.14);border-radius:6px;pointer-events:none}
+#zoom .side{width:230px;display:flex;flex-direction:column;gap:10px}#zoom .side p{margin:0;color:#555}#zoom .side label{display:flex;flex-direction:column;gap:4px}
 #msg{color:#666;white-space:pre-wrap;padding:0 20px 20px;font:12px/1.5 ui-monospace,monospace}
 </style></head><body>
 <header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Language <select id="locale"></select></label><label>Theme <input id="style" list="themes" placeholder="search themes" style="width:190px"><datalist id="themes"></datalist></label><span id="idea" style="color:#777;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
 <div id="row"></div><div id="msg"></div>
+<div id="zoom"><div class="box"><div class="pick"><img id="zimg" draggable="false"><div class="sel" id="zsel"></div></div>
+<div class="side"><b>Zoom a part of the screen</b><p>Drag a box around the part to highlight. It is enlarged over the same place on the device.</p>
+<label>Size<select id="zscale"><option value="">Automatic</option><option value="1.15">Small (1.15x)</option><option value="1.3">Medium (1.3x)</option><option value="1.5">Large (1.5x)</option><option value="1.8">Very large (1.8x)</option></select></label>
+<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="zonly"> Only for this device type</label>
+<button id="zsave" class="on">Save zoom</button><button id="zdel">Remove zoom</button><button id="zcancel">Cancel</button></div></div></div>
 <script>
 const $=(s)=>document.querySelector(s);let deck,target,locale,seen=0;
 const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:undefined).then(r=>r.json());
@@ -138,12 +150,32 @@ function draw(){
      (s?'<div class="n"><span>'+(i+1)+' · '+s.id+'</span><span><a href="#" data-m="-1">←</a> <a href="#" data-m="1">→</a></span></div>'+
       '<textarea rows="2" data-k="headline">'+text(s.headline).replace(/</g,'&lt;')+'</textarea><textarea rows="2" data-k="sub">'+text(s.sub).replace(/</g,'&lt;')+'</textarea>'+
       '<div class="r"><select data-k="layout">'+['hero','device-bottom','device-top','duo','list'].map(o=>'<option'+(o===(s.layout||(i?'device-bottom':'hero'))?' selected':'')+'>'+o+'</option>').join('')+'</select>'+
-      '<select data-k="tone">'+['dark','light','tint','brand'].map(o=>'<option'+(o===(s.tone||'dark')?' selected':'')+'>'+o+'</option>').join('')+'</select></div>':'');
+      '<select data-k="tone">'+['dark','light','tint','brand'].map(o=>'<option'+(o===(s.tone||'dark')?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'+
+      (s.screens.length&&(s.layout||'')!=='list'?'<div class="z"><button data-z="1">'+(s.zoom?'Edit zoom':'Zoom a part')+'</button><small>'+(s.zoom?'zoom on':'')+'</small></div>':''):'');
     const f=c.querySelector('iframe');
-    f.onload=async()=>{const r=await api('/api/slide?target='+t.id+'&i='+i+'&locale='+locale);if(r.data)f.contentWindow.renderSlide(r.data);else $('#msg').textContent=(r.problems||[r.error]).join('\\n')};
-    if(s){c.querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>save({slide:{id:s.id,[e.dataset.k]:e.value},locale}));
+    f.onload=async()=>{const r=await api('/api/slide?target='+t.id+'&i='+i+'&locale='+locale);if(r.data){c.shot=r.data.devices[0]&&r.data.devices[0].src;f.contentWindow.renderSlide(r.data)}else $('#msg').textContent=(r.problems||[r.error]).join('\\n')};
+    if(s){const zb=c.querySelector('[data-z]');if(zb)zb.onclick=()=>openZoom(s,c.shot);c.querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>save({slide:{id:s.id,[e.dataset.k]:e.value},locale}));
       c.querySelectorAll('[data-m]').forEach(e=>e.onclick=(ev)=>{ev.preventDefault();save({move:{id:s.id,by:+e.dataset.m}})})}
     row.append(c)}}
+// Zoom picker: drag a box on the real capture; the area is saved as fractions of the screenshot.
+let zs=null,za=null;
+const zone=(z)=>Array.isArray(z)?z[0]:z;
+const areaOf=(z)=>{z=zone(z);if(!z||!z.area)return null;return Array.isArray(z.area)?z.area:z.area[target]||z.area.default||null};
+const showSel=()=>{const e=$('#zsel');if(!za){e.style.display='none';return}e.style.display='block';e.style.left=za[0]*100+'%';e.style.top=za[1]*100+'%';e.style.width=za[2]*100+'%';e.style.height=za[3]*100+'%'};
+function openZoom(s,shot){if(!shot)return;zs=s;za=areaOf(s.zoom);const z=zone(s.zoom)||{};$('#zimg').src=shot;$('#zscale').value=z.scale?String(z.scale):'';$('#zonly').checked=!!(z.area&&!Array.isArray(z.area)&&z.area[target]);$('#zdel').style.display=s.zoom?'':'none';showSel();$('#zoom').classList.add('on')}
+const closeZoom=()=>$('#zoom').classList.remove('on');
+(()=>{const p=document.querySelector('#zoom .pick');let a=null;
+  const at=(e)=>{const r=$('#zimg').getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+  p.onpointerdown=(e)=>{e.preventDefault();a=at(e);p.setPointerCapture(e.pointerId)};
+  p.onpointermove=(e)=>{if(!a)return;const b=at(e);za=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])].map(n=>+n.toFixed(4));showSel()};
+  p.onpointerup=()=>{a=null}})();
+$('#zcancel').onclick=closeZoom;
+$('#zdel').onclick=()=>{closeZoom();save({slide:{id:zs.id,zoom:null}})};
+$('#zsave').onclick=()=>{if(!za||za[2]<0.03||za[3]<0.015){alert('Drag a box on the screen first.');return}
+  const old=zone(zs.zoom)||{},z={...old};
+  if($('#zonly').checked){const base=old.area?(Array.isArray(old.area)?{default:old.area}:{...old.area}):{};base[target]=za;if(!base.default)base.default=za;z.area=base}else z.area=za;
+  if($('#zscale').value)z.scale=+$('#zscale').value;else delete z.scale;
+  closeZoom();save({slide:{id:zs.id,zoom:z}})};
 $('#tabs').onclick=(e)=>{if(e.target.dataset.t){target=e.target.dataset.t;draw()}};
 $('#locale').onchange=(e)=>{locale=e.target.value;draw()};
 $('#style').onchange=(e)=>{if(deck.styles.some(x=>x.id===e.target.value))save({theme:{style:e.target.value},themeSwitch:true})};

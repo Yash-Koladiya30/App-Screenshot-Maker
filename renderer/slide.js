@@ -243,10 +243,23 @@
     for (const c of d.callouts) {
       const img = await loadImage(c.src);
       const [cx, cy, cw, ch] = c.crop;
-      const w = c.w * W, scale = w / (cw * img.naturalWidth);
-      const n = el('div', 'callout');
+      let w = c.w * W, left = c.x * W, top = c.y * H;
+      if (c.auto) {
+        // Zoom: the area grows out of the place it has on the device, wider than the device itself.
+        const b = boxes[c.device], dv = devs[c.device];
+        if (!b) continue;
+        const bz = dv.frame === 'none' ? 0 : BEZEL[dv.form] * b.w, sw = b.w - 2 * bz, sh = sw * dv.aspect;
+        const m = 3.2 * u, aw = cw * sw, ah = ch * sh;
+        // Default size: a little past both device edges for a wide area, a clear enlargement for a small one.
+        w = Math.min(W - 2 * m, c.scale ? aw * c.scale : Math.max(aw * 1.16, Math.min(b.w * 1.1, aw * 1.9)));
+        const h = w * ah / aw;
+        left = Math.max(m, Math.min(W - m - w, b.x + bz + (cx + cw / 2) * sw - w / 2));
+        top = Math.max(m, Math.min(H - m - h, b.y + bz + (cy + ch / 2) * sh - h / 2));
+      }
+      const scale = w / (cw * img.naturalWidth);
+      const n = el('div', c.auto ? 'callout zoom' : 'callout');
       Object.assign(n.style, {
-        left: c.x * W + 'px', top: c.y * H + 'px', width: w + 'px', height: ch * img.naturalHeight * scale + 'px',
+        left: left + 'px', top: top + 'px', width: w + 'px', height: ch * img.naturalHeight * scale + 'px',
         backgroundImage: `url("${c.src}")`,
         backgroundSize: `${img.naturalWidth * scale}px ${img.naturalHeight * scale}px`,
         backgroundPosition: `${-cx * img.naturalWidth * scale}px ${-cy * img.naturalHeight * scale}px`,

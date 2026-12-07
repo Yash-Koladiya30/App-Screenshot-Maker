@@ -54,24 +54,18 @@
       "id": "stats",
       "tone": "dark",
       "headline": "Numbers that\n*add up*",
-      "sub": "Callouts enlarge a real part of the screen.",
+      "sub": "Zoom enlarges a real part of the screen.",
       "screens": [
         "stats"
       ],
-      "callouts": [
-        {
-          "screen": "stats",
-          "crop": [
-            0.08,
-            0.262,
-            0.84,
-            0.185
-          ],
-          "x": 0.3,
-          "y": 0.52,
-          "w": 0.66
-        }
-      ]
+      "zoom": {
+        "area": [
+          0.08,
+          0.262,
+          0.84,
+          0.185
+        ]
+      }
     },
     {
       "id": "progress",

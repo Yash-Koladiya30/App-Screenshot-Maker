@@ -315,11 +315,25 @@ Devices sit at the same size and on the same line across the set, and headlines 
 | `duo` | Two related screens; with `bleed` the back device continues onto the next image |
 | `list` | Last image: other features as pills |
 
-Callouts enlarge a real part of a screen, as on the fourth image at the top of this page.
-
 <p align="center">
   <img src="docs/images/single.png" alt="One exported iPhone screenshot at full size" width="300">
 </p>
+
+### Zoom in on one feature
+
+Sometimes the thing you want people to notice is one card on a busy screen. Mark that part and it is enlarged over the same place on the device, a little wider than the phone, so it reads even at thumbnail size.
+
+<p align="center">
+  <img src="docs/images/zoom.png" alt="A screenshot where the chart card is enlarged out of the device" width="300">
+</p>
+
+There are three ways to set it:
+
+- **Ask:** "zoom in on the chart on the stats screenshot".
+- **Draw it:** in the editor, press **Zoom a part** under a screenshot and drag a box on the screen.
+- **Write it:** add `"zoom": { "area": [0.08, 0.26, 0.84, 0.19] }` to the slide. The four numbers are left, top, width and height as fractions of the screenshot. Add `"scale": 1.3` to choose the size yourself.
+
+It is always a crop of your real capture, never a redrawn mock-up. Phone and tablet layouts differ, so the area can be set per device type.
 
 ### Android and the Play feature graphic
 

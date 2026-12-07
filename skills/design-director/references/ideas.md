@@ -22,7 +22,7 @@ capture or asset you prepare; do them only when they clearly earn their place.
 
 | idea | what it is | when it works | how |
 |---|---|---|---|
-| Magnified proof | An enlarged crop of the real screen overlapping the device | A total, a status, a chart that is small on screen | `callouts` |
+| Magnified proof | An enlarged crop of the real screen overlapping the device | A total, a status, a chart that is small on screen | `zoom` |
 | Two proofs | Two small crops at different heights | A cause and its result on one screen | two `callouts`, never more |
 | One number | The headline is the number the screen proves | The app produces a measurable result | Headline like "*4h 12m* saved a week", screen showing it |
 | Emphasis word | One or two words in the accent colour | Every slide | `*word*` in the headline |
@@ -68,7 +68,7 @@ capture or asset you prepare; do them only when they clearly earn their place.
 
 ## Do not
 
-- More than two callouts on one image, or callouts in the first three.
+- More than two zooms or callouts on one image, or a zoom on every image of the set.
 - A different art direction on each slide.
 - Words inside the device area.
 - Any idea that needs invented data, invented awards or an invented screen.

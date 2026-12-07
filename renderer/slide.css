@@ -71,6 +71,9 @@ p.sub {
   box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.6) rgba(0,0,0,.2), 0 calc(var(--u) * 4) calc(var(--u) * 9) rgba(0,0,0,.26), 0 0 0 calc(var(--u) * 0.16) rgba(128,128,128,.25);
 }
 
+/* Zoom: the same crop, grown out of its place on the device. Corners follow the app's own cards. */
+.callout.zoom { border-radius: calc(var(--u) * 2.8); box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2.2) rgba(0,0,0,.16), 0 calc(var(--u) * 3.6) calc(var(--u) * 8.5) rgba(0,0,0,.3), 0 0 0 calc(var(--u) * 0.16) rgba(128,128,128,.22); }
+
 /* Feature list */
 .chips { position: absolute; left: calc(var(--u) * 7.2); right: calc(var(--u) * 7.2); display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2.2); z-index: 20; }
 .center + .chips, .chips.center { justify-content: center; }
