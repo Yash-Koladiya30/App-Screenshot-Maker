@@ -45,8 +45,9 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `brand` | hex | Required. The app's own colour. |
 | `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
 | `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
-| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
+| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`, `wall`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
 | `art` | `{ scene, motifs, mode, finish, custom, svg, density, weight }` | Subject art written inline for this app, or to override a theme's. See `design-director/references/themes.md`. |
+| `wall` | `{ tiles, angle, fade, columns }` | For `style: "wall"` only. `tiles` is a list of `{ "screen": "home", "crop": [x, y, w, h] }`, pieces of real captures in fractions of the screenshot; without it every screen of the set is used whole. `angle` -20 to 20 (default -9), `fade` 0.3 to 0.85, `columns` 2 to 6 pieces across. See `design-director/references/directions.md`, "The content wall". |
 | `type` | `bold`, `calm`, `caps`, `serif` | Headline treatment. |
 | `deviceScale` | 0.8 to 1 | Device size. Defaults to 1 for `spotlight` and 0.88 for the others so the art shows. |
 | `seed` | number | Changes the generated shapes. Defaults to a number made from the app name. |

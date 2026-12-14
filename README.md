@@ -259,7 +259,12 @@ node scripts/themes.mjs add my-theme.json      # save a new theme for every proj
 | `grid` | Blueprint grid with registration marks | Finance, developer tools, logistics, field work |
 | `contour` | Map contour lines | Outdoors, maps, travel, location-based work |
 | `editorial` | Hairline frame, serif headline, folio number | Reading, news, banking, luxury |
+| `wall` | A faded wall of the app's own screens or content behind the device | Template, video, photo, shopping, recipe and other apps with visual content |
 | `spotlight` | Flat colour and one soft light | Apps whose own UI is already rich |
+
+<p align="center">
+  <img src="docs/images/wall.png" alt="The wall direction: the app's own screens as a faded background, devices shown whole, words on clean ground" width="100%">
+</p>
 
 <p align="center">
   <img src="docs/images/directions.png" alt="Direction board: the same three screenshots in six art directions" width="100%">

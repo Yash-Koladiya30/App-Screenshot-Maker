@@ -109,7 +109,8 @@ Owners describe the symptom, not the cause. `../app-screenshot-maker/references/
 the table; the short form:
 
 - "Plain", "just a colour", "just a gradient": the background has no subject. Give it one that is
-  true of the app. For media and template apps, a faded wall of the app's own content works best.
+  true of the app. For media and template apps, a faded wall of the app's own content works best:
+  `"style": "wall"` with `theme.wall.tiles` (`design-director/references/directions.md`).
 - "Too dark", "weird", "funky": too many loud things. Take away: light tint tones with dark text,
   one accent, upright devices, tone-on-tone art, sentence case. Do not add different decoration.
 - "The phone is cut": use `fit: "full"` on every slide with a smaller `deviceScale`. Do not defend

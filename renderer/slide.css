@@ -90,6 +90,12 @@ p.sub {
 /* Art directions */
 .art { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .art.front { z-index: 6; }
+/* Wall: the app's own content as a faded background, clipped to the device's side of the image. */
+.art.wall { overflow: hidden; }
+.wall-sheet { position: absolute; transform-origin: 50% 50%; }
+.wall-sheet i { position: absolute; display: block; overflow: hidden; }
+.wall-sheet img { position: absolute; display: block; max-width: none; }
+.wall-wash { position: absolute; inset: 0; }
 .eyebrow {
   font-size: calc(var(--u) * 3.2 * var(--ts)); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
   color: var(--accent); margin-bottom: calc(var(--u) * 2.4 * var(--ts));

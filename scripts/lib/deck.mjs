@@ -9,7 +9,7 @@ export const SPECS = JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'stores
 
 const LAYOUTS = ['hero', 'device-bottom', 'device-top', 'duo', 'list'];
 const TONES = ['dark', 'light', 'tint', 'brand'];
-export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob'];
+export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob', 'wall'];
 export const SCENES = ['road', 'horizon', 'mountains', 'waves', 'skyline', 'track', 'court', 'plate', 'rings', 'bars', 'calendar', 'pulse', 'circuit', 'pixels', 'stars', 'clouds', 'leaves', 'bubbles', 'route', 'film', 'shelves', 'coins', 'ticket', 'beams', 'field', 'tiles'];
 const MODES = ['still', 'scatter', 'pattern', 'hero', 'orbit', 'border'];
 const FINISHES = ['cutout', 'riso', 'ink', 'line'];
@@ -61,7 +61,7 @@ export function matchIcon(label) {
 function defaultCloser(cfg, slide) {
   const t = cfg.theme, hasScreens = (slide.screens || []).length >= 3;
   const byLook = { paper: ['tiles', 'badge'], arch: ['badge', 'tiles'], blob: ['tiles', 'orbit'], scatter: ['fan', 'orbit'], rays: ['orbit', 'fan'], dots: ['fan', 'tiles'],
-    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'] }[t.style] || ['tiles', 'checklist'];
+    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'], wall: ['fan', 'tiles'] }[t.style] || ['tiles', 'checklist'];
   const fromArt = t.art?.mode === 'orbit' || t.art?.scene === 'rings' ? ['orbit'] : [];
   const options = [...fromArt, ...byLook].filter((v) => v !== 'fan' || hasScreens);
   const seed = [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -166,6 +166,30 @@ export function droppedFor(cfg, target) {
 }
 
 /**
+ * The `wall` direction: a faded wall made from the app's own content, behind the devices.
+ * `theme.wall.tiles` lists pieces to use, each { screen, crop: [x, y, w, h] } in fractions of that
+ * capture (a thumbnail, a card, a chart). With no tiles, every screen of the set is used whole.
+ */
+function wallFor(cfg, target, locale, base, url, problems) {
+  const w = cfg.theme.wall || {};
+  const file = (name) => findScreen(captureDir(cfg, target, locale), name) || findScreen(captureDir(cfg, target, base), name);
+  let tiles = (w.tiles || []).map((t) => {
+    const a = t.crop;
+    if (a && (!Array.isArray(a) || a.length !== 4 || a.some((n) => typeof n !== 'number' || n < 0 || n > 1) || a[2] <= 0 || a[3] <= 0 || a[0] + a[2] > 1.001 || a[1] + a[3] > 1.001)) {
+      problems.push(`theme.wall.tiles: "crop" for "${t.screen}" must be [x, y, w, h] as fractions of the screenshot`); return null;
+    }
+    const f = file(t.screen);
+    return f ? { src: url(f), crop: a ?? null } : null; // a screen missing on one device family is skipped there
+  }).filter(Boolean);
+  if (!tiles.length) {
+    const names = [...new Set(cfg.slides.flatMap((sl) => sl.screens || []))];
+    tiles = names.map(file).filter(Boolean).map((f) => ({ src: url(f), crop: null }));
+  }
+  const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
+  return { tiles, angle: num(w.angle, -20, 20, -9), fade: num(w.fade, 0.3, 0.85, null), columns: num(w.columns, 2, 6, null) };
+}
+
+/**
  * Resolve one slide. `url(absPath)` maps a local file to something the page can load.
  * Returns { data, problems } - data is null when a screenshot is missing.
  */
@@ -213,6 +237,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     type: cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold'),
     seed: cfg.theme.seed ?? [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7),
     index,
+    wall: (s.style ?? cfg.theme.style) === 'wall' ? wallFor(cfg, target, locale, base, url, problems) : null,
     art: cfg.theme.art ? {
       ...cfg.theme.art,
       motifs: (cfg.theme.art.motifs || []).map((m) => (cfg.theme.art.custom || {})[m] ?? icons()[m]).filter(Boolean),

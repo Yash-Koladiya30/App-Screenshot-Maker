@@ -120,6 +120,12 @@
     }));
     const devs = await prep(d.devices);
     const ghosts = d.ghost ? await prep(d.ghost.devices) : [];
+    // The wall direction needs each piece's shape before it can lay the pieces out.
+    if (d.wall) {
+      d.wall.tiles = (await Promise.all(d.wall.tiles.map(async (t) => {
+        try { const img = await loadImage(t.src); return { ...t, aspect: img.naturalHeight / img.naturalWidth }; } catch { return null; }
+      }))).filter(Boolean);
+    }
 
     if (d.kind === 'header') return renderHeader(d, stage, devs);
 
