@@ -275,6 +275,45 @@
         "PNG only, no alpha.",
         "One upload serves both the product page header and the search results placement."
       ]
+    },
+    "app-store-search": {
+      "store": "app-store",
+      "label": "App Store search results image",
+      "captures": "iphone",
+      "form": "phone",
+      "kind": "header",
+      "min": 1,
+      "max": 1,
+      "alpha": false,
+      "formats": [
+        "png"
+      ],
+      "sizes": [
+        {
+          "w": 3840,
+          "h": 2560,
+          "slot": "Search results (3:2)",
+          "default": true
+        },
+        {
+          "w": 1920,
+          "h": 1280,
+          "slot": "Search results (3:2, smallest accepted)"
+        }
+      ],
+      "safe": {
+        "x": 836,
+        "y": 765,
+        "w": 2168,
+        "h": 1030
+      },
+      "notes": [
+        "Shown with the app in search results on iOS 27 and iPadOS 27 or later. Optional, reviewed by App Review.",
+        "Any 3:2 size from 1920x1280 to 3840x2560 is accepted.",
+        "All text must sit inside the safe area. Everything outside it is background art and is cropped differently per device and orientation.",
+        "PNG only, no alpha.",
+        "Use this when search needs a different picture from the header; otherwise the universal asset covers both."
+      ]
     }
   },
   "playIcon": {

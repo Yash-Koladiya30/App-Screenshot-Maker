@@ -28,7 +28,7 @@ try { cfg = loadConfig(args.config || 'screenshots.json'); } catch (e) { console
 const out = path.resolve(cfg.__dir, args.out || cfg.out || 'output');
 const targets = (args.target ? String(args.target).split(',') : cfg.targets).filter((t) => SPECS.targets[t]);
 if (cfg.featureGraphic && !args.target && !targets.includes('feature-graphic')) targets.push('feature-graphic');
-if (cfg.header && !args.target) for (const t of ['app-store-header', 'app-store-universal']) if (!targets.includes(t)) targets.push(t);
+if (cfg.header && !args.target) for (const t of ['app-store-header', 'app-store-universal', 'app-store-search']) if (!targets.includes(t)) targets.push(t);
 const locales = args.locale ? String(args.locale).split(',') : cfg.locales;
 const only = args.slide ? Number(args.slide) - 1 : null;
 const url = (f) => pathToFileURL(f).href;

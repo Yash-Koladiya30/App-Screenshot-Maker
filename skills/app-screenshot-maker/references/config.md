@@ -77,7 +77,9 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 
 ## header (App Store product page header)
 
-Adds two exports: `app-store-header` (3840x1646) and `app-store-universal` (5244x2950).
+Adds three exports: `app-store-header` (3840x1646), `app-store-universal` (5244x2950, serves both
+placements) and `app-store-search` (3840x2560, search results only). Upload the universal one, or
+the header and the search image as a pair when they should differ.
 
 | key | meaning |
 |---|---|

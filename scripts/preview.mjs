@@ -37,7 +37,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (u.pathname === '/api/deck') {
       const cfg = loadConfig(file);
-      const targets = [...cfg.targets, ...(cfg.featureGraphic ? ['feature-graphic'] : []), ...(cfg.header ? ['app-store-header', 'app-store-universal'] : [])].filter((t, i, a) => a.indexOf(t) === i);
+      const targets = [...cfg.targets, ...(cfg.featureGraphic ? ['feature-graphic'] : []), ...(cfg.header ? ['app-store-header', 'app-store-universal', 'app-store-search'] : [])].filter((t, i, a) => a.indexOf(t) === i);
       return json(res, 200, {
         mtime: fs.statSync(file).mtimeMs, theme: { ...cfg.theme, style: cfg.__rawTheme.style ?? 'spotlight' }, locales: cfg.locales,
         styles: [...STYLES.map((id) => ({ id, name: id + ' (plain direction)' })), ...Object.values(cfg.__themes).map((t) => ({ id: t.id, name: `${t.name} · ${(t.categories || []).join(', ')}`, idea: t.idea }))],

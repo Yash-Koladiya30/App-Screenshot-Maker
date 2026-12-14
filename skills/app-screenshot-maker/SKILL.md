@@ -120,7 +120,9 @@ node $S/validate.mjs --out app-screenshots/output --config app-screenshots/scree
 
 For the App Store also make the **product page header** (iOS 27 and later): add a `header` block to
 the config (see `references/config.md` and the "Product page header" part of `screenshot-design`),
-render, and check the two header sheets, where Apple's safe area is outlined.
+render, and check the three sheets (header, universal, search results), where Apple's safe area is
+outlined. In the hand-over say which to upload: the universal asset alone, or the header and the
+search image as a pair.
 
 `validate.mjs` must exit 0. Load `store-specs` if it reports anything you do not understand.
 

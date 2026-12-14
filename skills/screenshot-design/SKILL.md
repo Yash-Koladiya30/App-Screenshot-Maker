@@ -130,7 +130,7 @@ A different job from screenshots: one idea, one short phrase, seen above everyth
   No text, no feature labels, nothing that matters if it is cropped away.
 - Give it six to eight of the app's best screens as `screens`, and the single best one as `screen`
   (shown under the phrase on the 16:9 universal asset).
-- Open `sheet-app-store-header-<locale>.png` and `sheet-app-store-universal-<locale>.png`: the safe
+- Open `sheet-app-store-header-<locale>.png` and `sheet-app-store-universal-<locale>.png` (and `sheet-app-store-search-<locale>.png`): the safe
   area is outlined. Check that nothing important sits outside it and that the phrase reads at a glance.
 - No prices, URLs, awards, other platforms' logos or claims you cannot prove.
 
