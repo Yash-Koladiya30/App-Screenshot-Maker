@@ -37,6 +37,9 @@ The capture scripts watch for that line and take a real device screenshot.
 - **React Native, Expo, native iOS, native Android**: use a Maestro flow from
   `${CLAUDE_PLUGIN_ROOT}/templates/maestro/app-screenshots.yaml`, or the platform's own UI tests printing
   the marker. Details: `references/native.md`.
+- **Native iOS with no UI tests** (old UIKit or storyboard apps, no deep links): add
+  `${CLAUDE_PLUGIN_ROOT}/templates/ios/StoreShotsDriver.swift` to a capture build and drive it with
+  `$S/ios-driver.sh` (`dump`, `tap x y`, `tab n`, `shot:<name>`). Details: `references/native.md`.
 - **No automation possible**: prepare the device with the capture script (no command), open the
   screens by hand or with `simctl openurl` / `adb shell am start` deep links, and take each shot with
   `xcrun simctl io <udid> screenshot <file>` or `adb exec-out screencap -p > <file>`.
@@ -83,6 +86,11 @@ grant the permission, run again.
 | `adb: more than one device` | pass `--serial`. |
 | Android build needs Java | set `JAVA_HOME` to a JDK 17. |
 | Xcode build fails for lack of space | clear `~/Library/Developer/Xcode/DerivedData` after asking the user. |
+| `xcodebuild`: "Unable to find a destination" for every simulator | the project excludes arm64 for the simulator. Build with `-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' 'EXCLUDED_ARCHS=' ARCHS=arm64`; do not edit the project. |
+| a system alert is still there after its cause was removed | unanswered alerts survive a reinstall. Shut the simulator down and boot it again. |
+| "Sign in to Apple Account" or a notification prompt covers the app | `simctl privacy` cannot grant these. See `references/native.md`, "Alerts the script cannot grant". |
+| the app dies or shows a black video in the simulator only | simulator AVFoundation limits. See `references/native.md`. |
+| a gallery or picker is empty | `xcrun simctl addmedia <udid> <files>`, then relaunch the app. |
 | data looks empty | seed demo data first; if the project has no seed, ask the user for a demo account. |
 
 Do not use one platform's captures for the other store on your own. An iPhone capture in a Play

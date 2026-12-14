@@ -73,6 +73,12 @@ these questions, in order:
 
 If none is right, change the shortlist or the tones and render the board again. Do not settle.
 
+When the person is present, show them the board and let them pick before you render the whole set;
+rebuilding eight slides four times costs far more than one question. The board should always carry
+one light, quiet candidate (light tint tones, dark text, one accent), even for an app whose UI is
+dark and bold: owners often choose the loud screen in the calm frame. If you can, show one
+candidate with whole devices (`fit: "full"`), since many owners read a cropped device as a mistake.
+
 ## 4. Set the whole direction, not just the background
 
 | decision | options | guide |

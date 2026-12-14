@@ -16,6 +16,10 @@ per machine; it needs Node 20+ and uses the installed Chrome.
 Work in a folder named `app-screenshots/` at the root of the user's app. Everything you create goes
 there: `app-screenshots/screenshots.json`, `app-screenshots/captures/`, `app-screenshots/output/`.
 
+Read `references/field-notes.md` before the first render: it records what real owners rejected and
+why (blank areas in a capture, plain backgrounds, sets that were too loud, cropped devices), and how
+to capture old native iOS apps that have no UI tests.
+
 ## 1. Understand the app
 
 Load the `app-analysis` skill and follow it: run the scan, read the start screen and main
@@ -99,6 +103,10 @@ first three carry the whole pitch. Run the store word check in that skill.
 ```bash
 node $S/render.mjs --config app-screenshots/screenshots.json --draft
 ```
+
+**When the person asks for another look**, keep the set they have seen: copy the config to
+`screenshots-<name>.json`, render it with `--out output-<name>`, and list every version in the
+hand-over. Change only what they complained about (`references/field-notes.md`, "How people react").
 
 Open `hook-<target>-<locale>.png` first and run the hook test from `first-three`; nothing else
 matters until that passes. Then open each `sheet-<target>-<locale>.png` and judge the set as a row, then open at least the
