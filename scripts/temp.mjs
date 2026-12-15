@@ -33,7 +33,10 @@ if (cmd === 'save') {
   for (const f of files) {
     const abs = path.resolve(project, f), rel = path.relative(project, abs);
     if (rel.startsWith('..')) { console.error(`refused: ${f} is outside the project`); process.exit(2); }
-    if (m.files.some((x) => x.path === rel)) { console.log(`already saved  ${rel}`); continue; }
+    // The same file under another spelling (a different case on a case-insensitive disk, a symlink)
+    // must not get a second entry, or its "original" would be the already edited file.
+    const real = (q) => { try { return fs.realpathSync.native(q); } catch { return path.resolve(q); } };
+    if (m.files.some((x) => x.path === rel || real(path.join(project, x.path)) === real(abs))) { console.log(`already saved  ${rel}`); continue; }
     const existed = fs.existsSync(abs);
     const entry = { path: rel, existed, why: opt.why || '', savedAt: new Date().toISOString() };
     if (existed) {
@@ -69,7 +72,7 @@ if (cmd === 'save') {
   let bad = 0;
   for (const e of m.files) {
     const abs = path.join(project, e.path);
-    if (!e.existed) { fs.rmSync(abs, { force: true }); console.log(`removed   ${e.path}`); continue; }
+    if (!e.existed) { fs.rmSync(abs, { recursive: true, force: true }); console.log(`removed   ${e.path}`); continue; }
     fs.mkdirSync(path.dirname(abs), { recursive: true });
     fs.copyFileSync(path.join(store, e.backup), abs);
     fs.chmodSync(abs, e.mode);

@@ -73,15 +73,19 @@ if [ -n "$PKG" ]; then
   disown "$GRANT" 2>/dev/null
 fi
 : > "$OUT/run.log"
+set -o pipefail
 "$@" 2>&1 | while IFS= read -r line; do
   echo "$line" >> "$OUT/run.log"
   if [[ "$line" == *"$MARKER "* ]]; then
     name="${line##*"$MARKER" }"; name="${name%%[^A-Za-z0-9_-]*}"
-    adb_ exec-out screencap -p > "$OUT/$name.png" 2>/dev/null && echo "shot  $name"
+    [ -n "$name" ] || continue
+    if adb_ exec-out screencap -p > "$OUT/.$name.tmp" 2>/dev/null && [ -s "$OUT/.$name.tmp" ]; then mv "$OUT/.$name.tmp" "$OUT/$name.png"; echo "shot  $name"; else rm -f "$OUT/.$name.tmp"; fi
   fi
 done
+TOUR_STATUS=${PIPESTATUS[0]}
 [ -n "$GRANT" ] && kill "$GRANT" 2>/dev/null
 demo exit
 echo "--- last lines of $OUT/run.log"
 tail -8 "$OUT/run.log"
 ls "$OUT"/*.png 2>/dev/null | wc -l | xargs echo "screenshots saved:"
+[ "${TOUR_STATUS:-0}" -eq 0 ] || { echo "the tour command exited with status $TOUR_STATUS"; exit "$TOUR_STATUS"; }

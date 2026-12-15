@@ -242,7 +242,7 @@ node scripts/themes.mjs add my-theme.json      # save a new theme for every proj
 
 **Objects that look made by hand.** Fruit, tools, coins and other subject objects are not outline icons floating in space. Each is drawn as a cut-paper piece with ink detail, using the rules a designer would: one pen weight for every object, one light direction for every shadow, three sizes only, small tilts, slightly irregular scissor-cut edges, and objects grouped against the phone where they would really rest. They never cover the app's screen. Other finishes are a two-colour print look and a hand-drawn ink line.
 
-**You stay in control.** Change the theme any time in the editor's Theme box, or go back to `spotlight`, the plain default. All colours still come from your brand.
+**You stay in control.** Change the theme any time in the editor's theme gallery (search "video", "finance", "kids"... and see each one on your own screenshot), or go back to `spotlight`, the plain default. All colours still come from your brand.
 
 **Twelve base directions** sit under the themes and can be used on their own. All are drawn from your brand colour, with shapes seeded from your app's name so two apps on the same direction still differ:
 
@@ -336,7 +336,7 @@ Sometimes the thing you want people to notice is one card on a busy screen. Mark
 There are three ways to set it:
 
 - **Ask:** "zoom in on the chart on the stats screenshot".
-- **Draw it:** in the editor, press **Zoom a part** under a screenshot and drag a box on the screen.
+- **Draw it:** in the editor, select a screen, press **Zoom one part of the screen** in the inspector and drag a box.
 - **Write it:** add `"zoom": { "area": [0.08, 0.26, 0.84, 0.19] }` to the slide. The four numbers are left, top, width and height as fractions of the screenshot. Add `"scale": 1.3` to choose the size yourself.
 
 It is always a crop of your real capture, never a redrawn mock-up. Phone and tablet layouts differ, so the area can be set per device type.
@@ -374,7 +374,13 @@ node scripts/languages.mjs --project path/to/app --detect   # just list what was
 node scripts/preview.mjs --config app-screenshots/screenshots.json
 ```
 
-The editor **opens in your browser by itself**. Change captions, language, layout, tone, order, art direction and brand colour, see the set redraw, and export all sizes with one button. You can also just tell Claude what to change.
+The editor **opens in your browser by itself**. It has three parts:
+
+- **Screens** (left): every screenshot as a small preview. Drag to reorder, duplicate, delete, add.
+- **Canvas** (middle): the real renderer, so what you see is what is exported. Click a screen to select it, then drag the device, a card or any extra text or image; drag the corner dot to resize. Zoom with − and +.
+- **Inspector** (right): layout, background (a tone or the screen's own colour), label, headline and sub line with their sizes, which screenshot is shown (pick one or upload), whole or cut-off device, size and tilt, a corner badge, a magnifier for one part of the screen, and elements: text, an image, or a card cut from any real screen.
+
+The top bar has the app name, the devices and store assets, language, **Theme** (a gallery of every theme, searchable by subject, each previewed on your own first screenshot), type, font, alignment and brand colour, with Undo, Redo and **Export all sizes**. You can also just tell Claude what to change.
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The local editor showing the set with caption, layout and tone controls" width="100%">

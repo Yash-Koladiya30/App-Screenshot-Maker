@@ -139,6 +139,12 @@
       boxes = d.layout === 'list' ? [] : place(d.layout, W, H, devs, d);
     }
 
+    // Hand placement from the editor: every device on the slide moves and scales together.
+    if (d.device && boxes.length && d.kind !== 'feature') {
+      const { x = 0, y = 0, scale = 1 } = d.device;
+      boxes = boxes.map((b) => { const w = b.w * scale, h = b.h * scale; return { ...b, x: b.x - (w - b.w) / 2 + x * W, y: b.y + y * H, w, h }; });
+    }
+
     // Light source sits behind the main device.
     const main = boxes[0];
     set('--cx', (main ? main.x + main.w / 2 : W / 2) + 'px');
@@ -162,7 +168,8 @@
     }
 
     if (ghosts.length) {
-      const gb = place(d.ghost.layout, W, H, ghosts, d.ghost);
+      let gb = place(d.ghost.layout, W, H, ghosts, d.ghost);
+      if (d.ghost.device) { const { x = 0, y = 0, scale = 1 } = d.ghost.device; gb = gb.map((b) => { const w = b.w * scale, h = b.h * scale; return { ...b, x: b.x - (w - b.w) / 2 + x * W, y: b.y + y * H, w, h }; }); }
       gb.forEach((b, i) => { if (b.x + b.w > W) stage.append(deviceNode(ghosts[i], { ...b, x: b.x - W, z: 2 })); });
     }
     boxes.forEach((b, i) => stage.append(deviceNode(devs[i], b, i === 0 ? d.rotate : 0)));
@@ -189,6 +196,13 @@
     if (d.eyebrow) text.append(el('div', 'eyebrow', esc(d.eyebrow)));
     text.append(el('h1', '', rich(d.headline)));
     if (d.sub) text.append(el('p', 'sub', rich(d.sub)));
+    if (d.textScale) {
+      // `zoom` scales the line and its spacing together, so the block still fits itself.
+      for (const [k, sel] of [['eyebrow', '.eyebrow'], ['headline', 'h1'], ['sub', 'p.sub']]) {
+        const n = text.querySelector(sel);
+        if (n && d.textScale[k] && d.textScale[k] !== 1) n.style.zoom = d.textScale[k];
+      }
+    }
     stage.append(text);
     await document.fonts.ready;
 
@@ -257,6 +271,7 @@
     }
 
     // Callouts: x, w as fractions of canvas width; y as fraction of canvas height; crop as fractions of the screenshot.
+    const calloutBoxes = [];
     for (const c of d.callouts) {
       const img = await loadImage(c.src);
       const [cx, cy, cw, ch] = c.crop;
@@ -283,11 +298,37 @@
       });
       if (c.rotate) n.style.transform = `rotate(${c.rotate}deg)`;
       stage.append(n);
+      calloutBoxes.push({ ci: c.ci ?? null, auto: !!c.auto, x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight });
+    }
+
+    // Free elements placed by hand in the editor.
+    const elementBoxes = [];
+    for (const e of d.elements || []) {
+      const n = e.type === 'image' ? el('img', 'elt image') : el('div', 'elt text', rich(e.text));
+      Object.assign(n.style, { left: e.x * W + 'px', top: e.y * H + 'px', width: e.w * W + 'px' });
+      if (e.rotate) n.style.transform = `rotate(${e.rotate}deg)`;
+      if (e.type === 'image') {
+        n.src = e.src;
+        if (e.radius) n.style.borderRadius = e.radius * u + 'px';
+        if (e.shadow) n.classList.add('shadow');
+      } else {
+        Object.assign(n.style, { fontSize: e.size * u + 'px', fontWeight: e.weight, textAlign: e.align });
+        if (e.color) n.style.color = e.color;
+      }
+      stage.append(n);
+      if (e.type === 'image') await n.decode().catch(() => {});
+      elementBoxes.push({ id: e.id, x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight });
     }
 
     // Report what a reviewer needs to know without opening the image.
     const tr = text.getBoundingClientRect();
     return {
+      // Where things ended up, in canvas pixels, so the editor can draw handles over them.
+      boxes: {
+        devices: boxes.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })),
+        callouts: calloutBoxes,
+        elements: elementBoxes,
+      },
       textScale: parseFloat(getComputedStyle(stage).getPropertyValue('--ts')),
       headlinePx: Math.round(parseFloat(getComputedStyle(text.querySelector('h1')).fontSize)),
       headlineLines: Math.round(text.querySelector('h1').getBoundingClientRect().height / parseFloat(getComputedStyle(text.querySelector('h1')).lineHeight)),

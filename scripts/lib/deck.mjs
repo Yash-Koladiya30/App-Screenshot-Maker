@@ -219,7 +219,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   const toDevices = (sl) => (sl.screens || []).map(device);
   const devices = toDevices(s);
   const prev = index > 0 ? slides[index - 1] : null;
-  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev) } : null;
+  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev), fit: prev.fit ?? 'cut', deviceScale: prev.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[prev.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88), device: prev.device ?? null } : null;
   if (locale !== base && cfg.locales.length > 1) {
     for (const k of ['headline', 'sub']) if (s[k] && (typeof s[k] !== 'object' || !s[k][locale])) notes.push({ locale, kind: 'text', name: s.id ?? String(index + 1) });
   }
@@ -227,6 +227,10 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   const fontFaces = (cfg.theme.font?.files || []).map((f) => ({
     url: url(path.resolve(cfg.__dir, f.path)), weight: String(f.weight ?? '400'), style: f.style ?? 'normal',
   }));
+  // A wrong tone or colour on the header or feature graphic (which loadConfig does not check) is reported, not thrown.
+  let slideTone = tones[s.tone ?? 'dark'] ?? tones.dark;
+  if (s.tone && !tones[s.tone]) problems.push(`"${s.id ?? target}": tone "${s.tone}" is not one of dark, light, tint, brand`);
+  if (s.color) { try { slideTone = customTone(cfg.theme, s.color); } catch { problems.push(`"${s.id ?? target}": color "${s.color}" is not a hex colour`); } }
   // Subject art is the theme's, unless the slide sets its own or switches it off with `art: false`.
   const slideArt = s.art === false ? null : (s.art ?? cfg.theme.art ?? null);
   if (s.badge?.icon && !icons()[s.badge.icon]) problems.push(`badge icon "${s.badge.icon}" not found; search names with: node themes.mjs motifs <word>`);
@@ -235,7 +239,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     kind: spec.kind ?? 'shot',
     id: s.id ?? `slide-${index + 1}`,
     layout: s.layout ?? (index === 0 ? 'hero' : 'device-bottom'),
-    tone: s.color ? customTone(cfg.theme, s.color) : tones[s.tone ?? 'dark'],
+    tone: slideTone,
     align: s.align ?? cfg.theme.align ?? 'left',
     rtl: ['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     lang: locale,
@@ -261,15 +265,30 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
       name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null,
     },
     fit: s.fit ?? 'cut',
+    // Hand placement from the editor: move, resize or tilt the device on this slide.
+    device: s.device && typeof s.device === 'object' ? { x: +s.device.x || 0, y: +s.device.y || 0, scale: Math.min(1.6, Math.max(0.4, +s.device.scale || 1)) } : null,
+    // Per-slide size of the label, headline and sub line (1 = the set's size).
+    textScale: s.textScale && typeof s.textScale === 'object' ? Object.fromEntries(['eyebrow', 'headline', 'sub'].map((k) => [k, Math.min(2, Math.max(0.5, +s.textScale[k] || 1))])) : null,
+    // Free elements placed by hand: extra text, or an image (a logo, a photo).
+    elements: (s.elements || []).map((e, ei) => {
+      if (!e || typeof e !== 'object') return null;
+      const at = { id: e.id ?? `e${ei}`, x: +e.x || 0, y: +e.y || 0, w: Math.max(0.03, +e.w || 0.4), rotate: +e.rotate || 0 };
+      if (e.type === 'image') {
+        const f = e.src ? path.resolve(cfg.__dir, e.src) : null;
+        if (!f || !fs.existsSync(f)) { problems.push(`element image "${e.src}" on slide "${s.id}" was not found`); return null; }
+        return { ...at, type: 'image', src: url(f), radius: +e.radius || 0, shadow: e.shadow !== false };
+      }
+      return { ...at, type: 'text', text: pick(e.text, locale, base) ?? '', size: Math.min(20, Math.max(1.5, +e.size || 4)), weight: +e.weight || 600, color: e.color || null, align: e.align || 'center' };
+    }).filter(Boolean),
     rotate: s.rotate ?? 0,
     // In right-to-left stores the next image sits to the left, so a device running off the right edge would lead nowhere.
     bleed: !!s.bleed && index < slides.length - 1 && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     devices, ghost,
     callouts: [
-      ...(s.callouts || []).map((c) => {
-        const f = findScreen(dir, c.screen);
+      ...(s.callouts || []).map((c, ci) => {
+        const f = findScreen(captureDir(cfg, target, locale), c.screen) || findScreen(captureDir(cfg, target, base), c.screen);
         if (!f) problems.push(`missing capture "${c.screen}" for a callout`);
-        return f ? { ...c, src: url(f) } : null;
+        return f ? { ...c, src: url(f), ci } : null;
       }),
       // Zoom: an area of a shown screen, enlarged in place. Only the area is given; the renderer places it.
       ...zoomsFor(s, target).map((z) => {

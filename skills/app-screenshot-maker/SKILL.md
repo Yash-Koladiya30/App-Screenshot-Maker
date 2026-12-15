@@ -138,8 +138,19 @@ Tell the user, briefly:
 - the editor: **start it for them**, do not just name a command. Run
   `node $S/preview.mjs --config app-screenshots/screenshots.json` in the background; it opens in
   their browser by itself and prints its address (it moves to another port if 4517 is taken). Tell
-  them it works only while that command runs, on this computer, and that they can change captions,
-  language, order, layout, art direction and colour there, then press Export.
+  them it works only while that command runs, on this computer.
+  - **This tool's own editor is the only screen to open.** Do not build the set in, or point the
+    person at, any other screenshot editor or page (another skill's template, a hand-written HTML
+    page, a different localhost port). If something the person wants cannot be done in this editor,
+    change the config or extend this tool; do not switch tools halfway.
+  - What they can do there, so you can tell them: pick a theme from the gallery (all themes, searched
+    by subject, each previewed on their own first screenshot); change app name, font, type, alignment
+    and brand colour; add, duplicate, delete and reorder screens; per screen change layout, background
+    (a tone or its own colour), label, headline, sub line and their sizes, the screenshot (pick or
+    upload), whole or cut-off device, a corner badge and a magnifier; drag the device, cards and extra
+    text or images on the canvas, and resize them by the corner dot; undo and redo; export every size.
+  - Start the editor **before** asking which look they prefer, and before uploading anything to a
+    store. The set in the editor is the set that ships.
 
 Be honest about results: screenshots change how many visitors install, which the user can measure
 with Apple product page optimisation or Play store listing experiments. They do not move search
