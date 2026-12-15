@@ -39,6 +39,13 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 }
 ```
 
+## forms (rare)
+
+`"forms": { "ipad": "phone" }` draws a target's devices in another shape. The one honest use: a
+phone-only app that the store still lists on tablets. Such an app runs on an iPad as the phone app,
+so its iPad set shows phone screens in phone frames on the iPad canvas; point `captures.ipad` at the
+phone captures as well. Never use it to pass phone captures off as a tablet layout.
+
 ## theme
 | key | values | meaning |
 |---|---|---|

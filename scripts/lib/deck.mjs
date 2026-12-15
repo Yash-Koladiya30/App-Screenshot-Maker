@@ -110,6 +110,7 @@ export function loadConfig(file) {
     }
   }
   if (cfg.theme?.type && !TYPES.includes(cfg.theme.type)) errs.push(`theme.type "${cfg.theme.type}" is not one of ${TYPES.join(', ')}`);
+  for (const [t, f] of Object.entries(cfg.forms || {})) if (!SPECS.targets[t] || !['phone', 'tablet'].includes(f)) errs.push(`forms.${t}: use a known target and "phone" or "tablet"`);
   for (const t of cfg.targets || []) if (!SPECS.targets[t]) errs.push(`unknown target "${t}" (known: ${Object.keys(SPECS.targets).join(', ')})`);
   if (errs.length) throw new Error('screenshots.json:\n  - ' + errs.join('\n  - '));
   cfg.locales ||= ['en'];
@@ -210,7 +211,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
       if (f && locale !== base) notes.push({ locale, kind: 'capture', name });
     }
     if (!f) { problems.push(`missing capture "${name}" for ${target}/${locale} in ${dir ?? '(no captures path for this target)'}`); return null; }
-    return { src: url(f), form: spec.form, frame, camera: spec.store === 'google-play' ? cfg.theme.camera ?? 'none' : 'none', finish: cfg.theme.finish ?? 'dark' };
+    return { src: url(f), form: cfg.forms?.[target] ?? spec.form, frame, camera: spec.store === 'google-play' ? cfg.theme.camera ?? 'none' : 'none', finish: cfg.theme.finish ?? 'dark' };
   };
   const toDevices = (sl) => (sl.screens || []).map(device);
   const devices = toDevices(s);
