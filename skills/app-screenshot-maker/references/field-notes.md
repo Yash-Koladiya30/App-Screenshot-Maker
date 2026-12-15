@@ -12,6 +12,10 @@ wasted round. Read this before the first render and again when the person reject
 | "Too dark", "weird", "funky" | Too many loud things at once: saturated backgrounds, three accent colours, tilted phones, badge pills, slashes, capitals | Remove, do not replace. Light tint tones with dark text, one accent, upright devices, art in a deeper shade of the same tint (tone on tone), sentence-case headlines |
 | "Why is the iPhone not full?", "it looks cut" | A device running off the bottom edge is a designer convention. Many owners read it as a rendering mistake | Use `fit: "full"` for the whole set, with a smaller `deviceScale` so the headline keeps its room. Show both on the direction board when you can, and never argue for the crop |
 | "Make another design, don't delete this one" | They are comparing, not replacing | Keep every set. See "Versions" below |
+| "Write 1000+ in a different colour, like before" | A headline in one colour reads flat. They had seen one accent word in an earlier set and missed it | One emphasis per headline: wrap the word or short phrase in `*stars*` (`*1000+* Intro Templates`). Mark the matching word in every language, not only English |
+| "The subtitle is not looking proper" | Too small to read at store size | Sub line near 4.8% of the canvas width (63 px on a 1320 px canvas) at a semi-bold weight. Then check every language still fits above the device |
+| "Do something unique so people look there", then "not good, keep the background clear" | They wanted emphasis, not a box. A white card behind the sub line was rejected at once | Never put a card, pill or band behind text. Colour one key phrase of the sub line instead, in a deep shade of that slide's own background hue, so it differs from the headline accent but stays in the theme |
+| "Place the title in the middle and make it bigger" | The text block sat high with a large gap under it | Centre label, headline and sub line as one block in the space above the device, and raise the headline about 15%. Widen the text box so the longest line still fits |
 
 Rules that follow:
 
@@ -32,6 +36,15 @@ Rules that follow:
    look with this tool's own settings (`color` per slide, `badge`, `wall`, font, `fit`) and show the
    two side by side. Do not upload anything to a store until they have said which set is final.
 7. **Never fill a tablet slot with phone screens on your own.** Ask first; many owners reject it.
+8. **After any change to text size or position, look at every language**, not a sample. One French
+   headline went to three lines only after the sub line grew. Shorten the line; do not shrink the
+   whole set for one language.
+9. **Expect several small rounds after "this is good".** Emphasis colour, sub line size, title
+   position and highlight all came after the set was called good. Make each change in the editor,
+   show it, and export only when the person says it is final: a full export of 13 languages takes
+   many minutes and was thrown away twice.
+10. **When the person says "wait", stop where you are** and say exactly what state things are in
+    (which languages are done, which are half done), then ask.
 
 ## Versions
 
@@ -125,11 +138,32 @@ screen another honest way (import the same file from the photo library) instead 
 
 ## Before planning tablets
 
-Check that the app runs natively on tablets before promising a tablet set:
+This is the first check of any job that mentions a tablet, and its result is the **first line** of
+the plan, in plain words: "This app is iPhone only, so there are no iPad screenshots to make."
+In one run the agent uploaded phone-framed images to the iPad slot in 13 languages, learned later
+that the app was iPhone only, and mentioned it at the bottom of two long reports. The owner found
+out by asking, and every upload had to be removed.
 
 - iOS: `TARGETED_DEVICE_FAMILY` in the project (`1` is iPhone only, `1,2` includes iPad), or
-  `UIDeviceFamily` in `Info.plist`. An iPhone-only app runs on iPad in a scaled phone window; that
-  is not an iPad capture and App Store Connect does not ask for one.
+  `UIDeviceFamily` in `Info.plist`. An iPhone-only app still installs on an iPad, but it opens in a
+  phone-sized window with the wallpaper around it. That is not an iPad capture, and App Store
+  Connect does not ask for iPad screenshots for such an app: leave the iPad slot empty.
 - Android: `<supports-screens>` and whether layouts for large screens exist.
+- "Run it on the iPad and capture" from the owner is a question in disguise: answer it first
+  ("it has no iPad layout, this is what it looks like there") with one capture, then let them choose
+  between an empty slot, a set of that windowed view, or adding tablet support to the app.
 
-Tell the person in the plan, not after the capture run.
+## Putting a set into the store
+
+Only on a clear "upload this". A set the person has not called final never goes to a store.
+
+- **Replace, do not strip.** For each language: remove the old set, upload the new one, wait until
+  the store has finished processing, and only then move to the next language. A language is never
+  left empty between steps unless the person stopped you there.
+- **Only the slots you were asked for.** A request for "iPhone and iPad" still needs the tablet
+  check above before anything goes into the tablet slot.
+- **Read the result back** from the store after the last upload: one count per language and slot,
+  and no image still waiting. Report that table, not "done".
+- **Header and search assets** are made in the same look as the set and checked in a right-to-left
+  language: right-aligned text can run into the art that left-aligned text clears.
+- Nothing is submitted for review by the agent.
