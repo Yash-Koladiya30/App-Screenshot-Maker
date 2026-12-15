@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>App Screenshot Maker by Yash Koladiya</title>
+<link rel="stylesheet" href="/editor/editor.css">
+</head>
+<body>
+<header id="bar">
+  <div class="brandmark"><b>App Screenshot Maker</b><small>by Yash Koladiya</small></div>
+  <input id="appname" class="name" title="App name" placeholder="App name">
+  <span id="tabs" class="seg"></span>
+  <label>Language <select id="locale"></select></label>
+  <button id="themebtn" title="Choose the look of the whole set">Theme: <b id="themename"></b></button>
+  <label>Type <select id="type"><option>bold</option><option>calm</option><option>caps</option><option>serif</option></select></label>
+  <label>Font <select id="font"><option value="">System</option><option>Palatino</option><option>Georgia</option><option>Baskerville</option><option>Avenir Next</option><option>Helvetica Neue</option><option>Futura</option><option>Optima</option><option>American Typewriter</option></select></label>
+  <label>Align <select id="align"><option>left</option><option>center</option></select></label>
+  <label>Brand <input id="brand" type="color"></label>
+  <span class="grow"></span>
+  <span id="state"></span>
+  <button id="undo" title="Undo (Cmd/Ctrl+Z)">Undo</button>
+  <button id="redo" title="Redo (Shift+Cmd/Ctrl+Z)">Redo</button>
+  <button id="export" class="go">Export all sizes</button>
+</header>
+
+<main>
+  <aside id="side">
+    <div class="head"><b>Screens</b><small id="count"></small></div>
+    <div id="list"></div>
+    <button id="add" class="wide">+ Add screen</button>
+  </aside>
+
+  <section id="canvas">
+    <div class="crumbs"><span id="crumb"></span><span class="grow"></span>
+      <button id="zout" title="Zoom out">−</button><span id="zval"></span><button id="zin" title="Zoom in">+</button><button id="zfit" title="Fit the height">Fit</button></div>
+    <div id="strip"></div>
+    <pre id="msg"></pre>
+  </section>
+
+  <aside id="insp"></aside>
+</main>
+
+<!-- Pick an area of a real capture: used for the magnifier and for a card cut from another screen. -->
+<div id="picker"><div class="box">
+  <div class="pick"><img id="pimg" draggable="false"><div class="sel" id="psel"></div></div>
+  <div class="ctl">
+    <b id="ptitle">Pick an area</b>
+    <p id="phelp">Drag a box around one part of the screen.</p>
+    <label id="pscreenrow">Screen <select id="pscreen"></select></label>
+    <label id="pscalerow">Size <select id="pscale"><option value="">Automatic</option><option value="1.15">Small (1.15x)</option><option value="1.3">Medium (1.3x)</option><option value="1.5">Large (1.5x)</option><option value="1.8">Very large (1.8x)</option></select></label>
+    <button id="psave" class="go">Use this area</button>
+    <button id="pdel">Remove</button>
+    <button id="pcancel">Cancel</button>
+  </div>
+</div></div>
+<!-- Theme gallery: every look, previewed on this app's own first screenshot. -->
+<div id="gallery"><div class="gbox">
+  <div class="ghead">
+    <b>Choose a theme</b>
+    <input id="gsearch" type="search" placeholder="Search: video, music, finance, calm, kids...">
+    <select id="gcat"></select>
+    <span class="grow"></span><small id="gcount"></small>
+    <button id="gclose">Close</button>
+  </div>
+  <p class="ghint">Each card shows your own first screenshot in that theme. A theme changes the background art for the whole set; your words, colours and screenshots stay.</p>
+  <div id="ggrid"></div>
+</div></div>
+<input type="file" id="filepick" accept="image/png,image/jpeg,image/webp" hidden>
+<script src="/editor/editor.js"></script>
+</body>
+</html>

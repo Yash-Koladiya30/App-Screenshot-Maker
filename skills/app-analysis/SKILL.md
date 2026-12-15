@@ -89,6 +89,9 @@ before writing any caption.
 
 - Every row names a route or a tap path you found in the code, not a guess.
 - Every row's data can be produced: a seed script, a demo account, or an API call in the tour.
+- Device families are checked, not assumed: iOS `TARGETED_DEVICE_FAMILY` (`1` is iPhone only) or
+  `UIDeviceFamily`; Android large-screen support. Do not plan a tablet set for a phone-only app, and
+  say so in the plan.
 - If a row cannot be captured, replace it with the next candidate. Do not keep a row you will have to fake.
 - Tell the user the four lines from step 3 and the plan in two or three sentences before the long
   capture run, so a wrong reading of the app is caught early. Do not wait for an answer unless they stop you.

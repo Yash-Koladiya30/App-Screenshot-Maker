@@ -2,14 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildTones } from './color.mjs';
+import { buildTones, customTone, parseHex } from './color.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SPECS = JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'stores.json'), 'utf8'));
 
 const LAYOUTS = ['hero', 'device-bottom', 'device-top', 'duo', 'list'];
 const TONES = ['dark', 'light', 'tint', 'brand'];
-export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob'];
+export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob', 'wall'];
 export const SCENES = ['road', 'horizon', 'mountains', 'waves', 'skyline', 'track', 'court', 'plate', 'rings', 'bars', 'calendar', 'pulse', 'circuit', 'pixels', 'stars', 'clouds', 'leaves', 'bubbles', 'route', 'film', 'shelves', 'coins', 'ticket', 'beams', 'field', 'tiles'];
 const MODES = ['still', 'scatter', 'pattern', 'hero', 'orbit', 'border'];
 const FINISHES = ['cutout', 'riso', 'ink', 'line'];
@@ -61,7 +61,7 @@ export function matchIcon(label) {
 function defaultCloser(cfg, slide) {
   const t = cfg.theme, hasScreens = (slide.screens || []).length >= 3;
   const byLook = { paper: ['tiles', 'badge'], arch: ['badge', 'tiles'], blob: ['tiles', 'orbit'], scatter: ['fan', 'orbit'], rays: ['orbit', 'fan'], dots: ['fan', 'tiles'],
-    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'] }[t.style] || ['tiles', 'checklist'];
+    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'], wall: ['fan', 'tiles'] }[t.style] || ['tiles', 'checklist'];
   const fromArt = t.art?.mode === 'orbit' || t.art?.scene === 'rings' ? ['orbit'] : [];
   const options = [...fromArt, ...byLook].filter((v) => v !== 'fan' || hasScreens);
   const seed = [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -95,6 +95,9 @@ export function loadConfig(file) {
     if (s.layout && !LAYOUTS.includes(s.layout)) errs.push(`slides[${i}].layout "${s.layout}" is not one of ${LAYOUTS.join(', ')}`);
     if (s.tone && !TONES.includes(s.tone)) errs.push(`slides[${i}].tone "${s.tone}" is not one of ${TONES.join(', ')}`);
     if (!s.headline) errs.push(`slides[${i}].headline is required`);
+    if (s.color) { try { parseHex(s.color); } catch { errs.push(`slides[${i}].color "${s.color}" is not a hex colour like "#FFE1DC"`); } }
+    if (s.style && !ENGINES.includes(s.style)) errs.push(`slides[${i}].style "${s.style}" is not one of ${ENGINES.join(', ')}`);
+    if (s.badge && !(typeof s.badge === 'object' && (s.badge.icon || s.badge.text))) errs.push(`slides[${i}].badge needs { "icon": "<motif name>" } or { "text": "16:9" }`);
   }
   cfg.__rawTheme = { ...(cfg.theme || {}) };
   cfg.__themes = loadThemes(cfg.__dir);
@@ -110,6 +113,7 @@ export function loadConfig(file) {
     }
   }
   if (cfg.theme?.type && !TYPES.includes(cfg.theme.type)) errs.push(`theme.type "${cfg.theme.type}" is not one of ${TYPES.join(', ')}`);
+  for (const [t, f] of Object.entries(cfg.forms || {})) if (!SPECS.targets[t] || !['phone', 'tablet'].includes(f)) errs.push(`forms.${t}: use a known target and "phone" or "tablet"`);
   for (const t of cfg.targets || []) if (!SPECS.targets[t]) errs.push(`unknown target "${t}" (known: ${Object.keys(SPECS.targets).join(', ')})`);
   if (errs.length) throw new Error('screenshots.json:\n  - ' + errs.join('\n  - '));
   cfg.locales ||= ['en'];
@@ -166,6 +170,30 @@ export function droppedFor(cfg, target) {
 }
 
 /**
+ * The `wall` direction: a faded wall made from the app's own content, behind the devices.
+ * `theme.wall.tiles` lists pieces to use, each { screen, crop: [x, y, w, h] } in fractions of that
+ * capture (a thumbnail, a card, a chart). With no tiles, every screen of the set is used whole.
+ */
+function wallFor(cfg, target, locale, base, url, problems, own) {
+  const w = { ...(cfg.theme.wall || {}), ...(own || {}) }; // a slide may bring its own pieces
+  const file = (name) => findScreen(captureDir(cfg, target, locale), name) || findScreen(captureDir(cfg, target, base), name);
+  let tiles = (w.tiles || []).map((t) => {
+    const a = t.crop;
+    if (a && (!Array.isArray(a) || a.length !== 4 || a.some((n) => typeof n !== 'number' || n < 0 || n > 1) || a[2] <= 0 || a[3] <= 0 || a[0] + a[2] > 1.001 || a[1] + a[3] > 1.001)) {
+      problems.push(`theme.wall.tiles: "crop" for "${t.screen}" must be [x, y, w, h] as fractions of the screenshot`); return null;
+    }
+    const f = file(t.screen);
+    return f ? { src: url(f), crop: a ?? null } : null; // a screen missing on one device family is skipped there
+  }).filter(Boolean);
+  if (!tiles.length) {
+    const names = [...new Set(cfg.slides.flatMap((sl) => sl.screens || []))];
+    tiles = names.map(file).filter(Boolean).map((f) => ({ src: url(f), crop: null }));
+  }
+  const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
+  return { tiles, angle: num(w.angle, -20, 20, -9), fade: num(w.fade, 0.3, 0.85, null), columns: num(w.columns, 2, 6, null) };
+}
+
+/**
  * Resolve one slide. `url(absPath)` maps a local file to something the page can load.
  * Returns { data, problems } - data is null when a screenshot is missing.
  */
@@ -186,12 +214,12 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
       if (f && locale !== base) notes.push({ locale, kind: 'capture', name });
     }
     if (!f) { problems.push(`missing capture "${name}" for ${target}/${locale} in ${dir ?? '(no captures path for this target)'}`); return null; }
-    return { src: url(f), form: spec.form, frame, camera: spec.store === 'google-play' ? cfg.theme.camera ?? 'none' : 'none', finish: cfg.theme.finish ?? 'dark' };
+    return { src: url(f), form: cfg.forms?.[target] ?? spec.form, frame, camera: spec.store === 'google-play' ? cfg.theme.camera ?? 'none' : 'none', finish: cfg.theme.finish ?? 'dark' };
   };
   const toDevices = (sl) => (sl.screens || []).map(device);
   const devices = toDevices(s);
   const prev = index > 0 ? slides[index - 1] : null;
-  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev) } : null;
+  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev), fit: prev.fit ?? 'cut', deviceScale: prev.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[prev.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88), device: prev.device ?? null } : null;
   if (locale !== base && cfg.locales.length > 1) {
     for (const k of ['headline', 'sub']) if (s[k] && (typeof s[k] !== 'object' || !s[k][locale])) notes.push({ locale, kind: 'text', name: s.id ?? String(index + 1) });
   }
@@ -199,12 +227,19 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   const fontFaces = (cfg.theme.font?.files || []).map((f) => ({
     url: url(path.resolve(cfg.__dir, f.path)), weight: String(f.weight ?? '400'), style: f.style ?? 'normal',
   }));
+  // A wrong tone or colour on the header or feature graphic (which loadConfig does not check) is reported, not thrown.
+  let slideTone = tones[s.tone ?? 'dark'] ?? tones.dark;
+  if (s.tone && !tones[s.tone]) problems.push(`"${s.id ?? target}": tone "${s.tone}" is not one of dark, light, tint, brand`);
+  if (s.color) { try { slideTone = customTone(cfg.theme, s.color); } catch { problems.push(`"${s.id ?? target}": color "${s.color}" is not a hex colour`); } }
+  // Subject art is the theme's, unless the slide sets its own or switches it off with `art: false`.
+  const slideArt = s.art === false ? null : (s.art ?? cfg.theme.art ?? null);
+  if (s.badge?.icon && !icons()[s.badge.icon]) problems.push(`badge icon "${s.badge.icon}" not found; search names with: node themes.mjs motifs <word>`);
   const data = {
     W: size.w, H: size.h,
     kind: spec.kind ?? 'shot',
     id: s.id ?? `slide-${index + 1}`,
     layout: s.layout ?? (index === 0 ? 'hero' : 'device-bottom'),
-    tone: tones[s.tone ?? 'dark'],
+    tone: slideTone,
     align: s.align ?? cfg.theme.align ?? 'left',
     rtl: ['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     lang: locale,
@@ -213,10 +248,13 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     type: cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold'),
     seed: cfg.theme.seed ?? [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7),
     index,
-    art: cfg.theme.art ? {
-      ...cfg.theme.art,
-      motifs: (cfg.theme.art.motifs || []).map((m) => (cfg.theme.art.custom || {})[m] ?? icons()[m]).filter(Boolean),
+    wall: (s.style ?? cfg.theme.style) === 'wall' ? wallFor(cfg, target, locale, base, url, problems, s.wall) : null,
+    art: slideArt ? {
+      ...slideArt,
+      motifs: (slideArt.motifs || []).map((m) => (slideArt.custom || {})[m] ?? icons()[m]).filter(Boolean),
     } : null,
+    // A small mark in the top corner: an icon on a disc, or a short label in a frame.
+    badge: s.badge ? { icon: s.badge.icon ? icons()[s.badge.icon] ?? null : null, text: s.badge.text ? String(s.badge.text) : '', side: s.badge.side ?? (index % 2 ? 'left' : 'right') } : null,
     // Art needs room to be seen, so every direction except the plain one draws the device a little smaller.
     deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
     eyebrow: pick(s.eyebrow, locale, base) ?? '',
@@ -227,15 +265,30 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
       name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null,
     },
     fit: s.fit ?? 'cut',
+    // Hand placement from the editor: move, resize or tilt the device on this slide.
+    device: s.device && typeof s.device === 'object' ? { x: +s.device.x || 0, y: +s.device.y || 0, scale: Math.min(1.6, Math.max(0.4, +s.device.scale || 1)) } : null,
+    // Per-slide size of the label, headline and sub line (1 = the set's size).
+    textScale: s.textScale && typeof s.textScale === 'object' ? Object.fromEntries(['eyebrow', 'headline', 'sub'].map((k) => [k, Math.min(2, Math.max(0.5, +s.textScale[k] || 1))])) : null,
+    // Free elements placed by hand: extra text, or an image (a logo, a photo).
+    elements: (s.elements || []).map((e, ei) => {
+      if (!e || typeof e !== 'object') return null;
+      const at = { id: e.id ?? `e${ei}`, x: +e.x || 0, y: +e.y || 0, w: Math.max(0.03, +e.w || 0.4), rotate: +e.rotate || 0 };
+      if (e.type === 'image') {
+        const f = e.src ? path.resolve(cfg.__dir, e.src) : null;
+        if (!f || !fs.existsSync(f)) { problems.push(`element image "${e.src}" on slide "${s.id}" was not found`); return null; }
+        return { ...at, type: 'image', src: url(f), radius: +e.radius || 0, shadow: e.shadow !== false };
+      }
+      return { ...at, type: 'text', text: pick(e.text, locale, base) ?? '', size: Math.min(20, Math.max(1.5, +e.size || 4)), weight: +e.weight || 600, color: e.color || null, align: e.align || 'center' };
+    }).filter(Boolean),
     rotate: s.rotate ?? 0,
     // In right-to-left stores the next image sits to the left, so a device running off the right edge would lead nowhere.
     bleed: !!s.bleed && index < slides.length - 1 && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     devices, ghost,
     callouts: [
-      ...(s.callouts || []).map((c) => {
-        const f = findScreen(dir, c.screen);
+      ...(s.callouts || []).map((c, ci) => {
+        const f = findScreen(captureDir(cfg, target, locale), c.screen) || findScreen(captureDir(cfg, target, base), c.screen);
         if (!f) problems.push(`missing capture "${c.screen}" for a callout`);
-        return f ? { ...c, src: url(f) } : null;
+        return f ? { ...c, src: url(f), ci } : null;
       }),
       // Zoom: an area of a shown screen, enlarged in place. Only the area is given; the renderer places it.
       ...zoomsFor(s, target).map((z) => {

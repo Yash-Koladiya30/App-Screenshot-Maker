@@ -39,14 +39,22 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 }
 ```
 
+## forms (rare)
+
+`"forms": { "ipad": "phone" }` draws a target's devices in another shape. The one honest use: a
+phone-only app that the store still lists on tablets. Such an app runs on an iPad as the phone app,
+so its iPad set shows phone screens in phone frames on the iPad canvas; point `captures.ipad` at the
+phone captures as well. Never use it to pass phone captures off as a tablet layout.
+
 ## theme
 | key | values | meaning |
 |---|---|---|
 | `brand` | hex | Required. The app's own colour. |
 | `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
 | `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
-| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
+| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`, `wall`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
 | `art` | `{ scene, motifs, mode, finish, custom, svg, density, weight }` | Subject art written inline for this app, or to override a theme's. See `design-director/references/themes.md`. |
+| `wall` | `{ tiles, angle, fade, columns }` | For `style: "wall"` only. `tiles` is a list of `{ "screen": "home", "crop": [x, y, w, h] }`, pieces of real captures in fractions of the screenshot; without it every screen of the set is used whole. `angle` -20 to 20 (default -9), `fade` 0.3 to 0.85, `columns` 2 to 6 pieces across. See `design-director/references/directions.md`, "The content wall". |
 | `type` | `bold`, `calm`, `caps`, `serif` | Headline treatment. |
 | `deviceScale` | 0.8 to 1 | Device size. Defaults to 1 for `spotlight` and 0.88 for the others so the art shows. |
 | `seed` | number | Changes the generated shapes. Defaults to a number made from the app name. |
@@ -62,6 +70,12 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 | `id` | text | File name part. |
 | `layout` | `hero`, `device-bottom`, `device-top`, `duo`, `list` | See the design skill. First slide defaults to `hero`, others to `device-bottom`. |
 | `tone` | `dark`, `light`, `tint`, `brand` | Background and text colours, all derived from `theme.brand`. |
+| `color` | hex | The slide's own background colour, used instead of `tone`. Text turns ink or white to stay readable, the accent stays the brand colour, and art is drawn in deeper shades of that same colour. Use it for sets where every image has a different soft colour. |
+| `badge` | `{ "icon": "play" }` or `{ "text": "16:9" }` | A small mark in the top corner: a motif on a half-hidden disc, or a short label in a frame. `side` is `left` or `right` (alternates by default). One per slide; it must say something about that slide. |
+| `style`, `art`, `wall` | as in `theme` | Override the direction, the subject art or the wall pieces for this one slide (`"art": false` switches art off). Keep one family across the set; change the content, not the look. |
+| `device` | `{ "x": 0, "y": 0.02, "scale": 0.9 }` | Hand placement of the device on this slide: offsets as fractions of the canvas, and a size multiplier. Set by dragging in the editor. Use sparingly; devices on one line make a set read as a set. |
+| `textScale` | `{ "eyebrow": 1, "headline": 0.9, "sub": 1 }` | Size of this slide's label, headline and sub line relative to the set (0.5 to 2). |
+| `elements` | list | Free pieces placed by hand: `{ "type": "text", "text": "...", "x": 0.15, "y": 0.5, "w": 0.7, "size": 4.5, "weight": 700, "color": "#111111", "align": "center", "rotate": 0 }` or `{ "type": "image", "src": "assets/logo.png", "x": 0.3, "y": 0.5, "w": 0.4, "radius": 2 }`. `x`, `w` are fractions of the canvas width, `y` of its height; `size` is in units of about 1% of the width. Text may be per language. Never use an image to add app content that is not real. |
 | `screens` | names | Capture names without extension. `duo` takes two: front, then back. |
 | `bleed` | bool | `duo` only: the back device runs off the right edge and continues on the next slide. |
 | `fit` | `cut`, `full` | Device runs off the bottom edge (default) or is shown whole. |
@@ -76,7 +90,9 @@ In headlines, `\n` is a line break and `*word*` is drawn in the accent colour.
 
 ## header (App Store product page header)
 
-Adds two exports: `app-store-header` (3840x1646) and `app-store-universal` (5244x2950).
+Adds three exports: `app-store-header` (3840x1646), `app-store-universal` (5244x2950, serves both
+placements) and `app-store-search` (3840x2560, search results only). Upload the universal one, or
+the header and the search image as a pair when they should differ.
 
 | key | meaning |
 |---|---|

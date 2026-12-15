@@ -56,13 +56,17 @@ echo "simulator $UDID ready"
 [ $# -gt 0 ] || exit 0
 
 : > "$OUT/run.log"
+set -o pipefail
 "$@" 2>&1 | while IFS= read -r line; do
   echo "$line" >> "$OUT/run.log"
   if [[ "$line" == *"$MARKER "* ]]; then
     name="${line##*"$MARKER" }"; name="${name%%[^A-Za-z0-9_-]*}"
+    [ -n "$name" ] || continue
     xcrun simctl io "$UDID" screenshot "$OUT/$name.png" >/dev/null 2>&1 && echo "shot  $name"
   fi
 done
+TOUR_STATUS=${PIPESTATUS[0]}
 echo "--- last lines of $OUT/run.log"
 tail -8 "$OUT/run.log"
 ls "$OUT"/*.png 2>/dev/null | wc -l | xargs echo "screenshots saved:"
+[ "${TOUR_STATUS:-0}" -eq 0 ] || { echo "the tour command exited with status $TOUR_STATUS"; exit "$TOUR_STATUS"; }

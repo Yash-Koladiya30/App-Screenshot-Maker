@@ -166,6 +166,53 @@
         return one(svg(flipG(`<path d="${blob(cx + side * W * 0.1, cy + H * 0.05, W * 0.56, r, 0.1)}" fill="${A[2]}"/>` +
           `<path d="${blob(cx - side * W * 0.34, H * 0.86, W * 0.22, r, 0.14)}" fill="${d.tone.accent2}"/>`)));
       }
+      case 'wall': {
+        // A faded wall of the app's own content (whole screens, or pieces cropped from them), tilted a
+        // little and washed with the slide's own colour so it reads tone on tone. It is kept strictly
+        // on the device's side of the image: the words always sit on clean ground.
+        const wl = d.wall;
+        if (!wl || !wl.tiles.length) return one('');
+        const lift = u * 1.4 * side; // the edge leans a little, like a sheet laid by hand
+        let clip, line;
+        if (!main) {
+          const e = H * 0.74;
+          clip = `polygon(0 ${f(e + lift)}px, ${W}px ${f(e - lift)}px, ${W}px ${H}px, 0 ${H}px)`;
+          line = [0, e + lift, W, e - lift];
+        } else if (flip) {
+          const e = main.y + main.h + u * 1.2;
+          clip = `polygon(0 0, ${W}px 0, ${W}px ${f(e - lift)}px, 0 ${f(e + lift)}px)`;
+          line = [0, e + lift, W, e - lift];
+        } else {
+          const e = main.y - u * 1.2;
+          clip = `polygon(0 ${f(e + lift)}px, ${W}px ${f(e - lift)}px, ${W}px ${H}px, 0 ${H}px)`;
+          line = [0, e + lift, W, e - lift];
+        }
+        const whole = wl.tiles.every((t) => !t.crop);
+        // `columns` is how many pieces fit across the image; the sheet itself is larger so that
+        // it still covers the corners once tilted.
+        const across = wl.columns || (whole ? 4 : 3);
+        const span = Math.hypot(W, H) * 1.08, gap = u * 2.2;
+        const tw = (W - gap * (across - 1)) / across, rad = u * (whole ? 3 : 2.2);
+        const cols = Math.ceil(span / (tw + gap));
+        let html = '', k = Math.floor(r() * wl.tiles.length);
+        for (let c = 0; c < cols; c++) {
+          let y = -r() * tw * 0.9;
+          while (y < span) {
+            const t = wl.tiles[k++ % wl.tiles.length];
+            const [x0, y0, cw, ch] = t.crop || [0, 0, 1, 1];
+            const th = tw * (ch * t.aspect) / cw, iw = tw / cw, ih = iw * t.aspect;
+            html += `<i style="left:${f(c * (tw + gap))}px;top:${f(y)}px;width:${f(tw)}px;height:${f(th)}px;border-radius:${f(rad)}px">` +
+              `<img src="${t.src}" style="width:${f(iw)}px;height:${f(ih)}px;left:${f(-x0 * iw)}px;top:${f(-y0 * ih)}px"></i>`;
+            y += th + gap;
+          }
+        }
+        const fade = wl.fade ?? (d.tone.isDark ? 0.62 : 0.56);
+        const back = `<div class="art wall" style="clip-path:${clip}">` +
+          `<div class="wall-sheet" style="width:${f(span)}px;height:${f(span)}px;left:${f((W - span) / 2)}px;top:${f((H - span) / 2)}px;transform:rotate(${wl.angle}deg)">${html}</div>` +
+          `<div class="wall-wash" style="background:${d.tone.bg};opacity:${fade}"></div></div>` +
+          svg(`<line x1="${f(line[0])}" y1="${f(line[1])}" x2="${f(line[2])}" y2="${f(line[3])}" stroke="${d.tone.edge || d.tone.accent}" stroke-width="${f(u * 0.5)}"/>`);
+        return one(back);
+      }
       default:
         return one('');
     }

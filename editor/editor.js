@@ -1,0 +1,449 @@
+// The editor page. It never draws a screenshot itself: every image on the canvas is the real
+// renderer (renderer/slide.html) in an iframe, so what you see is what is exported.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const api = (p, b) => fetch(p, b ? { method: 'POST', body: JSON.stringify(b) } : undefined).then((r) => r.json());
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const r3 = (n) => Math.round(n * 1000) / 1000;
+
+  let deck = null, target = null, locale = null, sel = 0, item = null, zoom = 0, built = '';
+  const frames = [], minis = [], boxes = [];
+
+  const T = () => deck.targets.find((t) => t.id === target);
+  const isShots = () => T().kind === 'shot';
+  const S = () => deck.slides[sel];
+  const base = () => deck.locales[0];
+  const txt = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v[locale] ?? v[base()] ?? '' : v ?? '');
+  // Captions are kept per language once the set has more than one, so editing Spanish leaves English alone.
+  const setTxt = (old, val) => (deck.locales.length > 1 ? { ...(old && typeof old === 'object' ? old : { [base()]: old ?? '' }), [locale]: val } : val);
+  const state = (s) => { $('#state').textContent = s; };
+
+  async function save(patch, scope = 'slide') {
+    state('saving');
+    const r = await api('/api/save', patch);
+    if (r.error) { $('#msg').textContent = r.error; state('not saved'); }
+    await load(scope);
+  }
+  const setSlide = (set, scope) => save({ slide: { id: S().id, set } }, scope);
+
+  async function load(scope = 'all') {
+    const d = await api('/api/deck' + (locale ? '?locale=' + encodeURIComponent(locale) : ''));
+    if (d.error) { $('#msg').textContent = d.error; return; }
+    deck = d;
+    target = deck.targets.some((t) => t.id === target) ? target : deck.targets[0].id;
+    locale = deck.locales.includes(locale) ? locale : deck.locales[0];
+    sel = clamp(sel, 0, Math.max(0, deck.slides.length - 1));
+    // top bar
+    $('#appname').value = deck.app.name || '';
+    $('#tabs').innerHTML = deck.targets.map((t) => `<button data-t="${t.id}" class="${t.id === target ? 'on' : ''}">${esc(t.label)}</button>`).join('');
+    $$('#tabs button').forEach((b) => (b.onclick = () => { target = b.dataset.t; item = null; zoom = 0; load('all'); }));
+    $('#locale').innerHTML = deck.locales.map((l) => `<option${l === locale ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    $('#locale').parentElement.style.display = deck.locales.length > 1 ? '' : 'none';
+    $('#themename').textContent = (deck.styles.find((x) => x.id === deck.theme.style) || { name: deck.theme.style }).name;
+    $('#type').value = deck.theme.type || 'bold';
+    $('#font').value = (deck.theme.font && deck.theme.font.family) || '';
+    $('#align').value = deck.theme.align || 'left';
+    $('#brand').value = deck.theme.brand;
+    $('#undo').disabled = !deck.canUndo; $('#redo').disabled = !deck.canRedo;
+    state('saved');
+    const shape = target + '|' + locale + '|' + (isShots() ? deck.slides.map((s) => s.id).join(',') : T().count);
+    if (shape !== built || scope === 'rebuild') { built = shape; build(); }
+    else if (scope === 'slide') { await renderOne(sel); sideMeta(); }
+    else { await Promise.all(frames.map((_, i) => renderOne(i))); sideMeta(); }
+    inspector();
+  }
+
+  // ---------- canvas and screen list
+  function fitZoom() {
+    const h = $('#strip').clientHeight - 30;
+    return clamp(h / T().size.h, 0.05, 1);
+  }
+  function build() {
+    const t = T(), W = t.size.w, H = t.size.h;
+    if (!zoom) zoom = fitZoom();
+    $('#zval').textContent = Math.round(zoom * 100) + '%';
+    frames.length = minis.length = boxes.length = queue.length = 0;
+    const strip = $('#strip'), list = $('#list');
+    strip.innerHTML = ''; list.innerHTML = '';
+    const n = t.count;
+    $('#count').textContent = isShots() ? `${n} screens · drag to reorder` : 'one image';
+    $('#add').style.display = isShots() ? '' : 'none';
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div');
+      c.className = 'shot' + (i === sel ? ' on' : '');
+      Object.assign(c.style, { width: W * zoom + 'px', height: H * zoom + 'px' });
+      c.innerHTML = `<iframe src="/renderer/slide.html" style="width:${W}px;height:${H}px;transform:scale(${zoom})"></iframe><span class="num">${i + 1}</span><div class="over"></div>`;
+      c.onpointerdown = (e) => { if (sel !== i) { select(i); e.stopPropagation(); } };
+      strip.append(c);
+      const f = $('iframe', c);
+      frames[i] = f;
+      f.onload = () => renderOne(i);
+      if (!isShots()) continue;
+      const s = deck.slides[i], mk = 46 / W;
+      const it = document.createElement('div');
+      it.className = 'item' + (i === sel ? ' on' : '');
+      it.draggable = true;
+      it.innerHTML = `<div class="mini" style="width:46px;height:${Math.round(H * mk)}px"><iframe src="/renderer/slide.html" style="width:${W}px;height:${H}px;transform:scale(${mk})"></iframe></div>` +
+        `<div class="meta"><small></small><b></b><small class="lab"></small></div><div class="acts"><button data-a="dup" title="Duplicate">⧉</button><button data-a="del" class="danger" title="Delete">✕</button></div>`;
+      it.onclick = (e) => { if (!e.target.dataset.a) select(i); };
+      $('[data-a=dup]', it).onclick = () => { sel = i + 1; save({ duplicate: s.id }, 'rebuild'); };
+      $('[data-a=del]', it).onclick = () => { if (deck.slides.length > 1 && confirm(`Delete screen ${i + 1}?`)) { item = null; save({ remove: s.id }, 'rebuild'); } };
+      it.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(i));
+      it.ondragover = (e) => { e.preventDefault(); it.classList.add('over'); };
+      it.ondragleave = () => it.classList.remove('over');
+      it.ondrop = (e) => {
+        e.preventDefault(); it.classList.remove('over');
+        const from = +e.dataTransfer.getData('text/plain');
+        if (Number.isNaN(from) || from === i) return;
+        const ids = deck.slides.map((x) => x.id), [m] = ids.splice(from, 1);
+        ids.splice(i, 0, m); sel = i; item = null;
+        save({ order: ids }, 'rebuild');
+      };
+      list.append(it);
+      const mf = $('iframe', it);
+      minis[i] = mf;
+      mf.onload = () => renderOne(i);
+    }
+    sideMeta();
+  }
+  function sideMeta() {
+    if (!isShots()) return;
+    $$('#list .item').forEach((it, i) => {
+      const s = deck.slides[i]; if (!s) return;
+      it.classList.toggle('on', i === sel);
+      $('.meta small', it).textContent = `Screen ${i + 1} · ${s.layout || (i ? 'device-bottom' : 'hero')}`;
+      $('.meta b', it).textContent = txt(s.headline).replace(/\*/g, '').split('\n')[0];
+      $('.meta .lab', it).textContent = txt(s.eyebrow);
+    });
+    $('#crumb').textContent = `${T().label} · Screen ${sel + 1} · ${S().layout || (sel ? 'device-bottom' : 'hero')}`;
+  }
+  // One render at a time per screen: two at once would both draw into the same page.
+  const queue = [];
+  function renderOne(i) { return (queue[i] = (queue[i] || Promise.resolve()).then(() => draw(i)).catch(() => {})); }
+  async function draw(i) {
+    const f = frames[i];
+    if (!f || !f.contentWindow || !f.contentWindow.renderSlide) return;
+    const r = await api(`/api/slide?target=${target}&i=${i}&locale=${encodeURIComponent(locale)}`);
+    if (!r.data) { $('#msg').textContent = (r.problems || [r.error]).join('\n'); return; }
+    $('#msg').textContent = (r.problems || []).join('\n');
+    try {
+      const info = await f.contentWindow.renderSlide(r.data);
+      boxes[i] = (info && info.boxes) || null;
+      const m = minis[i];
+      if (m && m.contentWindow && m.contentWindow.renderSlide) await m.contentWindow.renderSlide(structuredClone(r.data));
+    } catch (e) { $('#msg').textContent = String(e.message || e); }
+    overlay(i);
+  }
+  function select(i) {
+    sel = i; item = null;
+    $$('#strip .shot').forEach((c, k) => c.classList.toggle('on', k === i));
+    frames.forEach((_, k) => overlay(k));
+    sideMeta(); inspector();
+    $$('#strip .shot')[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }
+
+  // ---------- handles drawn over the selected screen: device, cards and free elements
+  function overlay(i) {
+    const c = $$('#strip .shot')[i]; if (!c) return;
+    const o = $('.over', c); o.innerHTML = '';
+    if (i !== sel || !isShots() || !boxes[i]) return;
+    const s = deck.slides[i], b = boxes[i];
+    const add = (kind, ref, r, label, resizable = true) => {
+      const h = document.createElement('div');
+      h.className = 'hbox' + (item && item.kind === kind && item.ref === ref ? ' on' : '');
+      Object.assign(h.style, { left: r.x * zoom + 'px', top: r.y * zoom + 'px', width: r.w * zoom + 'px', height: r.h * zoom + 'px' });
+      h.innerHTML = `<span class="tag">${esc(label)}</span>` + (resizable ? '<i class="grip"></i>' : '');
+      o.append(h);
+      drag(h, kind, ref);
+    };
+    if (b.devices[0] && (s.layout || '') !== 'list') {
+      const xs = b.devices.map((d) => d.x), ys = b.devices.map((d) => d.y);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      const w = Math.max(...b.devices.map((d) => d.x + d.w)) - x, h = Math.max(...b.devices.map((d) => d.y + d.h)) - y;
+      add('device', 0, { x: Math.max(0, x), y: Math.max(0, y), w: Math.min(w, T().size.w - Math.max(0, x)), h: Math.min(h, T().size.h - Math.max(0, y)) }, 'Device');
+    }
+    b.callouts.forEach((cb) => { if (!cb.auto && cb.ci !== null) add('callout', cb.ci, cb, 'Card'); });
+    b.elements.forEach((eb) => add('element', eb.id, eb, 'Element'));
+  }
+  function drag(h, kind, ref) {
+    h.onpointerdown = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const resize = e.target.classList.contains('grip');
+      const sx = e.clientX, sy = e.clientY, r0 = { l: h.offsetLeft, t: h.offsetTop, w: h.offsetWidth, h: h.offsetHeight };
+      let dx = 0, dy = 0, k = 1;
+      const mv = (ev) => {
+        dx = ev.clientX - sx; dy = ev.clientY - sy;
+        if (resize) { k = Math.max(0.15, (r0.w + dx) / r0.w); h.style.width = r0.w * k + 'px'; h.style.height = r0.h * k + 'px'; }
+        else { h.style.left = r0.l + dx + 'px'; h.style.top = r0.t + dy + 'px'; }
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv);
+        const moved = Math.abs(dx) > 2 || Math.abs(dy) > 2;
+        item = { kind, ref };
+        if (!moved) { overlay(sel); inspector(); return; }
+        const W = T().size.w, H = T().size.h, fx = dx / zoom / W, fy = dy / zoom / H, s = S();
+        if (kind === 'device') {
+          const d = { x: 0, y: 0, scale: 1, ...(s.device || {}) };
+          setSlide({ device: resize ? { ...d, scale: r3(clamp(d.scale * k, 0.4, 1.6)) } : { ...d, x: r3(d.x + fx), y: r3(d.y + fy) } });
+        } else if (kind === 'callout') {
+          const list = structuredClone(s.callouts || []), c = list[ref]; if (!c) return;
+          if (resize) c.w = r3(clamp(c.w * k, 0.08, 1)); else { c.x = r3(c.x + fx); c.y = r3(c.y + fy); }
+          setSlide({ callouts: list });
+        } else {
+          const list = structuredClone(s.elements || []), el = list.find((x) => x.id === ref); if (!el) return;
+          if (resize) el.w = r3(clamp((el.w || 0.4) * k, 0.03, 1.2)); else { el.x = r3((el.x || 0) + fx); el.y = r3((el.y || 0) + fy); }
+          setSlide({ elements: list });
+        }
+      };
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up, { once: true });
+    };
+  }
+
+  // ---------- inspector
+  const F = (label, html) => `<div class="f"><span>${label}</span>${html}</div>`;
+  const opt = (list, cur) => list.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`; }).join('');
+  const range = (key, v, lo, hi, step, fmt) => `<div class="row"><input type="range" data-r="${key}" min="${lo}" max="${hi}" step="${step}" value="${v}"><span class="val" style="flex:none;width:44px">${fmt(v)}</span></div>`;
+  const pct = (v) => Math.round(v * 100) + '%', deg = (v) => (+v).toFixed(0) + '°', num = (v) => (+v).toFixed(1);
+
+  function inspector() {
+    const p = $('#insp');
+    if (!isShots()) { p.innerHTML = `<h3>${esc(T().label)}</h3><p class="hint">This image is made from the <b>header</b> or <b>featureGraphic</b> part of the config. Change its words there, or ask Claude; the theme, font and brand colour above apply to it too.</p>`; return; }
+    const s = S(), layout = s.layout || (sel ? 'device-bottom' : 'hero'), caps = T().captures;
+    const ts = { eyebrow: 1, headline: 1, sub: 1, ...(s.textScale || {}) };
+    const dev = { x: 0, y: 0, scale: 1, ...(s.device || {}) };
+    const badge = s.badge || null, bmode = !badge ? 'none' : badge.text ? 'text' : 'icon';
+    const shotSel = (k) => `<div class="row"><select data-screen="${k}">${opt(['', ...caps].map((c) => [c, c || '(none)']), (s.screens || [])[k] || '')}</select><button data-upload="${k}">Upload</button></div>`;
+    let h = `<h3>Screen ${sel + 1}</h3>` +
+      F('Layout', `<select data-k="layout">${opt(['hero', 'device-bottom', 'device-top', 'duo', 'list'], layout)}</select>`) +
+      F('Background', `<div class="row"><select data-bg>${opt([['own', 'Own colour'], ['dark', 'Tone: dark'], ['light', 'Tone: light'], ['tint', 'Tone: tint'], ['brand', 'Tone: brand']], s.color ? 'own' : s.tone || 'dark')}</select>${s.color ? `<input type="color" data-k="color" value="${esc(s.color)}">` : ''}</div>`) +
+      `<h3>Words</h3>` +
+      F('Label', `<input type="text" data-l="eyebrow" value="${esc(txt(s.eyebrow))}" placeholder="Small label above the headline">`) +
+      F('Headline <small>new line = line break, *word* = accent colour</small>', `<textarea rows="2" data-l="headline">${esc(txt(s.headline))}</textarea>`) +
+      F('Sub line', `<textarea rows="2" data-l="sub">${esc(txt(s.sub))}</textarea>`) +
+      F('Label size', range('ts.eyebrow', ts.eyebrow, 0.5, 2, 0.05, pct)) +
+      F('Headline size', range('ts.headline', ts.headline, 0.5, 2, 0.05, pct)) +
+      F('Sub line size', range('ts.sub', ts.sub, 0.5, 2, 0.05, pct));
+    if (layout !== 'list') {
+      h += `<h3>Screenshot</h3>` + F(layout === 'duo' ? 'Front device' : 'Screen', shotSel(0)) + (layout === 'duo' ? F('Back device', shotSel(1)) : '') +
+        `<h3>Device</h3>` +
+        F('Shown', `<select data-k="fit">${opt([['cut', 'Running off the edge'], ['full', 'Whole device']], s.fit || 'cut')}</select>`) +
+        F('Size', range('dev.scale', dev.scale, 0.4, 1.6, 0.02, pct)) +
+        F('Tilt', range('rotate', s.rotate || 0, -12, 12, 1, deg)) +
+        `<div class="row" style="margin-bottom:9px"><button data-devreset>Reset position and size</button></div><p class="hint">Drag the device on the canvas to move it; drag its corner dot to resize.</p>` +
+        `<h3>Magnifier</h3><div class="row" style="margin-bottom:9px"><button data-zoom>${s.zoom ? 'Edit the zoomed area' : 'Zoom one part of the screen'}</button></div>`;
+    }
+    h += `<h3>Corner badge</h3>` +
+      `<div class="row" style="margin-bottom:9px"><select data-bmode>${opt([['none', 'None'], ['icon', 'Icon'], ['text', 'Short label']], bmode)}</select>` +
+      (bmode === 'none' ? '' : `<input type="text" data-bval value="${esc(bmode === 'text' ? badge.text : badge.icon)}" placeholder="${bmode === 'text' ? '16:9' : 'play'}"><select data-bside style="flex:none;width:74px">${opt([['', 'Auto'], 'left', 'right'], badge.side || '')}</select>`) + `</div>` +
+      `<h3>Elements</h3><div class="row" style="margin-bottom:9px"><button data-add="text">+ Text</button><button data-add="image">+ Image</button><button data-add="card">+ Card</button></div>` +
+      `<p class="hint">A card is a piece cut from a real screen. Click an element on the canvas to edit it; drag to move, corner dot to resize.</p>`;
+    (s.callouts || []).forEach((c, i) => {
+      const on = item && item.kind === 'callout' && item.ref === i;
+      h += `<div class="card ${on ? 'on' : ''}"><div class="t" data-pick="callout:${i}"><b>Card · ${esc(c.screen)}</b><button data-del="callout:${i}" class="danger">Delete</button></div>` +
+        (on ? F('Width', range(`co.${i}.w`, c.w, 0.08, 1, 0.01, pct)) + F('Tilt', range(`co.${i}.rotate`, c.rotate || 0, -15, 15, 1, deg)) : '') + `</div>`;
+    });
+    (s.elements || []).forEach((e) => {
+      const on = item && item.kind === 'element' && item.ref === e.id, id = esc(e.id);
+      h += `<div class="card ${on ? 'on' : ''}"><div class="t" data-pick="element:${id}"><b>${e.type === 'image' ? 'Image' : 'Text'}${e.type === 'image' ? '' : ' · ' + esc(txt(e.text).slice(0, 18))}</b><button data-del="element:${id}" class="danger">Delete</button></div>`;
+      if (on && e.type !== 'image') {
+        h += F('Text', `<textarea rows="2" data-et="${id}">${esc(txt(e.text))}</textarea>`) + F('Size', range(`el.${id}.size`, e.size || 4, 1.5, 14, 0.1, num)) +
+          `<div class="row" style="margin-bottom:9px"><select data-ek="${id}:weight">${opt([[400, 'Regular'], [600, 'Semibold'], [700, 'Bold'], [800, 'Heavy']], e.weight || 600)}</select><select data-ek="${id}:align">${opt(['left', 'center', 'right'], e.align || 'center')}</select>` +
+          `<input type="color" data-ek="${id}:color" value="${esc(e.color || '#111111')}" title="Text colour">${e.color ? `<button data-eauto="${id}" title="Use the slide's own text colour">Auto</button>` : ''}</div>`;
+      }
+      if (on && e.type === 'image') h += F('Corner rounding', range(`el.${id}.radius`, e.radius || 0, 0, 12, 0.5, num)) + `<div class="row" style="margin-bottom:9px"><label style="flex:none"><input type="checkbox" data-eshadow="${id}" ${e.shadow === false ? '' : 'checked'}> Shadow</label></div>`;
+      if (on) h += F('Width', range(`el.${id}.w`, e.w || 0.4, 0.03, 1.2, 0.01, pct)) + F('Tilt', range(`el.${id}.rotate`, e.rotate || 0, -30, 30, 1, deg));
+      h += `</div>`;
+    });
+    p.innerHTML = h;
+
+    // wiring
+    $$('[data-k]', p).forEach((e) => (e.onchange = () => setSlide({ [e.dataset.k]: e.value }, e.dataset.k === 'layout' ? 'slide' : 'slide')));
+    const bg = $('[data-bg]', p);
+    bg.onchange = () => setSlide(bg.value === 'own' ? { color: s.color || '#FFE1DC' } : { tone: bg.value, color: null });
+    $$('[data-l]', p).forEach((e) => (e.onchange = () => setSlide({ [e.dataset.l]: setTxt(s[e.dataset.l], e.value) })));
+    $$('[data-screen]', p).forEach((e) => (e.onchange = () => { const sc = [...(s.screens || [])]; sc[+e.dataset.screen] = e.value; setSlide({ screens: sc.filter(Boolean) }); }));
+    $$('[data-upload]', p).forEach((e) => (e.onclick = () => pickFile(async (file) => {
+      const r = await upload(file, `target=${target}&locale=${encodeURIComponent(locale)}`);
+      if (r.error) { $('#msg').textContent = r.error; return; }
+      const sc = [...(s.screens || [])]; sc[+e.dataset.upload] = r.name;
+      built = ''; setSlide({ screens: sc.filter(Boolean) }, 'rebuild');
+    })));
+    $$('[data-r]', p).forEach((e) => {
+      const val = e.nextElementSibling, key = e.dataset.r, fmt = key.includes('rotate') ? deg : key.endsWith('.size') || key.endsWith('.radius') ? num : pct;
+      e.oninput = () => (val.textContent = fmt(e.value));
+      e.onchange = () => {
+        const v = +e.value, [a, b, c] = key.split('.');
+        if (a === 'ts') return setSlide({ textScale: { ...ts, [b]: v } });
+        if (a === 'dev') return setSlide({ device: { ...dev, scale: v } });
+        if (a === 'rotate') return setSlide({ rotate: v || null });
+        if (a === 'co') { const list = structuredClone(s.callouts); list[+b][c] = v; return setSlide({ callouts: list }); }
+        const list = structuredClone(s.elements); list.find((x) => x.id === b)[c] = v; setSlide({ elements: list });
+      };
+    });
+    const dr = $('[data-devreset]', p); if (dr) dr.onclick = () => setSlide({ device: null, rotate: null });
+    const zb = $('[data-zoom]', p); if (zb) zb.onclick = () => openPicker('zoom');
+    const bm = $('[data-bmode]', p);
+    bm.onchange = () => setSlide({ badge: bm.value === 'none' ? null : bm.value === 'text' ? { text: '16:9' } : { icon: 'play' } });
+    const bv = $('[data-bval]', p);
+    if (bv) bv.onchange = () => setSlide({ badge: { ...badge, [bmode === 'text' ? 'text' : 'icon']: bv.value.trim() || (bmode === 'text' ? '16:9' : 'play') } });
+    const bs = $('[data-bside]', p);
+    if (bs) bs.onchange = () => { const nb = { ...badge }; if (bs.value) nb.side = bs.value; else delete nb.side; setSlide({ badge: nb }); };
+    $$('[data-add]', p).forEach((e) => (e.onclick = () => {
+      const id = 'e' + Date.now().toString(36);
+      if (e.dataset.add === 'text') { item = { kind: 'element', ref: id }; return setSlide({ elements: [...(s.elements || []), { id, type: 'text', text: setTxt(null, 'Your text'), x: 0.15, y: 0.5, w: 0.7, size: 4.5, weight: 700, align: 'center' }] }); }
+      if (e.dataset.add === 'card') return openPicker('card');
+      pickFile(async (file) => {
+        const r = await upload(file, 'kind=asset');
+        if (r.error) { $('#msg').textContent = r.error; return; }
+        item = { kind: 'element', ref: id };
+        setSlide({ elements: [...(s.elements || []), { id, type: 'image', src: r.src, x: 0.3, y: 0.5, w: 0.4, radius: 2 }] });
+      });
+    }));
+    $$('[data-pick]', p).forEach((e) => (e.onclick = (ev) => {
+      if (ev.target.dataset.del) return;
+      const [kind, ref] = e.dataset.pick.split(':'); item = { kind, ref: kind === 'callout' ? +ref : ref }; overlay(sel); inspector();
+    }));
+    $$('[data-del]', p).forEach((e) => (e.onclick = () => removeItem(...e.dataset.del.split(':'))));
+    $$('[data-et]', p).forEach((e) => (e.onchange = () => { const list = structuredClone(s.elements), el = list.find((x) => x.id === e.dataset.et); el.text = setTxt(el.text, e.value); setSlide({ elements: list }); }));
+    $$('[data-ek]', p).forEach((e) => (e.onchange = () => { const [id, k] = e.dataset.ek.split(':'), list = structuredClone(s.elements); list.find((x) => x.id === id)[k] = k === 'weight' ? +e.value : e.value; setSlide({ elements: list }); }));
+    $$('[data-eauto]', p).forEach((e) => (e.onclick = () => { const list = structuredClone(s.elements); delete list.find((x) => x.id === e.dataset.eauto).color; setSlide({ elements: list }); }));
+    $$('[data-eshadow]', p).forEach((e) => (e.onchange = () => { const list = structuredClone(s.elements); list.find((x) => x.id === e.dataset.eshadow).shadow = e.checked; setSlide({ elements: list }); }));
+  }
+  function removeItem(kind, ref) {
+    const s = S(); item = null;
+    if (kind === 'callout') setSlide({ callouts: (s.callouts || []).filter((_, i) => i !== +ref) });
+    else setSlide({ elements: (s.elements || []).filter((x) => x.id !== ref) });
+  }
+
+  // ---------- files
+  let onFile = null;
+  function pickFile(cb) { onFile = cb; const f = $('#filepick'); f.value = ''; f.click(); }
+  $('#filepick').onchange = (e) => { const f = e.target.files[0]; if (f && onFile) onFile(f); };
+  async function upload(file, query) {
+    const ext = (file.name.match(/\.([a-z0-9]+)$/i) || [, 'png'])[1].toLowerCase();
+    const r = await fetch(`/api/upload?${query}&name=${encodeURIComponent(file.name)}&ext=${ext}`, { method: 'POST', body: file });
+    return r.json();
+  }
+
+  // ---------- area picker (magnifier, and a card cut from any screen)
+  let pmode = null, parea = null;
+  function openPicker(mode) {
+    const s = S(); pmode = mode; parea = null;
+    const z = Array.isArray(s.zoom) ? s.zoom[0] : s.zoom;
+    $('#ptitle').textContent = mode === 'zoom' ? 'Zoom one part' : 'Card from a screen';
+    $('#phelp').textContent = mode === 'zoom' ? 'Drag a box around the part the headline is about. It is enlarged over its own place on the device.' : 'Drag a box around a piece of any screen. It becomes a floating card you can move and resize.';
+    $('#pscalerow').style.display = mode === 'zoom' ? '' : 'none';
+    $('#pscreenrow').style.display = mode === 'card' ? '' : 'none';
+    $('#pdel').style.display = mode === 'zoom' && z ? '' : 'none';
+    $('#pscreen').innerHTML = T().captures.map((c) => `<option${c === (s.screens || [])[0] ? ' selected' : ''}>${esc(c)}</option>`).join('');
+    $('#pscale').value = (z && z.scale) || '';
+    const show = (name) => { $('#pimg').src = `/api/capture?target=${target}&locale=${encodeURIComponent(locale)}&name=${encodeURIComponent(name)}&t=${Date.now()}`; };
+    show(mode === 'zoom' ? (z && z.screen) || (s.screens || [])[0] : $('#pscreen').value);
+    $('#pscreen').onchange = () => { parea = null; $('#psel').style.display = 'none'; show($('#pscreen').value); };
+    const a = mode === 'zoom' && z && (Array.isArray(z.area) ? z.area : z.area && (z.area[target] || z.area.default));
+    $('#pimg').onload = () => { if (a) { parea = a; drawSel(); } else $('#psel').style.display = 'none'; };
+    $('#picker').classList.add('on');
+  }
+  function drawSel() {
+    const im = $('#pimg'), b = $('#psel');
+    if (!parea) { b.style.display = 'none'; return; }
+    Object.assign(b.style, { display: 'block', left: parea[0] * im.clientWidth + 'px', top: parea[1] * im.clientHeight + 'px', width: parea[2] * im.clientWidth + 'px', height: parea[3] * im.clientHeight + 'px' });
+  }
+  $('.pick').onpointerdown = (e) => {
+    const im = $('#pimg'), r = im.getBoundingClientRect();
+    const fx = (v) => clamp((v - r.left) / r.width, 0, 1), fy = (v) => clamp((v - r.top) / r.height, 0, 1);
+    const x0 = fx(e.clientX), y0 = fy(e.clientY);
+    const mv = (ev) => { const x1 = fx(ev.clientX), y1 = fy(ev.clientY); parea = [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)].map(r3); drawSel(); };
+    window.addEventListener('pointermove', mv);
+    window.addEventListener('pointerup', () => window.removeEventListener('pointermove', mv), { once: true });
+  };
+  const closePicker = () => $('#picker').classList.remove('on');
+  $('#pcancel').onclick = closePicker;
+  $('#pdel').onclick = () => { closePicker(); setSlide({ zoom: null }); };
+  $('#psave').onclick = () => {
+    if (!parea || parea[2] < 0.03 || parea[3] < 0.015) { alert('Drag a box on the screen first.'); return; }
+    const s = S(); closePicker();
+    if (pmode === 'zoom') { const z = { area: parea }; if ($('#pscale').value) z.scale = +$('#pscale').value; return setSlide({ zoom: z }); }
+    const list = [...(s.callouts || []), { screen: $('#pscreen').value, crop: parea, x: 0.12, y: 0.62, w: 0.6, rotate: -3 }];
+    item = { kind: 'callout', ref: list.length - 1 };
+    setSlide({ callouts: list });
+  };
+
+  // ---------- top bar
+  $('#appname').onchange = (e) => save({ app: { name: e.target.value } }, 'all');
+  $('#locale').onchange = (e) => { locale = e.target.value; load('all'); };
+  // ---------- theme gallery
+  let gobs = null;
+  function openGallery() {
+    const cats = [...new Set(deck.styles.flatMap((x) => (x.plain ? [] : x.categories)))].sort();
+    $('#gcat').innerHTML = `<option value="">All categories</option><option value="__plain">Plain directions (no subject)</option>` + cats.map((c) => `<option>${esc(c)}</option>`).join('');
+    $('#gsearch').value = ''; $('#gallery').classList.add('on'); drawGallery(); $('#gsearch').focus();
+  }
+  function drawGallery() {
+    const q = $('#gsearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean), cat = $('#gcat').value;
+    const first = deck.targets.find((t) => t.kind === 'shot') || deck.targets[0], W = first.size.w, H = first.size.h, cw = 150, k = cw / W;
+    const hit = (x) => { const hay = (x.id + ' ' + x.name + ' ' + x.categories.join(' ') + ' ' + x.idea).toLowerCase(); return q.every((w) => hay.includes(w)); };
+    const list = deck.styles.filter((x) => (cat === '__plain' ? x.plain : !cat || x.categories.includes(cat)) && hit(x));
+    // The theme in use first, then subject themes, then the plain directions.
+    list.sort((a, b) => (b.id === deck.theme.style) - (a.id === deck.theme.style) || a.plain - b.plain || a.name.localeCompare(b.name));
+    $('#gcount').textContent = `${list.length} of ${deck.styles.length}`;
+    const grid = $('#ggrid'); grid.innerHTML = '';
+    if (gobs) gobs.disconnect();
+    // Previews are drawn only for cards on screen, a few at a time.
+    gobs = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting || en.target.dataset.done) return;
+      en.target.dataset.done = '1';
+      const pv = $('.pv', en.target), f = document.createElement('iframe');
+      Object.assign(f.style, { width: W + 'px', height: H + 'px', transform: `scale(${k})` });
+      f.src = '/renderer/slide.html';
+      f.onload = async () => {
+        const r = await api(`/api/slide?target=${first.id}&i=0&locale=${encodeURIComponent(locale)}&style=${encodeURIComponent(en.target.dataset.id)}`);
+        if (r.data && f.contentWindow && f.contentWindow.renderSlide) f.contentWindow.renderSlide(r.data).catch(() => {});
+      };
+      pv.append(f);
+    }), { root: grid, rootMargin: '200px' });
+    for (const x of list) {
+      const c = document.createElement('div');
+      c.className = 'gcard' + (x.id === deck.theme.style ? ' on' : '');
+      c.dataset.id = x.id;
+      c.innerHTML = `<div class="pv" style="width:${cw}px;height:${Math.round(H * k)}px"></div><span class="tagline">${x.id === deck.theme.style ? 'In use' : x.plain ? 'Plain direction' : x.origin === 'built-in' || !x.origin ? 'Theme' : 'Theme · ' + esc(x.origin)}</span><b>${esc(x.name)}</b><span class="cats">${esc(x.categories.slice(0, 4).join(' · '))}</span><span class="idea">${esc(x.idea)}</span>`;
+      c.onclick = () => { $('#gallery').classList.remove('on'); save({ theme: { style: x.id }, themeSwitch: true }, 'all'); };
+      grid.append(c); gobs.observe(c);
+    }
+  }
+  $('#themebtn').onclick = openGallery;
+  $('#gclose').onclick = () => $('#gallery').classList.remove('on');
+  $('#gsearch').oninput = drawGallery;
+  $('#gcat').onchange = drawGallery;
+  $('#gallery').onpointerdown = (e) => { if (e.target.id === 'gallery') $('#gallery').classList.remove('on'); };
+  $('#type').onchange = (e) => save({ theme: { type: e.target.value } }, 'all');
+  $('#align').onchange = (e) => save({ theme: { align: e.target.value } }, 'all');
+  $('#brand').onchange = (e) => save({ theme: { brand: e.target.value.toUpperCase() } }, 'all');
+  $('#font').onchange = (e) => { const f = { ...(deck.theme.font || {}) }; if (e.target.value) f.family = e.target.value; else delete f.family; save({ theme: { font: Object.keys(f).length ? f : null } }, 'all'); };
+  $('#add').onclick = () => { const after = S().id; sel += 1; item = null; save({ add: { after } }, 'rebuild'); };
+  const step = async (what) => { state(what); item = null; await api('/api/' + what, {}); built = ''; await load('rebuild'); };
+  $('#undo').onclick = () => step('undo');
+  $('#redo').onclick = () => step('redo');
+  const setZoom = (z) => { zoom = clamp(z, 0.05, 1); built = ''; load('rebuild'); };
+  $('#zin').onclick = () => setZoom(zoom * 1.2);
+  $('#zout').onclick = () => setZoom(zoom / 1.2);
+  $('#zfit').onclick = () => setZoom(fitZoom());
+  $('#export').onclick = async () => {
+    state('exporting'); $('#msg').textContent = 'Exporting every size. This takes a little while...';
+    const r = await api('/api/export', {});
+    $('#msg').textContent = (r.log || r.error || '') + (r.ok ? `\nSaved in ${r.out}` : '');
+    state(r.ok ? 'exported' : 'export failed');
+  };
+  window.addEventListener('keydown', (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); step(e.shiftKey ? 'redo' : 'undo'); }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && item && item.kind !== 'device') { e.preventDefault(); removeItem(item.kind, String(item.ref)); }
+    if (e.key === 'Escape') { if ($('#gallery').classList.contains('on')) $('#gallery').classList.remove('on'); else if ($('#picker').classList.contains('on')) closePicker(); else if (item) { item = null; overlay(sel); inspector(); } }
+  });
+  $('#strip').addEventListener('pointerdown', (e) => { if (e.target.classList.contains('over') && item) { item = null; overlay(sel); inspector(); } });
+
+  load('rebuild');
+})();

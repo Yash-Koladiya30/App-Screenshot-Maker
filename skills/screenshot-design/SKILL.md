@@ -96,6 +96,27 @@ other than over its source; keep those off the headline. Two at most per slide.
 - Data must look like a real working day: plausible names, amounts and times; no "test", "asdf",
   lorem ipsum, 0.00 totals or error toasts.
 
+- **No large blank area inside the device.** An editor with an empty canvas, a list with two rows or a
+  dark preview leaves a hole the owner sees at once. Capture a fuller state; if the screen really is
+  like that, cover the blank part (and only the blank part) with one to three `callouts` cropped from
+  real captures of that feature, staggered, tilted a few degrees.
+- Measure every `zoom` and `callouts` area on the full-size capture, by pixels, not by eye from a
+  scaled preview. Render the crop alone and look at it before placing it.
+
+## When the person pushes back
+
+Owners describe the symptom, not the cause. `../app-screenshot-maker/references/field-notes.md` has
+the table; the short form:
+
+- "Plain", "just a colour", "just a gradient": the background has no subject. Give it one that is
+  true of the app. For media and template apps, a faded wall of the app's own content works best:
+  `"style": "wall"` with `theme.wall.tiles` (`design-director/references/directions.md`).
+- "Too dark", "weird", "funky": too many loud things. Take away: light tint tones with dark text,
+  one accent, upright devices, tone-on-tone art, sentence case. Do not add different decoration.
+- "The phone is cut": use `fit: "full"` on every slide with a smaller `deviceScale`. Do not defend
+  the crop.
+- "Another design": a new version beside the old one, never over it.
+
 ## Product page header (App Store)
 
 A different job from screenshots: one idea, one short phrase, seen above everything else.
@@ -109,7 +130,7 @@ A different job from screenshots: one idea, one short phrase, seen above everyth
   No text, no feature labels, nothing that matters if it is cropped away.
 - Give it six to eight of the app's best screens as `screens`, and the single best one as `screen`
   (shown under the phrase on the 16:9 universal asset).
-- Open `sheet-app-store-header-<locale>.png` and `sheet-app-store-universal-<locale>.png`: the safe
+- Open `sheet-app-store-header-<locale>.png` and `sheet-app-store-universal-<locale>.png` (and `sheet-app-store-search-<locale>.png`): the safe
   area is outlined. Check that nothing important sits outside it and that the phrase reads at a glance.
 - No prices, URLs, awards, other platforms' logos or claims you cannot prove.
 
@@ -128,6 +149,9 @@ Open the sheet for each target, then full-size images.
 - [ ] No headline is cut, overlaps a device, or shrank below 0.75 (see `report.json`).
 - [ ] No device hides the part of the screen its headline talks about.
 - [ ] No neighbour's bleeding device covers text on the next slide.
+- [ ] No art (dots, rings, frames, outline words, objects) behind or touching the headline, sub line or label.
+- [ ] No large blank area inside any device.
+- [ ] If the person asked for whole devices, every device is whole on every slide and size.
 - [ ] Status bars are clean and the same on every capture: 9:41, full signal, full battery.
 - [ ] No permission prompts, keyboards, spinners, debug banners, placeholder or personal data.
 - [ ] Accent text has enough contrast on every tone (the renderer adjusts it; check it still looks like the brand).

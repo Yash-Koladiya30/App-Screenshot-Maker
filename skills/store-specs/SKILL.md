@@ -41,7 +41,7 @@ be set per custom product page and as a product page optimisation treatment.
 |---|---|---|---|
 | Product page header | 3840x1646 (21:9) | 1646x661 at x 1097, y 493 | `app-store-header/3840x1646` |
 | Universal (header and search results) | 5244x2950 (16:9) | 1402x962 at x 1921, y 660 | `app-store-universal/5244x2950` |
-| Search results only | 3:2, 1920x1280 to 3840x2560 | up to 2168x1030 at x 836, y 765 | not produced |
+| Search results only | 3:2, 1920x1280 to 3840x2560 | 2168x1030 at x 836, y 765 (on 3840x2560) | `app-store-search/3840x2560` |
 
 - PNG only for the header and universal assets, **no alpha**.
 - One image per placement. It is cropped differently on each device and orientation, so everything
@@ -96,6 +96,7 @@ output/app-store/ipad/2064x2752/<locale>/     -> iPad 13" Display
 output/app-store/ipad/2048x2732/<locale>/     -> iPad 12.9" Display (same slot family)
 output/app-store/app-store-header/3840x1646/<locale>/    -> Header and Search Results > Header
 output/app-store/app-store-universal/5244x2950/<locale>/ -> Header and Search Results > Universal
+output/app-store/app-store-search/3840x2560/<locale>/    -> Header and Search Results > Search Results
 output/google-play/android-phone/1080x1920/   -> Phone screenshots
 output/google-play/android-tablet-7/1200x1920/  -> 7-inch tablet screenshots
 output/google-play/android-tablet-10/1600x2560/ -> 10-inch tablet screenshots

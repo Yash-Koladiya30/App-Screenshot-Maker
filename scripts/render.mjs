@@ -28,9 +28,12 @@ try { cfg = loadConfig(args.config || 'screenshots.json'); } catch (e) { console
 const out = path.resolve(cfg.__dir, args.out || cfg.out || 'output');
 const targets = (args.target ? String(args.target).split(',') : cfg.targets).filter((t) => SPECS.targets[t]);
 if (cfg.featureGraphic && !args.target && !targets.includes('feature-graphic')) targets.push('feature-graphic');
-if (cfg.header && !args.target) for (const t of ['app-store-header', 'app-store-universal']) if (!targets.includes(t)) targets.push(t);
+if (cfg.header && !args.target) for (const t of ['app-store-header', 'app-store-universal', 'app-store-search']) if (!targets.includes(t)) targets.push(t);
 const locales = args.locale ? String(args.locale).split(',') : cfg.locales;
 const only = args.slide ? Number(args.slide) - 1 : null;
+if (args.slide && !(Number.isInteger(only) && only >= 0)) { console.error('--slide takes a slide number starting at 1'); process.exit(2); }
+if (args.target && !targets.length) { console.error(`--target: none of "${args.target}" is a known target (${Object.keys(SPECS.targets).join(', ')})`); process.exit(2); }
+fs.mkdirSync(out, { recursive: true });
 const url = (f) => pathToFileURL(f).href;
 
 const browser = await launch();
@@ -114,7 +117,13 @@ for (const target of targets) {
         if (si === 0) for (const n of notes) (gaps[`${target}|${n.locale}|${n.kind}`] ||= new Set()).add(n.name);
         if (si === 0) report.errors.push(...problems.map((p) => `${target}: ${p}`));
         if (!data) continue;
-        const info = await page.evaluate((d) => window.renderSlide(d), data);
+        // One bad asset (a missing icon or font, a broken capture) must not end the whole run without a report.
+        let info;
+        try { info = await page.evaluate((d) => window.renderSlide(d), data); }
+        catch (e) { report.errors.push(`${target} ${locale} ${data.id}: could not be drawn (${String(e.message || e).split('\n')[0]})`); continue; }
+        // A renamed slide would otherwise leave its old file beside the new one.
+        const prefix = String(i + 1).padStart(2, '0') + '-';
+        for (const old of fs.readdirSync(dir)) if (old.startsWith(prefix) && old !== `${prefix}${data.id}.png`) fs.rmSync(path.join(dir, old), { force: true });
         await settle();
         const file = path.join(dir, `${String(i + 1).padStart(2, '0')}-${data.id}.png`);
         fs.writeFileSync(file, opaque(await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.w, height: size.h } })));
@@ -187,6 +196,20 @@ for (const [key, set] of Object.entries(gaps)) {
   report.warnings.push(kind === 'capture'
     ? `${target} ${locale}: no ${locale} capture for ${set.size} screen(s) (${list}); the ${cfg.locales[0]} screen is shown under the ${locale} caption. Capture the app in ${locale}.`
     : `${target} ${locale}: ${set.size} slide(s) have no ${locale} caption (${list}); the ${cfg.locales[0]} text is used. Translate them.`);
+}
+// A full run owns the output folder: targets and languages that are no longer in the config are removed,
+// so an old set cannot be uploaded by mistake.
+if (only == null && !args.target && !args.locale && !args.board) {
+  for (const [t, sp] of Object.entries(SPECS.targets)) {
+    const tdir = path.join(out, sp.store, t);
+    if (!fs.existsSync(tdir)) continue;
+    if (!targets.includes(t)) { fs.rmSync(tdir, { recursive: true, force: true }); continue; }
+    for (const sz of fs.readdirSync(tdir)) {
+      const sdir = path.join(tdir, sz);
+      if (!fs.statSync(sdir).isDirectory()) continue;
+      for (const l of fs.readdirSync(sdir)) if (!l.startsWith('.') && !locales.includes(l)) fs.rmSync(path.join(sdir, l), { recursive: true, force: true });
+    }
+  }
 }
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
 console.log(`rendered ${report.files.length} images -> ${out}`);

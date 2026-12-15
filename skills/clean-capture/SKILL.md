@@ -38,6 +38,11 @@ more, so they need more care.
 | 4 | **Run-time setup in the tour**: dismiss the dialog once, write the stored preference, call the API that marks a tip as seen | no |
 | 5 | **A temporary code change**, saved and restored with `temp.mjs` | yes, briefly |
 
+A throwaway copy of the project outside the repo (`rsync -a --exclude .git <app>/ <scratch>/src/`),
+built from there, is the safest form of rung 5 when several files must change (a capture driver,
+prompts off, simulator fixes): the real checkout is never touched and nothing needs restoring.
+The same rules apply to the copy: behaviour only, never content.
+
 Typical fixes:
 
 | problem | first try | if that fails |
@@ -48,6 +53,7 @@ Typical fixes:
 | React Native yellow/red boxes | Release build | Rung 5: `LogBox.ignoreAllLogs()` at start-up |
 | Staging / DEV label | Point the build at production config or the label's own flag | Rung 5: hide the label widget |
 | Rating prompt, tracking prompt, consent form | Pre-set the "already asked" state; grant permissions with the capture script | Rung 5: early return in the function that shows it |
+| Notification prompt, Apple account sign-in sheet | Not grantable with `simctl privacy`. Pre-set the entitlement in stored preferences so no receipt check runs | Rung 5: early return in the receipt check; make the notification request a no-op (`StoreShotsDriver` does this) |
 | "Update available", "What's new" | Set the stored "seen version" before the tour | Rung 5: early return |
 | Coach marks, tooltips, onboarding tips | Mark onboarding complete in stored preferences | Rung 5: early return |
 | Empty lists, zero totals | Seed or demo data (see `app-capture`) | Never fake data in the UI code |

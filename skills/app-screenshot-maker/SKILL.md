@@ -16,6 +16,10 @@ per machine; it needs Node 20+ and uses the installed Chrome.
 Work in a folder named `app-screenshots/` at the root of the user's app. Everything you create goes
 there: `app-screenshots/screenshots.json`, `app-screenshots/captures/`, `app-screenshots/output/`.
 
+Read `references/field-notes.md` before the first render: it records what real owners rejected and
+why (blank areas in a capture, plain backgrounds, sets that were too loud, cropped devices), and how
+to capture old native iOS apps that have no UI tests.
+
 ## 1. Understand the app
 
 Load the `app-analysis` skill and follow it: run the scan, read the start screen and main
@@ -100,6 +104,10 @@ first three carry the whole pitch. Run the store word check in that skill.
 node $S/render.mjs --config app-screenshots/screenshots.json --draft
 ```
 
+**When the person asks for another look**, keep the set they have seen: copy the config to
+`screenshots-<name>.json`, render it with `--out output-<name>`, and list every version in the
+hand-over. Change only what they complained about (`references/field-notes.md`, "How people react").
+
 Open `hook-<target>-<locale>.png` first and run the hook test from `first-three`; nothing else
 matters until that passes. Then open each `sheet-<target>-<locale>.png` and judge the set as a row, then open at least the
 first, one duo and the last full-size image per target. Fix and re-render until the review checklist
@@ -112,7 +120,9 @@ node $S/validate.mjs --out app-screenshots/output --config app-screenshots/scree
 
 For the App Store also make the **product page header** (iOS 27 and later): add a `header` block to
 the config (see `references/config.md` and the "Product page header" part of `screenshot-design`),
-render, and check the two header sheets, where Apple's safe area is outlined.
+render, and check the three sheets (header, universal, search results), where Apple's safe area is
+outlined. In the hand-over say which to upload: the universal asset alone, or the header and the
+search image as a pair.
 
 `validate.mjs` must exit 0. Load `store-specs` if it reports anything you do not understand.
 
@@ -128,8 +138,19 @@ Tell the user, briefly:
 - the editor: **start it for them**, do not just name a command. Run
   `node $S/preview.mjs --config app-screenshots/screenshots.json` in the background; it opens in
   their browser by itself and prints its address (it moves to another port if 4517 is taken). Tell
-  them it works only while that command runs, on this computer, and that they can change captions,
-  language, order, layout, art direction and colour there, then press Export.
+  them it works only while that command runs, on this computer.
+  - **This tool's own editor is the only screen to open.** Do not build the set in, or point the
+    person at, any other screenshot editor or page (another skill's template, a hand-written HTML
+    page, a different localhost port). If something the person wants cannot be done in this editor,
+    change the config or extend this tool; do not switch tools halfway.
+  - What they can do there, so you can tell them: pick a theme from the gallery (all themes, searched
+    by subject, each previewed on their own first screenshot); change app name, font, type, alignment
+    and brand colour; add, duplicate, delete and reorder screens; per screen change layout, background
+    (a tone or its own colour), label, headline, sub line and their sizes, the screenshot (pick or
+    upload), whole or cut-off device, a corner badge and a magnifier; drag the device, cards and extra
+    text or images on the canvas, and resize them by the corner dot; undo and redo; export every size.
+  - Start the editor **before** asking which look they prefer, and before uploading anything to a
+    store. The set in the editor is the set that ships.
 
 Be honest about results: screenshots change how many visitors install, which the user can measure
 with Apple product page optimisation or Play store listing experiments. They do not move search

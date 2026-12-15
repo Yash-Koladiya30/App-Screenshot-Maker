@@ -1,4 +1,4 @@
-# The twelve art directions
+# The thirteen art directions
 
 Set with `"theme": { "style": "<id>" }`. Every shape is drawn from the app's own brand colour and a
 seed taken from the app's name, so the same direction looks different for different apps.
@@ -17,6 +17,7 @@ seed taken from the app's name, so the same direction looks different for differ
 | `grid` | Fine measured grid with registration marks | Precision, engineered | Developer tools, finance, analytics, logistics, field work | Kids, wellbeing, anything meant to feel soft |
 | `contour` | Map contour lines around an off-centre peak | Terrain, movement, place | Hiking, running, maps, travel, weather, location-based work | Apps with no link to place or movement |
 | `editorial` | Hairline frame, folio number, serif headline with italic emphasis | Magazine restraint | Reading, news, writing, banking, law, luxury retail | Playful or fast products; it slows them down |
+| `wall` | A faded, slightly tilted wall of the app's own screens or content pieces behind the device, washed in the slide colour; words on clean ground above a thin accent line | "Look how much is inside" | Template, video, photo, design, shopping, recipe, music, learning: any app whose content is visual | The screens are plain forms or lists with nothing to show; or the brand must read as sober and minimal |
 
 ## Pairings that work
 
@@ -34,6 +35,7 @@ seed taken from the app's name, so the same direction looks different for differ
 | `grid` | caps or bold, with eyebrows | left | dark, light, tint | device or cards |
 | `contour` | bold or calm | left | dark, tint, brand | device |
 | `editorial` | serif, with eyebrows | left | light, tint, one dark | cards (`frame: none`) or device |
+| `wall` | bold or calm | centre | tint, light; at most one brand and one dark | device, `fit: "full"`, scale 0.88 to 0.92 |
 
 ## Reading the board
 
@@ -42,3 +44,58 @@ When comparing candidates on the direction board, reject a direction if:
 - shapes touch or cross the headline;
 - it would look the same with any other app's screens dropped in, and nothing ties it to this app's subject;
 - on the `brand` tone the art turns muddy (try `tint` there instead).
+
+## The content wall (`wall`), in detail
+
+This is the direction to reach for when a person says a set looks plain ("just a colour", "just a
+gradient") or too loud ("dark", "weird", "funky"). The background is neither a colour nor
+decoration: it is the app's own content, faded so the device still comes first.
+
+```json
+"theme": {
+  "brand": "#D6245F", "style": "wall", "type": "bold", "align": "center", "deviceScale": 0.9,
+  "wall": {
+    "tiles": [
+      { "screen": "templates", "crop": [0.037, 0.311, 0.439, 0.119] },
+      { "screen": "templates", "crop": [0.521, 0.311, 0.439, 0.119] }
+    ],
+    "angle": -9, "columns": 3
+  }
+}
+```
+
+- **What goes on the wall.** With no `tiles`, every screen of the set is used whole, four across.
+  For an app with visual content (templates, photos, products, recipes, covers), give `tiles`:
+  crops of that content taken from real captures, three across. Eight to twenty different pieces
+  is enough; the renderer repeats and staggers them.
+- **Measure the crops.** `crop` is `[x, y, w, h]` in fractions of the capture. Take them from pixel
+  positions, cutting on each item's own edges (see the field notes, "Measuring instead of guessing").
+  Leave out pieces that carry a face, a name or small text.
+- **Tones.** Mostly `tint` and `light`, with dark text: the wall is washed in the slide's colour, so
+  on light tones it reads as a quiet pattern. One `brand` and one `dark` slide give the row rhythm.
+  A whole row of dark walls is heavy.
+- **Devices whole.** Use `"fit": "full"` on every slide. The wall fills the space around the device,
+  so nothing is lost by showing all of it, and owners often read a cropped device as a mistake.
+- **Words stay clean.** The wall is clipped to the device's side of the image, and a thin line in
+  the accent colour marks the edge. Do not add motifs or a scene over the words.
+- `angle` (-20 to 20, default -9) tilts the wall; `fade` (0.3 to 0.85) sets how strongly it is
+  washed; `columns` (2 to 6) sets how many pieces fit across.
+- A `list` closing slide keeps the wall low, under the feature list.
+
+## A different soft colour on every image
+
+Some owners want each screenshot on its own pastel, not four tones of one brand colour. Give every
+slide a `color` and keep everything else constant so the row still reads as one set:
+
+```json
+{ "id": "templates", "color": "#E6E1FF", "fit": "full", "badge": { "icon": "play" },
+  "wall": { "tiles": [ { "screen": "templates", "crop": [0.037, 0.311, 0.439, 0.119] } ], "columns": 3 },
+  "eyebrow": "Gaming · 3D · Vlog", "headline": "1000+ Intro\nTemplates", "sub": "...", "screens": ["templates"] }
+```
+
+- Colours: light, low-saturation, one hue apart from the neighbours (blush, lavender, butter, sky,
+  pink, peach, mint, lilac). Text is ink on all of them; the brand colour stays as the accent.
+- Give each slide a `wall` made from the content that slide is about, and a `badge` for its subject.
+  Dark pieces (a black list, a dark panel) need a stronger `fade` (0.7 to 0.8) to stay tone on tone.
+- Same font, same layout rhythm, whole devices on every slide. The colour is the only thing that changes.
+- The editor has a colour box per slide, a font menu and a "Devices: whole" switch for this.

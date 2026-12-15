@@ -1,6 +1,6 @@
 ---
 name: design-director
-description: Decide the visual direction of an app's store screenshots so the set fits that app instead of following one fixed pattern - picks an art direction (cut paper, colour blocks, contour lines, blueprint grid, editorial and more), tone sequence, type treatment and device treatment from the app's category, audience, brand and UI, then confirms the choice on a rendered direction board. Use before composing store screenshots, or when a set looks generic, templated or the same as other apps.
+description: Decide the visual direction of an app's store screenshots so the set fits that app instead of following one fixed pattern - picks an art direction (cut paper, colour blocks, contour lines, blueprint grid, editorial, a wall of the app's own content and more), tone sequence, type treatment and device treatment from the app's category, audience, brand and UI, then confirms the choice on a rendered direction board. Use before composing store screenshots, or when a set looks generic, templated or the same as other apps.
 ---
 
 # Design director
@@ -11,7 +11,7 @@ never default to `spotlight` with dark, brand, light because it is first in the 
 
 `$S` is `${CLAUDE_PLUGIN_ROOT}/scripts`. Knowledge lives beside this file:
 - `references/themes.md` - subject themes (a road for a car app, a plate for a diet app): how to find one among the 119 ready ones, and how to create and save a new one when none fits
-- `references/directions.md` - the twelve art directions, what each says, when it fails
+- `references/directions.md` - the thirteen art directions, what each says, when it fails
 - `references/ideas.md` - a bank of screenshot ideas and how to build each one
 - `references/categories.md` - what shoppers expect in each app category, and how to stand apart
 
@@ -48,6 +48,9 @@ ranked plain **directions**, with reasons. Then:
 3. Always put one plain direction on the shortlist too, so the comparison includes a quiet option.
 
 Adjust by judgment:
+- If the app's content is visual (templates, photos, products, covers, recipes), put `wall` on the
+  shortlist with `theme.wall.tiles` cropped from real captures, on light tones with whole devices.
+  It shows the subject with nothing invented, and it is the usual answer to "too plain" and to "too loud".
 - If the app's UI is already busy or colourful, prefer a quiet theme or plain direction; the screen is the art.
 - If the UI is plain (lists, forms, numbers), a richer theme gives the set its character.
 - If every competitor uses the same look, the option that still fits the mood but differs is worth a place.
@@ -72,6 +75,12 @@ these questions, in order:
 4. Which would stand out beside the category's usual look?
 
 If none is right, change the shortlist or the tones and render the board again. Do not settle.
+
+When the person is present, show them the board and let them pick before you render the whole set;
+rebuilding eight slides four times costs far more than one question. The board should always carry
+one light, quiet candidate (light tint tones, dark text, one accent), even for an app whose UI is
+dark and bold: owners often choose the loud screen in the calm frame. If you can, show one
+candidate with whole devices (`fit: "full"`), since many owners read a cropped device as a mistake.
 
 ## 4. Set the whole direction, not just the background
 

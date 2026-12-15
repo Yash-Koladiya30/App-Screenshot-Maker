@@ -15,9 +15,11 @@ for (const [target, spec] of Object.entries(SPECS.targets)) {
   const base = path.join(out, spec.store, target);
   if (!fs.existsSync(base)) continue;
   for (const sizeDir of fs.readdirSync(base)) {
+    if (sizeDir.startsWith('.') || !fs.statSync(path.join(base, sizeDir)).isDirectory()) continue;
     const allowed = spec.sizes.find((s) => `${s.w}x${s.h}` === sizeDir || `${s.h}x${s.w}` === sizeDir);
     if (!allowed) { errors.push(`${target}/${sizeDir}: not a size ${spec.label} accepts`); continue; }
     for (const locale of fs.readdirSync(path.join(base, sizeDir))) {
+      if (locale.startsWith('.')) continue;
       const dir = path.join(base, sizeDir, locale);
       if (!fs.statSync(dir).isDirectory()) continue;
       const files = fs.readdirSync(dir).filter((f) => /\.(png|jpe?g)$/i.test(f)).sort();
