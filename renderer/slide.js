@@ -167,6 +167,17 @@
     }
     boxes.forEach((b, i) => stage.append(deviceNode(devs[i], b, i === 0 ? d.rotate : 0)));
 
+    // Corner badge: half off the canvas, in a shade of the slide's own colour, so it never fights the words.
+    if (d.badge && d.kind !== 'feature') {
+      const b = el('div', `badge ${d.badge.side === 'left' ? 'left' : 'right'} ${d.badge.text ? 'label' : 'disc'}`);
+      b.style.setProperty('--bc', d.tone.art[1]);
+      b.style.setProperty('--bi', d.tone.bg);
+      b.style.setProperty('--be', d.tone.edge || d.tone.accent);
+      b.innerHTML = d.badge.text ? `<span>${esc(d.badge.text)}</span>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d.badge.icon || ''}</svg>`;
+      stage.append(b);
+    }
+
     // Text
     const text = el('div', `text ${d.align === 'center' ? 'center' : ''}`);
     if (d.lockup && (d.lockup.name || d.lockup.icon)) {

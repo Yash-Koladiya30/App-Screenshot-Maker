@@ -259,6 +259,7 @@ node scripts/themes.mjs add my-theme.json      # save a new theme for every proj
 | `grid` | Blueprint grid with registration marks | Finance, developer tools, logistics, field work |
 | `contour` | Map contour lines | Outdoors, maps, travel, location-based work |
 | `editorial` | Hairline frame, serif headline, folio number | Reading, news, banking, luxury |
+| per-slide `color` | Each image on its own soft colour, with a corner badge | Sets that should feel light and varied |
 | `wall` | A faded wall of the app's own screens or content behind the device | Template, video, photo, shopping, recipe and other apps with visual content |
 | `spotlight` | Flat colour and one soft light | Apps whose own UI is already rich |
 

@@ -42,7 +42,7 @@ const server = http.createServer(async (req, res) => {
         mtime: fs.statSync(file).mtimeMs, theme: { ...cfg.theme, style: cfg.__rawTheme.style ?? 'spotlight' }, locales: cfg.locales,
         styles: [...STYLES.map((id) => ({ id, name: id + ' (plain direction)' })), ...Object.values(cfg.__themes).map((t) => ({ id: t.id, name: `${t.name} · ${(t.categories || []).join(', ')}`, idea: t.idea }))],
         targets: targets.map((t) => ({ id: t, label: SPECS.targets[t].label, size: SPECS.targets[t].sizes[0], count: slidesFor(cfg, t).length })),
-        slides: cfg.slides.map((s) => ({ id: s.id, layout: s.layout, tone: s.tone, headline: s.headline, sub: s.sub, zoom: s.zoom ?? null, screens: s.screens || [] })),
+        slides: cfg.slides.map((s) => ({ id: s.id, layout: s.layout, tone: s.tone, color: s.color ?? null, eyebrow: s.eyebrow ?? '', fit: s.fit ?? 'cut', headline: s.headline, sub: s.sub, zoom: s.zoom ?? null, screens: s.screens || [] })),
       });
     }
     if (u.pathname === '/api/slide') {
@@ -60,9 +60,11 @@ const server = http.createServer(async (req, res) => {
         const s = cfg.slides.find((x) => x.id === patch.slide.id);
         if (!s) return json(res, 404, { error: 'no such slide' });
         const base = (cfg.locales || ['en'])[0], loc = patch.locale || base;
-        for (const k of ['layout', 'tone']) if (k in patch.slide) s[k] = patch.slide[k];
+        for (const k of ['layout', 'tone', 'fit']) if (k in patch.slide) s[k] = patch.slide[k];
+        // A slide's own background colour; clearing it goes back to the tone.
+        if ('color' in patch.slide) { if (patch.slide.color) s.color = patch.slide.color; else delete s.color; }
         if ('zoom' in patch.slide) { if (patch.slide.zoom) s.zoom = patch.slide.zoom; else delete s.zoom; }
-        for (const k of ['headline', 'sub']) {
+        for (const k of ['headline', 'sub', 'eyebrow']) {
           if (!(k in patch.slide)) continue;
           // With several languages each caption is stored per language, so editing Spanish leaves English alone.
           if ((cfg.locales || []).length > 1) {
@@ -72,6 +74,7 @@ const server = http.createServer(async (req, res) => {
           } else s[k] = patch.slide[k];
         }
       }
+      if (patch.fitAll) for (const s of cfg.slides) if ((s.layout || '') !== 'list') s.fit = patch.fitAll;
       if (patch.move) {
         const i = cfg.slides.findIndex((x) => x.id === patch.move.id), j = i + patch.move.by;
         if (i >= 0 && j >= 0 && j < cfg.slides.length) [cfg.slides[i], cfg.slides[j]] = [cfg.slides[j], cfg.slides[i]];
@@ -113,7 +116,7 @@ button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}but
 .card{flex:none;width:var(--cw)}
 .frame{width:var(--cw);height:var(--ch);border-radius:14px;overflow:hidden;background:#ddd;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .frame iframe{border:0;transform-origin:0 0}
-.card textarea{width:100%;margin-top:8px;resize:vertical}.card .r{display:flex;gap:6px;margin-top:6px}.card .r>*{flex:1;min-width:0}
+.card textarea{width:100%;margin-top:8px;resize:vertical}.card input[data-k=eyebrow]{width:100%;margin-top:8px;font-size:12px}.card .r{display:flex;gap:6px;margin-top:6px}.card .r>*{flex:1;min-width:0}
 .card .n{display:flex;justify-content:space-between;margin-top:10px;color:#666;font-size:12px}
 .card .z{display:flex;gap:6px;margin-top:6px;align-items:center}.card .z small{color:#777}
 #zoom{position:fixed;inset:0;z-index:20;background:rgba(20,20,24,.72);display:none;align-items:center;justify-content:center}
@@ -123,7 +126,7 @@ button{cursor:pointer}button.on{background:#111;color:#fff;border-color:#111}but
 #zoom .side{width:230px;display:flex;flex-direction:column;gap:10px}#zoom .side p{margin:0;color:#555}#zoom .side label{display:flex;flex-direction:column;gap:4px}
 #msg{color:#666;white-space:pre-wrap;padding:0 20px 20px;font:12px/1.5 ui-monospace,monospace}
 </style></head><body>
-<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Language <select id="locale"></select></label><label>Theme <input id="style" list="themes" placeholder="search themes" style="width:190px"><datalist id="themes"></datalist></label><span id="idea" style="color:#777;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
+<header><b>App Screenshot Maker</b><small>by Yash Koladiya</small><span id="tabs"></span><label>Brand <input id="brand" type="color"></label><label>Language <select id="locale"></select></label><label>Font <select id="font"><option value="">System</option><option>Palatino</option><option>Georgia</option><option>Baskerville</option><option>Avenir Next</option><option>Helvetica Neue</option><option>Futura</option><option>Optima</option></select></label><label>Devices <select id="fit"><option value="cut">Run off the edge</option><option value="full">Whole</option></select></label><label>Theme <input id="style" list="themes" placeholder="search themes" style="width:190px"><datalist id="themes"></datalist></label><span id="idea" style="color:#777;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span id="state"></span><button class="go" id="export">Export all sizes</button></header>
 <div id="row"></div><div id="msg"></div>
 <div id="zoom"><div class="box"><div class="pick"><img id="zimg" draggable="false"><div class="sel" id="zsel"></div></div>
 <div class="side"><b>Zoom a part of the screen</b><p>Drag a box around the part to highlight. It is enlarged over the same place on the device.</p>
@@ -139,7 +142,7 @@ async function load(force){
   const d=await api('/api/deck');if(d.error){$('#msg').textContent=d.error;return}
   if(!force&&d.mtime===seen)return;seen=d.mtime;deck=d;target=deck.targets.find(t=>t.id===target)?target:deck.targets[0].id;draw()}
 function draw(){
-  locale=deck.locales.includes(locale)?locale:deck.locales[0];$('#locale').innerHTML=deck.locales.map(l=>'<option'+(l===locale?' selected':'')+'>'+l+'</option>').join('');$('#state').textContent='';$('#themes').innerHTML=deck.styles.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');if(document.activeElement!==$('#style'))$('#style').value=deck.theme.style||'spotlight';$('#idea').textContent=(deck.styles.find(x=>x.id===deck.theme.style)||{}).idea||'';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
+  locale=deck.locales.includes(locale)?locale:deck.locales[0];$('#locale').innerHTML=deck.locales.map(l=>'<option'+(l===locale?' selected':'')+'>'+l+'</option>').join('');$('#state').textContent='';$('#font').value=(deck.theme.font&&deck.theme.font.family)||'';$('#fit').value=deck.slides.some(x=>x.fit==='full')?'full':'cut';$('#themes').innerHTML=deck.styles.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');if(document.activeElement!==$('#style'))$('#style').value=deck.theme.style||'spotlight';$('#idea').textContent=(deck.styles.find(x=>x.id===deck.theme.style)||{}).idea||'';$('#brand').value=deck.theme.brand.slice(0,7).toLowerCase();
   $('#tabs').innerHTML=deck.targets.map(t=>'<button data-t="'+t.id+'" class="'+(t.id===target?'on':'')+'">'+t.label+'</button>').join(' ');
   const t=deck.targets.find(x=>x.id===target),h=t.size.w>t.size.h?300:560,k=h/t.size.h,w=Math.round(t.size.w*k);
   const row=$('#row');row.style.setProperty('--cw',w+'px');row.style.setProperty('--ch',h+'px');row.innerHTML='';
@@ -148,13 +151,16 @@ function draw(){
     const c=document.createElement('div');c.className='card';
     c.innerHTML='<div class="frame"><iframe src="/renderer/slide.html" style="width:'+t.size.w+'px;height:'+t.size.h+'px;transform:scale('+k+')"></iframe></div>'+
      (s?'<div class="n"><span>'+(i+1)+' · '+s.id+'</span><span><a href="#" data-m="-1">←</a> <a href="#" data-m="1">→</a></span></div>'+
+      '<input data-k="eyebrow" placeholder="Small label above the headline" value="'+text(s.eyebrow).replace(/"/g,'&quot;')+'">'+
       '<textarea rows="2" data-k="headline">'+text(s.headline).replace(/</g,'&lt;')+'</textarea><textarea rows="2" data-k="sub">'+text(s.sub).replace(/</g,'&lt;')+'</textarea>'+
       '<div class="r"><select data-k="layout">'+['hero','device-bottom','device-top','duo','list'].map(o=>'<option'+(o===(s.layout||(i?'device-bottom':'hero'))?' selected':'')+'>'+o+'</option>').join('')+'</select>'+
       '<select data-k="tone">'+['dark','light','tint','brand'].map(o=>'<option'+(o===(s.tone||'dark')?' selected':'')+'>'+o+'</option>').join('')+'</select></div>'+
+      '<div class="r"><label style="display:flex;align-items:center;gap:6px;font-size:12px">Colour <input type="color" data-k="color" value="'+(s.color||'#ffffff')+'" style="padding:0;width:38px;height:28px"></label>'+(s.color?'<button data-clear="1" style="font-size:12px">Use tone instead</button>':'<small style="align-self:center;color:#888">own colour off</small>')+'</div>'+
       (s.screens.length&&(s.layout||'')!=='list'?'<div class="z"><button data-z="1">'+(s.zoom?'Edit zoom':'Zoom a part')+'</button><small>'+(s.zoom?'zoom on':'')+'</small></div>':''):'');
     const f=c.querySelector('iframe');
     f.onload=async()=>{const r=await api('/api/slide?target='+t.id+'&i='+i+'&locale='+locale);if(r.data){c.shot=r.data.devices[0]&&r.data.devices[0].src;f.contentWindow.renderSlide(r.data)}else $('#msg').textContent=(r.problems||[r.error]).join('\\n')};
     if(s){const zb=c.querySelector('[data-z]');if(zb)zb.onclick=()=>openZoom(s,c.shot);c.querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>save({slide:{id:s.id,[e.dataset.k]:e.value},locale}));
+      {const cb=c.querySelector('[data-clear]');if(cb)cb.onclick=()=>save({slide:{id:s.id,color:null}})}
       c.querySelectorAll('[data-m]').forEach(e=>e.onclick=(ev)=>{ev.preventDefault();save({move:{id:s.id,by:+e.dataset.m}})})}
     row.append(c)}}
 // Zoom picker: drag a box on the real capture; the area is saved as fractions of the screenshot.
@@ -180,6 +186,8 @@ $('#tabs').onclick=(e)=>{if(e.target.dataset.t){target=e.target.dataset.t;draw()
 $('#locale').onchange=(e)=>{locale=e.target.value;draw()};
 $('#style').onchange=(e)=>{if(deck.styles.some(x=>x.id===e.target.value))save({theme:{style:e.target.value},themeSwitch:true})};
 $('#brand').onchange=(e)=>save({theme:{brand:e.target.value.toUpperCase()}});
+$('#font').onchange=(e)=>{const f={...(deck.theme.font||{})};if(e.target.value)f.family=e.target.value;else delete f.family;save({theme:{font:f}})};
+$('#fit').onchange=(e)=>save({fitAll:e.target.value});
 $('#export').onclick=async()=>{$('#msg').textContent='exporting...';const r=await api('/api/export',{});$('#msg').textContent=r.log||r.error};
 load();setInterval(load,1500);
 </script></body></html>`;

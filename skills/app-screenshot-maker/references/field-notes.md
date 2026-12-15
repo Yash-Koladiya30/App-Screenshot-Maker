@@ -28,6 +28,11 @@ Rules that follow:
 5. **Nothing covers the app's interface** except a callout that is itself a real crop, and never
    over the part the headline talks about.
 
+6. **"I want it like the other one."** When the person points at a set made elsewhere, rebuild that
+   look with this tool's own settings (`color` per slide, `badge`, `wall`, font, `fit`) and show the
+   two side by side. Do not upload anything to a store until they have said which set is final.
+7. **Never fill a tablet slot with phone screens on your own.** Ask first; many owners reject it.
+
 ## Versions
 
 When the person asks for a different look, do not overwrite the set they have already seen.

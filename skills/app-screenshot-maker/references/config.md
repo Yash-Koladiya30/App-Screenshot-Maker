@@ -70,6 +70,9 @@ phone captures as well. Never use it to pass phone captures off as a tablet layo
 | `id` | text | File name part. |
 | `layout` | `hero`, `device-bottom`, `device-top`, `duo`, `list` | See the design skill. First slide defaults to `hero`, others to `device-bottom`. |
 | `tone` | `dark`, `light`, `tint`, `brand` | Background and text colours, all derived from `theme.brand`. |
+| `color` | hex | The slide's own background colour, used instead of `tone`. Text turns ink or white to stay readable, the accent stays the brand colour, and art is drawn in deeper shades of that same colour. Use it for sets where every image has a different soft colour. |
+| `badge` | `{ "icon": "play" }` or `{ "text": "16:9" }` | A small mark in the top corner: a motif on a half-hidden disc, or a short label in a frame. `side` is `left` or `right` (alternates by default). One per slide; it must say something about that slide. |
+| `style`, `art`, `wall` | as in `theme` | Override the direction, the subject art or the wall pieces for this one slide (`"art": false` switches art off). Keep one family across the set; change the content, not the look. |
 | `screens` | names | Capture names without extension. `duo` takes two: front, then back. |
 | `bleed` | bool | `duo` only: the back device runs off the right edge and continues on the next slide. |
 | `fit` | `cut`, `full` | Device runs off the bottom edge (default) or is shown whole. |

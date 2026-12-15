@@ -81,3 +81,21 @@ decoration: it is the app's own content, faded so the device still comes first.
 - `angle` (-20 to 20, default -9) tilts the wall; `fade` (0.3 to 0.85) sets how strongly it is
   washed; `columns` (2 to 6) sets how many pieces fit across.
 - A `list` closing slide keeps the wall low, under the feature list.
+
+## A different soft colour on every image
+
+Some owners want each screenshot on its own pastel, not four tones of one brand colour. Give every
+slide a `color` and keep everything else constant so the row still reads as one set:
+
+```json
+{ "id": "templates", "color": "#E6E1FF", "fit": "full", "badge": { "icon": "play" },
+  "wall": { "tiles": [ { "screen": "templates", "crop": [0.037, 0.311, 0.439, 0.119] } ], "columns": 3 },
+  "eyebrow": "Gaming · 3D · Vlog", "headline": "1000+ Intro\nTemplates", "sub": "...", "screens": ["templates"] }
+```
+
+- Colours: light, low-saturation, one hue apart from the neighbours (blush, lavender, butter, sky,
+  pink, peach, mint, lilac). Text is ink on all of them; the brand colour stays as the accent.
+- Give each slide a `wall` made from the content that slide is about, and a `badge` for its subject.
+  Dark pieces (a black list, a dark panel) need a stronger `fade` (0.7 to 0.8) to stay tone on tone.
+- Same font, same layout rhythm, whole devices on every slide. The colour is the only thing that changes.
+- The editor has a colour box per slide, a font menu and a "Devices: whole" switch for this.

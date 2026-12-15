@@ -210,7 +210,7 @@
         const back = `<div class="art wall" style="clip-path:${clip}">` +
           `<div class="wall-sheet" style="width:${f(span)}px;height:${f(span)}px;left:${f((W - span) / 2)}px;top:${f((H - span) / 2)}px;transform:rotate(${wl.angle}deg)">${html}</div>` +
           `<div class="wall-wash" style="background:${d.tone.bg};opacity:${fade}"></div></div>` +
-          svg(`<line x1="${f(line[0])}" y1="${f(line[1])}" x2="${f(line[2])}" y2="${f(line[3])}" stroke="${d.tone.accent}" stroke-width="${f(u * 0.5)}"/>`);
+          svg(`<line x1="${f(line[0])}" y1="${f(line[1])}" x2="${f(line[2])}" y2="${f(line[3])}" stroke="${d.tone.edge || d.tone.accent}" stroke-width="${f(u * 0.5)}"/>`);
         return one(back);
       }
       default:

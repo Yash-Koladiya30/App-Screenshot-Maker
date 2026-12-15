@@ -97,3 +97,30 @@ export function buildTones({ brand, ink, paper }) {
     },
   };
 }
+
+/**
+ * A tone for a slide that has its own background colour (`slide.color`), for sets where each
+ * image has a different colour. Text is ink or white by contrast, the accent is still the brand
+ * colour, and art is drawn in deeper shades of the background's own hue (tone on tone).
+ */
+export function customTone({ brand, ink }, hex) {
+  const B = parseHex(brand), C = parseHex(hex);
+  const [bh, bs] = rgbToHsl(B), [h, s, l] = rgbToHsl(C);
+  const INK = ink ? parseHex(ink) : hslToRgb([bh, bs < 0.08 ? 0 : 0.14, 0.055]);
+  const WHITE = [255, 255, 255];
+  const fg = contrast(C, INK) >= contrast(C, WHITE) ? INK : WHITE;
+  const dark = fg === WHITE;
+  const accent = ensureContrast(B, C, 3);
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  // Deeper (or, on a dark colour, lighter) shade of the same hue.
+  const pull = hslToRgb([h, Math.min(1, Math.max(s, 0.45)), dark ? Math.min(0.9, l + 0.34) : Math.max(0.3, l - 0.34)]);
+  const edge = ensureContrast(hslToRgb([h, Math.min(1, Math.max(s, 0.6)), dark ? 0.7 : 0.5]), C, 1.8);
+  const [ah, as, al] = rgbToHsl(accent);
+  const second = ensureContrast(hslToRgb([ah + 32, Math.min(1, as * 0.95), al]), C, 1.6);
+  return {
+    bg: toHex(C), fg: toHex(fg), accent: toHex(accent), muted: rgba(fg, dark ? 0.74 : 0.7),
+    line: rgba(fg, 0.1), chip: rgba(fg, 0.08), isDark: luminance(C) < 0.25,
+    art: [0.16, 0.3, 0.46, 0.64].map((k) => toHex(mix(C, pull, k))), accent2: toHex(second),
+    edge: toHex(edge), glow: rgba(dark ? WHITE : B, dark ? 0.16 : 0.2), custom: true,
+  };
+}

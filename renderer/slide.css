@@ -90,6 +90,17 @@ p.sub {
 /* Art directions */
 .art { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .art.front { z-index: 6; }
+/* Corner badge */
+.badge { position: absolute; z-index: 1; pointer-events: none; }
+.badge.disc { width: calc(var(--u) * 23); height: calc(var(--u) * 23); border-radius: 50%; background: var(--bc); top: calc(var(--u) * -6.5); color: var(--bi); display: flex; align-items: center; justify-content: center; }
+.badge.disc.right { right: calc(var(--u) * -5); }
+.badge.disc.left { left: calc(var(--u) * -5); }
+.badge.disc svg { width: 46%; height: 46%; transform: translate(-8%, 14%); }
+.badge.disc.left svg { transform: translate(8%, 14%); }
+.badge.label { top: calc(var(--u) * 3.2); border: calc(var(--u) * 0.6) solid var(--be); color: var(--be); border-radius: calc(var(--u) * 1.8); padding: calc(var(--u) * 1.1) calc(var(--u) * 2.2); font-weight: 800; font-size: calc(var(--u) * 3.6); line-height: 1; }
+.badge.label.right { right: calc(var(--u) * 4); transform: rotate(5deg); }
+.badge.label.left { left: calc(var(--u) * 4); transform: rotate(-5deg); }
+
 /* Wall: the app's own content as a faded background, clipped to the device's side of the image. */
 .art.wall { overflow: hidden; }
 .wall-sheet { position: absolute; transform-origin: 50% 50%; }

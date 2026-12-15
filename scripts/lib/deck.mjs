@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildTones } from './color.mjs';
+import { buildTones, customTone, parseHex } from './color.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SPECS = JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'stores.json'), 'utf8'));
@@ -95,6 +95,9 @@ export function loadConfig(file) {
     if (s.layout && !LAYOUTS.includes(s.layout)) errs.push(`slides[${i}].layout "${s.layout}" is not one of ${LAYOUTS.join(', ')}`);
     if (s.tone && !TONES.includes(s.tone)) errs.push(`slides[${i}].tone "${s.tone}" is not one of ${TONES.join(', ')}`);
     if (!s.headline) errs.push(`slides[${i}].headline is required`);
+    if (s.color) { try { parseHex(s.color); } catch { errs.push(`slides[${i}].color "${s.color}" is not a hex colour like "#FFE1DC"`); } }
+    if (s.style && !ENGINES.includes(s.style)) errs.push(`slides[${i}].style "${s.style}" is not one of ${ENGINES.join(', ')}`);
+    if (s.badge && !(typeof s.badge === 'object' && (s.badge.icon || s.badge.text))) errs.push(`slides[${i}].badge needs { "icon": "<motif name>" } or { "text": "16:9" }`);
   }
   cfg.__rawTheme = { ...(cfg.theme || {}) };
   cfg.__themes = loadThemes(cfg.__dir);
@@ -171,8 +174,8 @@ export function droppedFor(cfg, target) {
  * `theme.wall.tiles` lists pieces to use, each { screen, crop: [x, y, w, h] } in fractions of that
  * capture (a thumbnail, a card, a chart). With no tiles, every screen of the set is used whole.
  */
-function wallFor(cfg, target, locale, base, url, problems) {
-  const w = cfg.theme.wall || {};
+function wallFor(cfg, target, locale, base, url, problems, own) {
+  const w = { ...(cfg.theme.wall || {}), ...(own || {}) }; // a slide may bring its own pieces
   const file = (name) => findScreen(captureDir(cfg, target, locale), name) || findScreen(captureDir(cfg, target, base), name);
   let tiles = (w.tiles || []).map((t) => {
     const a = t.crop;
@@ -224,12 +227,15 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   const fontFaces = (cfg.theme.font?.files || []).map((f) => ({
     url: url(path.resolve(cfg.__dir, f.path)), weight: String(f.weight ?? '400'), style: f.style ?? 'normal',
   }));
+  // Subject art is the theme's, unless the slide sets its own or switches it off with `art: false`.
+  const slideArt = s.art === false ? null : (s.art ?? cfg.theme.art ?? null);
+  if (s.badge?.icon && !icons()[s.badge.icon]) problems.push(`badge icon "${s.badge.icon}" not found; search names with: node themes.mjs motifs <word>`);
   const data = {
     W: size.w, H: size.h,
     kind: spec.kind ?? 'shot',
     id: s.id ?? `slide-${index + 1}`,
     layout: s.layout ?? (index === 0 ? 'hero' : 'device-bottom'),
-    tone: tones[s.tone ?? 'dark'],
+    tone: s.color ? customTone(cfg.theme, s.color) : tones[s.tone ?? 'dark'],
     align: s.align ?? cfg.theme.align ?? 'left',
     rtl: ['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]),
     lang: locale,
@@ -238,11 +244,13 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     type: cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold'),
     seed: cfg.theme.seed ?? [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7),
     index,
-    wall: (s.style ?? cfg.theme.style) === 'wall' ? wallFor(cfg, target, locale, base, url, problems) : null,
-    art: cfg.theme.art ? {
-      ...cfg.theme.art,
-      motifs: (cfg.theme.art.motifs || []).map((m) => (cfg.theme.art.custom || {})[m] ?? icons()[m]).filter(Boolean),
+    wall: (s.style ?? cfg.theme.style) === 'wall' ? wallFor(cfg, target, locale, base, url, problems, s.wall) : null,
+    art: slideArt ? {
+      ...slideArt,
+      motifs: (slideArt.motifs || []).map((m) => (slideArt.custom || {})[m] ?? icons()[m]).filter(Boolean),
     } : null,
+    // A small mark in the top corner: an icon on a disc, or a short label in a frame.
+    badge: s.badge ? { icon: s.badge.icon ? icons()[s.badge.icon] ?? null : null, text: s.badge.text ? String(s.badge.text) : '', side: s.badge.side ?? (index % 2 ? 'left' : 'right') } : null,
     // Art needs room to be seen, so every direction except the plain one draws the device a little smaller.
     deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
     eyebrow: pick(s.eyebrow, locale, base) ?? '',
