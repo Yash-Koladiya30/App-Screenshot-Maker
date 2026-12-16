@@ -1,0 +1,347 @@
+[
+ {
+  "id": "montserrat",
+  "name": "Montserrat",
+  "style": "Modern",
+  "title": "montserrat.ttf",
+  "weight": 900,
+  "text": "montserrat.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "poppins",
+  "name": "Poppins",
+  "style": "Modern",
+  "title": "poppins.ttf",
+  "weight": 800,
+  "text": "poppins-text.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "sora",
+  "name": "Sora",
+  "style": "Modern",
+  "title": "sora.ttf",
+  "weight": 800,
+  "text": "sora.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "urbanist",
+  "name": "Urbanist",
+  "style": "Modern",
+  "title": "urbanist.ttf",
+  "weight": 900,
+  "text": "urbanist.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "outfit",
+  "name": "Outfit",
+  "style": "Modern",
+  "title": "outfit.ttf",
+  "weight": 800,
+  "text": "outfit.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "plus-jakarta-sans",
+  "name": "Plus Jakarta Sans",
+  "style": "Modern",
+  "title": "plus-jakarta-sans.ttf",
+  "weight": 800,
+  "text": "plus-jakarta-sans.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "manrope",
+  "name": "Manrope",
+  "style": "Modern",
+  "title": "manrope.ttf",
+  "weight": 800,
+  "text": "manrope.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "lexend",
+  "name": "Lexend",
+  "style": "Modern",
+  "title": "lexend.ttf",
+  "weight": 800,
+  "text": "lexend.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "figtree",
+  "name": "Figtree",
+  "style": "Modern",
+  "title": "figtree.ttf",
+  "weight": 900,
+  "text": "figtree.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "red-hat-display",
+  "name": "Red Hat Display",
+  "style": "Modern",
+  "title": "red-hat-display.ttf",
+  "weight": 900,
+  "text": "red-hat-display.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "league-spartan",
+  "name": "League Spartan",
+  "style": "Modern",
+  "title": "league-spartan.ttf",
+  "weight": 800,
+  "text": "league-spartan.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "space-grotesk",
+  "name": "Space Grotesk",
+  "style": "Tech",
+  "title": "space-grotesk.ttf",
+  "weight": 700,
+  "text": "space-grotesk.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "syne",
+  "name": "Syne",
+  "style": "Unique",
+  "title": "syne.ttf",
+  "weight": 800,
+  "text": "syne.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "unbounded",
+  "name": "Unbounded",
+  "style": "Unique",
+  "title": "unbounded.ttf",
+  "weight": 800,
+  "text": "unbounded.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "bricolage-grotesque",
+  "name": "Bricolage Grotesque",
+  "style": "Unique",
+  "title": "bricolage-grotesque.ttf",
+  "weight": 800,
+  "text": "bricolage-grotesque.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "dela-gothic-one",
+  "name": "Dela Gothic One",
+  "style": "Unique",
+  "title": "dela-gothic-one.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "righteous",
+  "name": "Righteous",
+  "style": "Unique",
+  "title": "righteous.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "anton",
+  "name": "Anton",
+  "style": "Bold",
+  "title": "anton.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "bebas-neue",
+  "name": "Bebas Neue",
+  "style": "Bold",
+  "title": "bebas-neue.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "archivo-black",
+  "name": "Archivo Black",
+  "style": "Bold",
+  "title": "archivo-black.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "oswald",
+  "name": "Oswald",
+  "style": "Bold",
+  "title": "oswald.ttf",
+  "weight": 700,
+  "text": "oswald.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "kanit",
+  "name": "Kanit",
+  "style": "Bold",
+  "title": "kanit.ttf",
+  "weight": 800,
+  "text": "kanit-text.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "russo-one",
+  "name": "Russo One",
+  "style": "Bold",
+  "title": "russo-one.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "passion-one",
+  "name": "Passion One",
+  "style": "Bold",
+  "title": "passion-one.ttf",
+  "weight": 700,
+  "license": "OFL"
+ },
+ {
+  "id": "teko",
+  "name": "Teko",
+  "style": "Bold",
+  "title": "teko.ttf",
+  "weight": 700,
+  "text": "teko.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "paytone-one",
+  "name": "Paytone One",
+  "style": "Bold",
+  "title": "paytone-one.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "rubik",
+  "name": "Rubik",
+  "style": "Friendly",
+  "title": "rubik.ttf",
+  "weight": 900,
+  "text": "rubik.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "nunito",
+  "name": "Nunito",
+  "style": "Friendly",
+  "title": "nunito.ttf",
+  "weight": 900,
+  "text": "nunito.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "baloo-2",
+  "name": "Baloo 2",
+  "style": "Friendly",
+  "title": "baloo-2.ttf",
+  "weight": 800,
+  "text": "baloo-2.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "fredoka",
+  "name": "Fredoka",
+  "style": "Friendly",
+  "title": "fredoka.ttf",
+  "weight": 700,
+  "text": "fredoka.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "lilita-one",
+  "name": "Lilita One",
+  "style": "Fun",
+  "title": "lilita-one.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "titan-one",
+  "name": "Titan One",
+  "style": "Fun",
+  "title": "titan-one.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "luckiest-guy",
+  "name": "Luckiest Guy",
+  "style": "Fun",
+  "title": "luckiest-guy.ttf",
+  "weight": 400,
+  "license": "Apache-2.0"
+ },
+ {
+  "id": "bangers",
+  "name": "Bangers",
+  "style": "Fun",
+  "title": "bangers.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "chewy",
+  "name": "Chewy",
+  "style": "Fun",
+  "title": "chewy.ttf",
+  "weight": 400,
+  "license": "Apache-2.0"
+ },
+ {
+  "id": "playfair-display",
+  "name": "Playfair Display",
+  "style": "Elegant",
+  "title": "playfair-display.ttf",
+  "weight": 900,
+  "text": "playfair-display.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "dm-serif-display",
+  "name": "DM Serif Display",
+  "style": "Elegant",
+  "title": "dm-serif-display.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "abril-fatface",
+  "name": "Abril Fatface",
+  "style": "Elegant",
+  "title": "abril-fatface.ttf",
+  "weight": 400,
+  "license": "OFL"
+ },
+ {
+  "id": "dm-sans",
+  "name": "DM Sans",
+  "style": "Modern",
+  "title": "dm-sans.ttf",
+  "weight": 900,
+  "text": "dm-sans.ttf",
+  "license": "OFL"
+ },
+ {
+  "id": "inter",
+  "name": "Inter",
+  "style": "Modern",
+  "title": "inter.ttf",
+  "weight": 900,
+  "text": "inter.ttf",
+  "license": "OFL"
+ }
+]

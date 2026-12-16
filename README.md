@@ -380,7 +380,7 @@ The editor **opens in your browser by itself**. It has three parts:
 - **Canvas** (middle): the real renderer, so what you see is what is exported. Click a screen to select it, then drag the device, a card or any extra text or image; drag the corner dot to resize. Zoom with − and +.
 - **Inspector** (right): layout, background (a tone or the screen's own colour), label, headline and sub line with their sizes, which screenshot is shown (pick one or upload), whole or cut-off device, size and tilt, a corner badge, a magnifier for one part of the screen, and elements: text, an image, or a card cut from any real screen.
 
-The top bar has the app name, the devices and store assets, language, **Theme** (a gallery of every theme, searchable by subject, each previewed on your own first screenshot), type, font, alignment and brand colour, with Undo, Redo and **Export all sizes**. You can also just tell Claude what to change.
+The top bar has the app name, the devices and store assets, language, **Theme** (a gallery of every theme, searchable by subject, each previewed on your own first screenshot), type, **Fonts** (a gallery of 40 open-licence fonts, with separate choices for the title and the subtitle, each shown in your own words), alignment and brand colour, with Undo, Redo and **Export all sizes**. You can also just tell Claude what to change.
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The local editor showing the set with caption, layout and tone controls" width="100%">

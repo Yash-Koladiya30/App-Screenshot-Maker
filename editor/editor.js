@@ -43,7 +43,7 @@
     $('#locale').parentElement.style.display = deck.locales.length > 1 ? '' : 'none';
     $('#themename').textContent = (deck.styles.find((x) => x.id === deck.theme.style) || { name: deck.theme.style }).name;
     $('#type').value = deck.theme.type || 'bold';
-    $('#font').value = (deck.theme.font && deck.theme.font.family) || '';
+    $('#fontname').textContent = (deck.theme.font && deck.theme.font.family) || 'System';
     $('#align').value = deck.theme.align || 'left';
     $('#brand').value = deck.theme.brand;
     $('#undo').disabled = !deck.canUndo; $('#redo').disabled = !deck.canRedo;
@@ -422,7 +422,47 @@
   $('#type').onchange = (e) => save({ theme: { type: e.target.value } }, 'all');
   $('#align').onchange = (e) => save({ theme: { align: e.target.value } }, 'all');
   $('#brand').onchange = (e) => save({ theme: { brand: e.target.value.toUpperCase() } }, 'all');
-  $('#font').onchange = (e) => { const f = { ...(deck.theme.font || {}) }; if (e.target.value) f.family = e.target.value; else delete f.family; save({ theme: { font: Object.keys(f).length ? f : null } }, 'all'); };
+  // Font gallery: every font is shown in its own shapes; a click applies it to the whole set at once.
+  const fontUI = { part: 'title', style: 'All', lib: [], title: null, text: null };
+  const plain = (v) => String(v && typeof v === 'object' ? Object.values(v)[0] : v || '').split('*').join('').split('\n').join(' ');
+  function drawFonts() {
+    const q = $('#fsearch').value.trim().toLowerCase(), isText = fontUI.part === 'text';
+    const usable = fontUI.lib.filter((f) => !isText || f.text);
+    const styles = ['All', ...new Set(usable.map((f) => f.style))];
+    if (!styles.includes(fontUI.style)) fontUI.style = 'All';
+    $('#fstyles').innerHTML = styles.map((x) => `<button data-s="${esc(x)}" class="${x === fontUI.style ? 'on' : ''}">${esc(x)}</button>`).join('');
+    $$('#fstyles button').forEach((b) => (b.onclick = () => { fontUI.style = b.dataset.s; drawFonts(); }));
+    $$('#fpart button').forEach((b) => b.classList.toggle('on', b.dataset.p === fontUI.part));
+    const first = (deck.slides || [])[0] || {};
+    const sample = isText ? plain(first.sub) || 'One plain supporting sentence' : plain(first.headline) || 'Your headline here';
+    const shown = usable.filter((f) => (fontUI.style === 'All' || f.style === fontUI.style) && f.name.toLowerCase().includes(q));
+    $('#fgrid').innerHTML = shown.map((f) => `<button class="fcard${fontUI[fontUI.part] === f.id ? ' on' : ''}" data-f="${f.id}">
+      <span class="s${isText ? ' sub' : ''}" style="font-family:'lib-${fontUI.part}-${f.id}';font-weight:${isText ? 500 : f.weight}">${esc(sample)}</span>
+      <small>${esc(f.name)} &middot; ${esc(f.style)}</small></button>`).join('') || '<p>No font matches.</p>';
+    $$('#fgrid .fcard').forEach((b) => (b.onclick = async () => {
+      fontUI[fontUI.part] = b.dataset.f;
+      fontUI.title = fontUI.title || 'montserrat'; fontUI.text = fontUI.text || 'poppins';
+      drawFonts(); state('saving');
+      await api('/api/font', { title: fontUI.title, text: fontUI.text });
+      built = ''; await load('rebuild');
+    }));
+  }
+  $('#fontbtn').onclick = async () => {
+    const r = await (await fetch('/api/fonts')).json();
+    Object.assign(fontUI, { lib: r.fonts, title: r.title, text: r.text });
+    if (!$('#fontfaces')) {
+      const st = document.createElement('style'); st.id = 'fontfaces';
+      const face = (part, f, src) => `@font-face{font-family:'lib-${part}-${f.id}';src:url('/fonts/${src}');font-weight:100 900;font-display:swap}`;
+      st.textContent = r.fonts.map((f) => face('title', f, f.title) + (f.text ? face('text', f, f.text) : '')).join('');
+      document.head.append(st);
+    }
+    drawFonts(); $('#fontbox').classList.add('on');
+  };
+  $('#fsystem').onclick = async () => { fontUI.title = fontUI.text = null; drawFonts(); await save({ theme: { font: null } }, 'all'); };
+  $('#fclose').onclick = () => $('#fontbox').classList.remove('on');
+  $('#fontbox').onpointerdown = (e) => { if (e.target.id === 'fontbox') $('#fontbox').classList.remove('on'); };
+  $('#fsearch').oninput = drawFonts;
+  $$('#fpart button').forEach((b) => (b.onclick = () => { fontUI.part = b.dataset.p; drawFonts(); }));
   $('#add').onclick = () => { const after = S().id; sel += 1; item = null; save({ add: { after } }, 'rebuild'); };
   const step = async (what) => { state(what); item = null; await api('/api/' + what, {}); built = ''; await load('rebuild'); };
   $('#undo').onclick = () => step('undo');

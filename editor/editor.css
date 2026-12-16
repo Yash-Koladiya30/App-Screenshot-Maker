@@ -110,3 +110,21 @@ main { flex: 1; display: flex; min-height: 0; }
 .gcard .cats { color: #2f7bf5; font-size: 11px; }
 .gcard .idea { color: #6a6a78; font-size: 11px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .gcard .tagline { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #8a8a97; }
+
+/* font gallery */
+#fontbox { position: fixed; inset: 0; background: rgba(20,20,28,.45); display: none; z-index: 60; align-items: center; justify-content: center; }
+#fontbox.on { display: flex; }
+.fpanel { background: #fff; border-radius: 16px; width: min(1120px, 94vw); height: min(780px, 90vh); display: flex; flex-direction: column; overflow: hidden; }
+.fhead { display: flex; gap: 10px; align-items: center; padding: 14px 16px; border-bottom: 1px solid #e7e7ec; flex-wrap: wrap; }
+.fhead > b { font-size: 16px; }
+.fhead input { margin-left: auto; width: 170px; }
+#fpart button.on { background: #16161d; color: #fff; }
+#fstyles button { border-radius: 99px; padding: 4px 11px; margin-right: 4px; }
+#fstyles button.on { background: #e9f6e3; border-color: #69b253; }
+#fgrid { overflow: auto; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; align-content: start; }
+.fcard { text-align: left; border: 2px solid #e7e7ec; border-radius: 14px; padding: 16px; background: #fff; cursor: pointer; min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+.fcard:hover { border-color: #b9b9c4; }
+.fcard.on { border-color: #69b253; background: #f5fbf2; }
+.fcard .s { font-size: 27px; line-height: 1.06; letter-spacing: -.02em; color: #16161d; }
+.fcard .s.sub { font-size: 19px; line-height: 1.25; letter-spacing: 0; }
+.fcard small { color: #77777f; margin-top: 12px; }

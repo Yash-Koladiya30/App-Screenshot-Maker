@@ -76,6 +76,9 @@ function capturesFor(cfg, target, locale) {
   return fs.readdirSync(dir).filter((f) => IMAGE.includes(path.extname(f).toLowerCase())).map((f) => path.basename(f, path.extname(f))).sort();
 }
 
+const FONTS = path.join(ROOT, 'fonts');
+const fontLibrary = () => { try { return JSON.parse(fs.readFileSync(path.join(FONTS, 'library.json'), 'utf8')); } catch { return []; } };
+
 const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   try {
@@ -97,6 +100,36 @@ const server = http.createServer(async (req, res) => {
       const kind = MIME[path.extname(f || '').toLowerCase()];
       if (!f || !kind || !/^(image|font)\//.test(kind) || !fs.existsSync(f)) return json(res, 404, { error: 'not found' });
       return res.writeHead(200, { 'content-type': kind }).end(fs.readFileSync(f));
+    }
+    // Font library: open-licence fonts that ship with the tool. A chosen font is copied next to the
+    // config, so the project keeps rendering on any machine.
+    if (u.pathname === '/api/fonts') {
+      const font = JSON.parse(read()).theme?.font || {};
+      return json(res, 200, { fonts: fontLibrary(), title: font.title ?? null, text: font.text ?? null });
+    }
+    if (u.pathname.startsWith('/fonts/')) {
+      const f = path.join(FONTS, path.basename(u.pathname));
+      if (path.extname(f) !== '.ttf' || !fs.existsSync(f)) return json(res, 404, { error: 'not found' });
+      return res.writeHead(200, { 'content-type': 'font/ttf', 'cache-control': 'max-age=86400' }).end(fs.readFileSync(f));
+    }
+    if (u.pathname === '/api/font' && req.method === 'POST') {
+      const b = await body(req), lib = fontLibrary(), cfg = JSON.parse(read());
+      const title = lib.find((x) => x.id === b.title), text = lib.find((x) => x.id === b.text && x.text);
+      if (!title || !text) return json(res, 400, { error: 'unknown font' });
+      const dir = path.join(path.dirname(file), 'assets', 'fonts');
+      fs.mkdirSync(dir, { recursive: true });
+      const use = (name, id) => {
+        fs.copyFileSync(path.join(FONTS, name), path.join(dir, name));
+        const lic = path.join(FONTS, 'licenses', `${id}.txt`);
+        if (fs.existsSync(lic)) fs.copyFileSync(lic, path.join(dir, `${id}-LICENSE.txt`));
+        return `assets/fonts/${name}`;
+      };
+      cfg.theme = { ...(cfg.theme || {}), font: {
+        family: `${title.name} + ${text.name}`, title: title.id, text: text.id, headlineWeight: Math.max(700, title.weight),
+        files: [{ path: use(title.title, title.id), weight: '700 900' }, { path: use(text.text, text.id), weight: '300 600' }],
+      } };
+      write(cfg);
+      return json(res, 200, { ok: true });
     }
     if (u.pathname === '/api/deck') {
       ensureIds();
