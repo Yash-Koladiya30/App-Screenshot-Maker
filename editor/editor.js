@@ -210,6 +210,7 @@
 
   function inspector() {
     const p = $('#insp');
+    if (T().kind === 'header' && deck.header) return headerPanel(p);
     if (!isShots()) { p.innerHTML = `<h3>${esc(T().label)}</h3><p class="hint">This image is made from the <b>header</b> or <b>featureGraphic</b> part of the config. Change its words there, or ask Claude; the theme, font and brand colour above apply to it too.</p>`; return; }
     const s = S(), layout = s.layout || (sel ? 'device-bottom' : 'hero'), caps = T().captures;
     const ts = { eyebrow: 1, headline: 1, sub: 1, ...(s.textScale || {}) };
@@ -311,6 +312,40 @@
     $$('[data-ek]', p).forEach((e) => (e.onchange = () => { const [id, k] = e.dataset.ek.split(':'), list = structuredClone(s.elements); list.find((x) => x.id === id)[k] = k === 'weight' ? +e.value : e.value; setSlide({ elements: list }); }));
     $$('[data-eauto]', p).forEach((e) => (e.onclick = () => { const list = structuredClone(s.elements); delete list.find((x) => x.id === e.dataset.eauto).color; setSlide({ elements: list }); }));
     $$('[data-eshadow]', p).forEach((e) => (e.onchange = () => { const list = structuredClone(s.elements); list.find((x) => x.id === e.dataset.eshadow).shadow = e.checked; setSlide({ elements: list }); }));
+  }
+  // ---------- the App Store header (one design shared by the header, universal and search images)
+  const PIECES = [['voice', 'Voice wave'], ['palette', 'Colour palette'], ['align', 'Alignment'], ['progress', 'Video progress'], ['social', 'Social app logos'], ['reactions', 'Like · comment · share']];
+  function headerPanel(p) {
+    const h = deck.header, caps = T().captures, setH = (set) => save({ header: set }, 'all');
+    const people = [...(h.people || [])], pieces = { left: [], right: [], ...(h.pieces || {}) }, scr = [...(h.screens || [])];
+    const pname = (x) => (x ? String(typeof x === 'string' ? x : x.src).split('/').pop() : '(none)');
+    const pieceBoxes = (sideKey) => PIECES.map(([k, l]) => `<label style="display:block;margin:3px 0"><input type="checkbox" data-hp="${sideKey}:${k}" ${pieces[sideKey].includes(k) ? 'checked' : ''}> ${l}</label>`).join('');
+    const personRow = (i) => `<div class="row"><span class="val" style="flex:1">${esc(pname(people[i]))}</span><button data-hup="${i}">Upload</button>${people[i] ? `<button data-hclear="${i}">Clear</button>` : ''}</div>`;
+    const scene = (h.design || 'scene') === 'scene';
+    p.innerHTML = `<h3>App Store header</h3><p class="hint">One design for all three images (header, universal, search). Only the words inside the red safe area are text; the sides are pictures and hold no words.</p>` +
+      F('Headline <small>new line = line break, *word* = accent</small>', `<textarea rows="2" data-hl="headline">${esc(txt(h.headline))}</textarea>`) +
+      F('Sub line', `<textarea rows="2" data-hl="sub">${esc(txt(h.sub))}</textarea>`) +
+      F('Design', `<select data-hk="design">${opt([['scene', 'Designed scene (recommended)'], ['columns', 'Plain columns of screens']], h.design || 'scene')}</select>`) +
+      (scene ?
+        F('Accent words', `<select data-hk="accent">${opt([['box', 'In a caption box'], ['color', 'Brand colour only']], h.accent || 'box')}</select>`) +
+        F('Under the phrase', `<select data-hk="strip">${opt([['screens', 'Row of app screens'], ['timeline', 'Video timeline (video and audio apps)'], ['none', 'Nothing']], h.strip || 'screens')}</select>`) +
+        `<h3>Left side</h3>` + F('Phone screen', `<select data-hs="0">${opt(['', ...caps].map((c) => [c, c || '(auto)']), scr[0] || '')}</select>`) +
+        F('Person (PNG cut-out)', personRow(0)) + F('Pieces', pieceBoxes('left')) +
+        `<h3>Right side</h3>` + F('Phone screen', `<select data-hs="1">${opt(['', ...caps].map((c) => [c, c || '(auto)']), scr[1] || '')}</select>`) +
+        F('Person (PNG cut-out)', personRow(1)) + F('Pieces', pieceBoxes('right')) +
+        `<p class="hint">Pieces that would touch the phrase or leave the canvas are moved automatically, and the export reports it. Use a photo of a person only if you have the rights to it.</p>`
+        : `<p class="hint">The plain layout has no people or pieces. Switch to the designed scene for a header that stands out.</p>`);
+    $$('[data-hl]', p).forEach((e) => (e.onchange = () => setH({ [e.dataset.hl]: setTxt(h[e.dataset.hl], e.value) })));
+    $$('[data-hk]', p).forEach((e) => (e.onchange = () => setH({ [e.dataset.hk]: e.value })));
+    $$('[data-hs]', p).forEach((e) => (e.onchange = () => { scr[+e.dataset.hs] = e.value; setH({ screens: scr.some(Boolean) ? [scr[0] || caps[0], scr[1] || scr[0] || caps[0]] : null }); }));
+    $$('[data-hp]', p).forEach((e) => (e.onchange = () => { const [sd, k] = e.dataset.hp.split(':'); const l = new Set(pieces[sd]); if (e.checked) l.add(k); else l.delete(k); setH({ pieces: { ...pieces, [sd]: PIECES.map(([x]) => x).filter((x) => l.has(x)) } }); }));
+    $$('[data-hclear]', p).forEach((e) => (e.onclick = () => { people[+e.dataset.hclear] = null; setH({ people: people.some(Boolean) ? people : null }); }));
+    $$('[data-hup]', p).forEach((e) => (e.onclick = () => pickFile(async (file) => {
+      if (!/\.png$/i.test(file.name)) { $('#msg').textContent = 'Use a PNG cut-out with a transparent background for a person.'; return; }
+      const r = await upload(file, 'kind=asset');
+      if (r.error) { $('#msg').textContent = r.error; return; }
+      people[+e.dataset.hup] = r.src; while (people.length < 2) people.push(null); setH({ people });
+    })));
   }
   function removeItem(kind, ref) {
     const s = S(); item = null;

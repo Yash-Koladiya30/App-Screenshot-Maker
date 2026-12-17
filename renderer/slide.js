@@ -127,7 +127,7 @@
       }))).filter(Boolean);
     }
 
-    if (d.kind === 'header') return renderHeader(d, stage, devs);
+    if (d.kind === 'header') return d.scene && d.scene.design !== 'columns' ? renderHeaderScene(d, stage, devs) : renderHeader(d, stage, devs);
 
     let boxes;
     if (d.kind === 'feature') {
@@ -420,6 +420,173 @@
     const hgt = text.getBoundingClientRect().height;
     text.style.top = safe.y + (safe.h - hgt) / 2 + 'px';
     return { textScale: +ts.toFixed(2), headlineLines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), textShare: 0, deviceWidthShare: 0, inSafeArea: fits(), headlinePx: Math.round(parseFloat(getComputedStyle(h1).fontSize)) };
+  }
+
+
+  // ---------- The designed header ("scene", the default) ----------
+  // Apple shows only the central safe area for sure; everything outside it is cropped differently per
+  // device. So the phrase lives in the safe area and the sides carry a composed scene: a real screen in a
+  // tilted phone, an optional person cut-out, small text-free pieces of the app's interface, and a strip
+  // under the phrase. Rules enforced here, so no config can break them:
+  //   - no text outside the safe area (pieces are drawn shapes and icons only);
+  //   - no piece over the phrase and no piece off the canvas (they are moved, and the move is reported);
+  //   - the accent box never covers the line above it, whatever the script;
+  //   - right-to-left languages read right to left.
+  const SCENE_PIECES = ['voice', 'palette', 'align', 'progress', 'social', 'reactions'];
+  async function renderHeaderScene(d, stage, devs) {
+    const { W, H } = d, sc = d.scene;
+    stage.classList.add('header', 'hs');
+    const safe = d.safe || { x: W * 0.3, y: H * 0.3, w: W * 0.4, h: H * 0.4 };
+    const brand = d.tones.brand.bg, ink = d.tones.dark.bg;
+    stage.style.setProperty('--brand', brand); stage.style.setProperty('--ink', ink);
+    const U = Math.min(W, H * 2.33) / 100;
+    const side = safe.x, tall = H / W > 0.6, below = H - (safe.y + safe.h);
+    const add = (cls, style, html) => { const n = el('div', cls, html); Object.assign(n.style, style); stage.append(n); return n; };
+    const P = (v) => v + 'px';
+
+    // background: soft brand glow at both sides, rings, a dot grid that fades out behind the phrase
+    add('hs-dots', { backgroundSize: `${P(U * 1.15)} ${P(U * 1.15)}` });
+    for (const x of [side * 0.5, W - side * 0.5]) {
+      add('hs-glow', { left: P(x - H * 0.5), top: P(H * 0.1), width: P(H), height: P(H) });
+      for (const r of [H * 0.52, H * 0.68]) add('hs-ring', { left: P(x - r), top: P(H * 0.55 - r), width: P(r * 2), height: P(r * 2), borderWidth: P(U * 0.09) });
+    }
+
+    const centre = d.hasCentre ? devs[0] : null, sides = d.hasCentre ? devs.slice(1) : devs;
+    const pick = (i) => sides[i % Math.max(1, sides.length)] || centre;
+    const imgs = await Promise.all((sc.people || []).map((p) => (p ? loadImage(p.src).then((img) => ({ ...p, img })).catch(() => null) : null)));
+
+    // ---- strip under the phrase: a video timeline, or a row of the app's own screens ----
+    if (sc.strip !== 'none' && below > H * 0.12) {
+      const x0 = tall ? W * 0.04 : side * 0.78, w = W - 2 * x0;
+      const y0 = safe.y + safe.h + below * (tall ? 0.2 : 0.16), h = H - below * (tall ? 0.1 : 0.12) - y0;
+      const tl = add('hs-track', { left: P(x0), top: P(y0), width: P(w), height: P(h), borderRadius: P(h * 0.12) });
+      const pad = h * 0.1;
+      const frameSrcs = (sc.frames && sc.frames.length ? sc.frames : [centre, ...sides].filter(Boolean).map((dv) => dv.src));
+      if (sc.strip === 'timeline') {
+        const rowH = (h - pad * 4) / 3, widths = [1.4, 2.2, 1, 1.8, 2.6, 1.2, 2, 1.6, 2.4, 1.1, 1.9, 2.3, 1.3, 2.1, 1.7];
+        for (let x = pad, i = 0; x < w - pad; i++) {
+          const bw = Math.min(widths[i % widths.length] * rowH * 1.2, w - pad - x), on = i % 5 === 2;
+          const b = el('div', 'hs-word' + (on ? ' on' : ''));
+          Object.assign(b.style, { left: P(x), top: P(pad), width: P(bw), height: P(rowH), borderRadius: P(rowH * 0.22) });
+          b.append(Object.assign(el('i'), { style: `margin:${P(rowH * 0.36)} ${P(rowH * 0.25)};height:${P(rowH * 0.28)}` }));
+          tl.append(b); x += bw + rowH * 0.18;
+        }
+        for (let x = pad, i = 0; x < w - pad; i++) {
+          const bw = Math.min(rowH * 1.6, w - pad - x), f = el('img', 'hs-frame');
+          f.src = frameSrcs[i % frameSrcs.length];
+          Object.assign(f.style, { left: P(x), top: P(pad * 2 + rowH), width: P(bw), height: P(rowH), borderRadius: P(rowH * 0.12) });
+          tl.append(f); x += bw + rowH * 0.06;
+        }
+        const wav = el('div', 'hs-wave'), n = Math.floor((w - pad * 2) / (rowH * 0.16));
+        Object.assign(wav.style, { left: P(pad), top: P(pad * 3 + rowH * 2), width: P(w - pad * 2), height: P(rowH) });
+        for (let k = 0; k < n; k++) { const v = 0.25 + 0.75 * Math.abs(Math.sin(k * 0.37) * Math.cos(k * 0.11 + 1) + 0.25 * Math.sin(k * 1.7)); const b = el('i'); b.style.cssText = `width:${P(rowH * 0.08)};height:${Math.min(v, 1) * 100}%`; wav.append(b); }
+        tl.append(wav);
+        const ph = el('div', 'hs-playhead'); Object.assign(ph.style, { left: P(w * 0.58), width: P(rowH * 0.07) }); tl.append(ph);
+      } else {
+        const ch = h - pad * 2, cw = ch * 0.62;
+        for (let x = pad, i = 0; x < w - pad; i++) {
+          const bw = Math.min(cw, w - pad - x), f = el('img', 'hs-frame shot');
+          f.src = frameSrcs[i % frameSrcs.length];
+          Object.assign(f.style, { left: P(x), top: P(pad), width: P(bw), height: P(ch), borderRadius: P(cw * 0.08) });
+          tl.append(f); x += bw + pad * 0.6;
+        }
+      }
+    }
+
+    // ---- pieces: drawn interface bits, never text ----
+    const piece = (cls, x, y, w, h, html, extra = {}) => add('hs-piece ' + cls, { left: P(x), top: P(y), width: P(w), height: P(h), borderRadius: P(h / 2), fontSize: P(h * 4), ...extra }, html);
+    const MIC = '<svg viewBox="0 0 24 24" fill="#fff"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0z"/><rect x="11" y="18" width="2" height="4"/></svg>';
+    const LIB = {
+      voice: (x, y, s) => { const w = s, h = w * 0.26; return piece('voice', x, y, w, h, `<b style="width:${P(h * .7)};height:${P(h * .7)};margin-left:${P(h * .15)}">${MIC}</b><span style="gap:${P(h * .06)};height:${P(h * .56)};margin-left:${P(h * .18)}">${[.35, .6, .9, .55, 1, .7, .4, .8, .5, .95, .6, .3, .7, .45, .8, .5].map((v, i) => `<i style="width:${P(h * .065)};height:${v * 100}%" class="${i < 10 ? 'on' : ''}"></i>`).join('')}</span>`); },
+      palette: (x, y, s) => { const w = s, h = w * 0.2; return piece('palette', x, y, w, h, [ink, '#FFFFFF', '#F2C94C', brand, '#2F80ED', '#EB5757'].map((c, i) => `<i style="width:${P(h * .5)};height:${P(h * .5)};background:${c};${i === 3 ? `outline:${P(h * .06)} solid ${brand};outline-offset:${P(h * .05)}` : ''}"></i>`).join('')); },
+      align: (x, y, s) => { const w = s * 0.85, h = w * 0.34; return piece('align', x, y, w, h, [0, 1, 2].map((k) => `<b class="${k === 2 ? 'on' : ''}" style="width:${P(h * .62)};height:${P(h * .62)};border-radius:${P(h * .16)};justify-content:${['flex-start', 'center', 'flex-end'][k]};padding:${P(h * .1)};gap:${P(h * .05)}"><i style="height:${P(h * .06)}"></i><i style="height:${P(h * .06)};width:70%"></i></b>`).join(''), { borderRadius: P(h * 0.3) }); },
+      progress: (x, y, s) => { const w = s, h = w * 0.13; return piece('progress', x, y, w, h, `<b style="width:${P(h * .62)};height:${P(h * .62)};margin:0 ${P(h * .25)}"><svg viewBox="0 0 10 10" width="${P(h * .3)}"><path d="M2 1 L9 5 L2 9 Z" fill="#fff"/></svg></b><span style="height:${P(h * .14)};margin-right:${P(h * .35)}"><i style="width:45%"></i><u style="left:45%;width:${P(h * .42)};height:${P(h * .42)};margin:-${P(h * .21)}"></u></span>`); },
+      reactions: (x, y, s) => { const B = s * 0.22, n = add('hs-piece reactions', { left: P(x), top: P(y), width: P(B), height: P(B * 3.5) });
+        n.innerHTML = [['#F0506E', '<path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.4 5 7 5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.8 3.6 4.5 6.8C19.5 16.4 12 21 12 21z" fill="#fff"/>'], ['#FFFFFF', `<path d="M4 4h16v12H9l-5 4z" fill="${ink}"/>`], [ink, '<path d="M13 5l8 7-8 7v-4c-5 0-8 1.5-10 5 1-5 4-9 10-10z" fill="#fff"/>']]
+          .map(([bg, p], i) => `<b style="top:${P(i * B * 1.25)};width:${P(B)};height:${P(B)};background:${bg}"><svg viewBox="0 0 24 24" width="${P(B * .5)}">${p}</svg></b>`).join(''); return n; },
+      social: (x, y, s, r) => { const n = el('div', 'hs-piece social'); const L = (d.scene.logos || {});
+        const spots = [['instagram', 0.05, 0.05, 1.1], ['tiktok', -0.62, 0.3, 1], ['snapchat', -0.9, 0.85, 0.9]];
+        let html = ''; for (const [k, dx, dy, f] of spots) if (L[k]) html += logoSvg(k, L[k], x + dx * s * (r ? -1 : 1), y + dy * s, s * 0.2 * f);
+        n.innerHTML = html; stage.append(n); return n; },
+    };
+    function logoSvg(n, path, cx, cy, r) {
+      const z = r * (n === 'snapchat' ? 1.25 : 1.16) / 24;
+      const at = (dx, dy, f, e = '') => `<path transform="translate(${dx - 12 * z} ${dy - 12 * z}) scale(${z})" d="${path}" fill="${f}" ${e}/>`;
+      const g = n === 'instagram' ? at(0, 0, '#fff') : n === 'tiktok' ? at(-r * .045, -r * .045, '#25F4EE') + at(r * .045, r * .045, '#FE2C55') + at(0, 0, '#fff') : at(0, 0, '#fff', 'stroke="#000" stroke-width="1.5" paint-order="stroke" stroke-linejoin="round"');
+      const bg = { instagram: 'url(#hsig)', tiktok: '#000', snapchat: '#FFFC00' }[n];
+      return `<svg class="hs-logo" style="left:${P(cx - r * 1.4)};top:${P(cy - r * 1.4)}" width="${r * 2.8}" height="${r * 2.8}" viewBox="${-r * 1.4} ${-r * 1.4} ${r * 2.8} ${r * 2.8}"><defs><radialGradient id="hsig" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><circle r="${r}" fill="${bg}"/>${g}</svg>`;
+    }
+
+    // ---- the two sides: phone with a real screen, a person in front, pieces around ----
+    for (const [k, right] of [[0, false], [1, true]]) {
+      const cx = right ? W - side * 0.5 : side * 0.5;
+      const pw = tall ? side * 0.5 : Math.min(side * 0.42, H * 0.3);
+      const py = tall ? safe.y - pw * (right ? 0.9 : 1.0) : H * (right ? 0.1 : 0.07);
+      const mx = (x, w = 0) => (right ? 2 * cx - x - w : x);          // mirror a left-side x for the right side
+      add('hs-blob', { left: P(mx(cx - pw * 1.25, pw * 2.3)), top: P(py + pw * 0.55), width: P(pw * 2.3), height: P(pw * 2.3) });
+      const person = imgs[k];
+      const dv = pick(k);
+      if (dv) {
+        const h = pw * frameAspect(dv, dv.aspect);
+        if (!person) { const back = pick(k + 1); if (back && back !== dv) stage.append(deviceNode(back, { x: mx(cx - pw * 0.85, pw * 0.9), y: py + pw * 0.35, w: pw * 0.9, h: pw * 0.9 * frameAspect(back, back.aspect), z: 3 }, right ? 4 : -12)); }
+        stage.append(deviceNode(dv, { x: mx(cx - pw * 0.05, pw), y: py, w: pw, h, z: 6 }, right ? -7 : 7));
+      }
+      if (person) {
+        const cw = pw * 1.7 * (person.scale || 1), ch = cw * person.img.naturalHeight / person.img.naturalWidth;
+        const im = el('img', 'hs-person'); im.src = person.src;
+        Object.assign(im.style, { left: P(mx(cx - cw * 0.78, cw)), top: P(py + pw * 2.16 - ch * 0.88), width: P(cw) });
+        if (person.flip) im.style.transform = 'scaleX(-1)';
+        stage.append(im);
+      }
+      const list = (sc.pieces[right ? 'right' : 'left'] || []).filter((p) => SCENE_PIECES.includes(p));
+      const slots = [[cx - pw * 1.12, py + pw * 0.28], [cx - pw * 0.15, py + pw * 2.05]];
+      let si = list.includes('social') ? 1 : 0;   // the logos take the top slot
+      for (const p of list) {
+        if (p === 'social') { LIB.social(right ? cx + pw * 0.0 : cx, py, pw, right); continue; }
+        if (p === 'reactions') { const B = pw * 0.22; LIB.reactions(mx(cx - pw * 0.82 - B, B), py + pw * 1.3, pw); continue; }
+        const at = slots[si++]; if (!at) continue;
+        const sz = p === 'voice' ? pw : p === 'progress' ? pw * 1.1 : pw;
+        const n = LIB[p](0, at[1], sz);
+        n.style.left = P(mx(at[0], n.offsetWidth));
+      }
+    }
+
+    // ---- the phrase ----
+    const text = el('div', 'hs-text ' + (sc.accent === 'color' ? 'color' : 'box'));
+    let html = '';
+    if (d.eyebrow) html += `<div class="eye">${esc(d.eyebrow)}</div>`;
+    html += `<h1>${esc(d.headline).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>')}</h1>`;
+    if (d.sub) html += `<p>${esc(d.sub)}</p>`;
+    text.innerHTML = html;
+    Object.assign(text.style, { left: P(safe.x), top: P(safe.y), width: P(safe.w), height: P(safe.h) });
+    stage.append(text);
+    await document.fonts.ready;
+    await Promise.all([...stage.querySelectorAll('img')].map((i) => (i.complete ? null : i.decode().catch(() => {}))));
+    const h1 = text.querySelector('h1'), sub = text.querySelector('p'), eye = text.querySelector('.eye');
+    let fs = safe.h * 0.4;
+    const fits = () => {
+      h1.style.fontSize = P(fs);
+      if (sub) sub.style.fontSize = P(Math.max(fs * 0.3, safe.h * 0.07));
+      if (eye) eye.style.fontSize = P(Math.max(fs * 0.22, safe.h * 0.05));
+      const used = [h1, sub, eye].filter(Boolean).reduce((a, n) => a + n.getBoundingClientRect().height + parseFloat(getComputedStyle(n).marginTop), 0);
+      return h1.scrollWidth <= safe.w * 0.96 && used <= safe.h * 0.94;
+    };
+    while (fs > 20 && !fits()) fs -= 2;
+
+    // ---- guard: pieces stay on the canvas and off the phrase ----
+    const tr = (() => { const r = [h1, sub, eye].filter(Boolean).map((n) => n.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)) - U, r: Math.max(...r.map((x) => x.right)) + U, t: Math.min(...r.map((x) => x.top)) - U, b: Math.max(...r.map((x) => x.bottom)) + U }; })();
+    let moved = 0;
+    for (const n of stage.querySelectorAll('.hs-piece:not(.social), .hs-logo')) {
+      const r = n.getBoundingClientRect();
+      let dx = 0, dy = 0;
+      if (r.left < tr.r && r.right > tr.l && r.top < tr.b && r.bottom > tr.t) dx = (r.left + r.right) / 2 < W / 2 ? tr.l - r.right : tr.r - r.left;
+      const nl = r.left + dx, nr = r.right + dx;
+      if (nl < U * 0.6) dx += U * 0.6 - nl; else if (nr > W - U * 0.6) dx -= nr - (W - U * 0.6);
+      if (r.top < U * 0.6) dy = U * 0.6 - r.top; else if (r.bottom > H - U * 0.6) dy = H - U * 0.6 - r.bottom;
+      if (dx || dy) { moved++; n.style.left = P(parseFloat(n.style.left || 0) + dx); n.style.top = P(parseFloat(n.style.top || 0) + dy); }
+    }
+    const plain = !(sc.people || []).some(Boolean) && !(sc.pieces.left || []).length && !(sc.pieces.right || []).length;
+    return { textScale: +(fs / (safe.h * 0.4)).toFixed(2), headlineLines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), textShare: 0, deviceWidthShare: 0, inSafeArea: fits(), headlinePx: Math.round(fs), moved, plain };
   }
 
   window.renderSlide = renderSlide;

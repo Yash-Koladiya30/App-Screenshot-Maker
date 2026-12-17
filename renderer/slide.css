@@ -182,3 +182,42 @@ p.sub {
 .header .htext .eye { font-size: calc(var(--hs) * 5 * var(--ts)); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: calc(var(--hs) * 4.5 * var(--ts)); white-space: nowrap; }
 .header .htext h1 { font-size: calc(var(--hs) * 30 * var(--ts)); line-height: 1.02; letter-spacing: -0.04em; white-space: pre; }
 .header .htext p { margin-top: calc(var(--hs) * 5 * var(--ts)); font-size: calc(var(--hs) * 7 * var(--ts)); font-weight: 500; color: var(--muted); line-height: 1.25; }
+
+/* The designed header (scene). --brand and --ink come from the theme, so every app gets its own colours. */
+#stage.hs { background: radial-gradient(ellipse 60% 70% at 50% 42%, #fff 0%, color-mix(in srgb, var(--brand) 7%, #fff) 45%, color-mix(in srgb, var(--brand) 18%, #fff) 100%); }
+.hs .hs-dots { position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--brand) 22%, transparent) 1.6px, transparent 1.8px); -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 45%, transparent 30%, #000 75%); }
+.hs .hs-glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--brand) 55%, transparent) 0%, color-mix(in srgb, var(--brand) 18%, transparent) 45%, transparent 70%); }
+.hs .hs-ring { position: absolute; border-radius: 50%; border: solid color-mix(in srgb, var(--brand) 28%, transparent); }
+.hs .hs-blob { position: absolute; border-radius: 50%; z-index: 2; background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--brand) 70%, #fff) 0%, var(--brand) 50%, color-mix(in srgb, var(--brand) 82%, #000) 100%); }
+.hs .hs-person { position: absolute; z-index: 5; filter: drop-shadow(0 calc(var(--H) * 0.012) calc(var(--H) * 0.02) rgba(20,30,15,.3)); }
+.hs .dev { box-shadow: 0 calc(var(--H) * 0.03) calc(var(--H) * 0.06) rgba(20,30,15,.32); }
+.hs .hs-track { position: absolute; z-index: 4; background: var(--ink); overflow: hidden; box-shadow: 0 calc(var(--H) * 0.02) calc(var(--H) * 0.05) rgba(20,30,15,.3); }
+.hs .hs-word { position: absolute; background: var(--brand); }
+.hs .hs-word i { display: block; width: 60%; border-radius: 99px; background: rgba(255,255,255,.55); }
+.hs .hs-word.on { background: #fff; } .hs .hs-word.on i { background: var(--brand); }
+.hs .hs-frame { position: absolute; object-fit: cover; object-position: top; }
+.hs .hs-wave { position: absolute; display: flex; align-items: center; justify-content: space-between; }
+.hs .hs-wave i { border-radius: 99px; background: color-mix(in srgb, var(--brand) 75%, #fff); }
+.hs .hs-playhead { position: absolute; top: 0; bottom: 0; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,.6); }
+.hs .hs-piece { position: absolute; z-index: 7; background: #fff; display: flex; align-items: center; box-shadow: 0 calc(var(--H) * 0.012) calc(var(--H) * 0.03) rgba(20,30,15,.22); }
+.hs .hs-piece.social, .hs .hs-piece.reactions { background: none; box-shadow: none; }
+.hs .hs-piece b { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--brand); flex: none; }
+.hs .hs-piece b svg { width: 50%; }
+.hs .voice span, .hs .progress span { display: flex; align-items: center; }
+.hs .voice i { border-radius: 99px; background: color-mix(in srgb, var(--brand) 30%, #fff); } .hs .voice i.on { background: var(--brand); }
+.hs .palette { justify-content: space-evenly; } .hs .palette i { border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); }
+.hs .align { justify-content: space-evenly; } .hs .align b { flex-direction: column; background: color-mix(in srgb, var(--brand) 10%, #fff); }
+.hs .align b.on { background: var(--brand); } .hs .align b i { display: block; width: 100%; border-radius: 99px; background: color-mix(in srgb, var(--brand) 55%, #fff); margin: 0 auto; } .hs .align b.on i { background: #fff; }
+.hs .progress span { flex: 1; position: relative; border-radius: 99px; background: color-mix(in srgb, var(--brand) 18%, #fff); }
+.hs .progress span i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--brand); }
+.hs .progress span u { position: absolute; top: 50%; border-radius: 50%; background: var(--ink); }
+.hs .reactions b { position: absolute; left: 0; box-shadow: 0 calc(var(--H) * 0.01) calc(var(--H) * 0.025) rgba(20,30,15,.28); }
+.hs .hs-logo { position: absolute; z-index: 8; overflow: visible; filter: drop-shadow(0 calc(var(--H) * 0.008) calc(var(--H) * 0.012) rgba(20,30,15,.3)); }
+.hs .hs-text { position: absolute; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--ink); }
+.hs .hs-text h1 { font-weight: var(--hw); line-height: 1.12; letter-spacing: -0.02em; white-space: nowrap; }
+.hs .hs-text.color h1 em { font-style: normal; color: color-mix(in srgb, var(--brand) 85%, #000); }
+/* The accent box is its own block-level line box, so it never covers the line above, in any script. */
+.hs .hs-text.box h1 em { font-style: normal; color: #fff; display: inline-block; margin-top: 0.14em; line-height: 1.22; padding: 0 0.22em 0.04em; border-radius: 0.16em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 88%, #fff), color-mix(in srgb, var(--brand) 90%, #000)); box-shadow: 0 0.06em 0.16em color-mix(in srgb, var(--brand) 40%, transparent); }
+.hs .hs-text p { font-weight: 500; color: color-mix(in srgb, var(--ink) 75%, #fff); margin-top: 0.55em; }
+.hs .hs-text .eye { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--brand) 85%, #000); margin-bottom: .5em; }

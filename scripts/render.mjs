@@ -146,6 +146,14 @@ for (const target of targets) {
           if (info.textScale < 0.75 && spec.kind !== 'header') report.warnings.push(`${target} ${data.id}: headline had to shrink to ${Math.round(info.textScale * 100)}% - shorten it`);
           if (info.inSafeArea === false) report.errors.push(`${target}: the header text does not fit Apple's safe area even at the smallest size; shorten the headline`);
           if (info.headlineLines > 3) report.warnings.push(`${target} ${data.id}: headline is ${info.headlineLines} lines`);
+          if (spec.kind === 'header' && target === 'app-store-header' && locale === locales[0]) {
+            // Strict header rules: a phrase over plain colour is not a header; pieces never sit on the phrase.
+            if (info.plain) report.warnings.push(`${target}: the header is plain - add "people" (PNG cut-outs) or "pieces" (voice, palette, align, progress, social, reactions) to its sides`);
+            if (data.scene && data.scene.design === 'columns') report.warnings.push(`${target}: design "columns" is the old plain layout; the default "scene" is the designed header`);
+            const hd = cfg.header || {};
+            if (locales.length > 1) for (const k of ['headline', 'sub']) if (hd[k] && typeof hd[k] !== 'object') report.warnings.push(`${target}: header ${k} is in one language only; give it per language like the slides ({ "en": ..., "fr": ... })`);
+          }
+          if (spec.kind === 'header' && info.moved) report.warnings.push(`${target} ${locale}: ${info.moved} header piece(s) were moved off the phrase or back onto the canvas; check the image`);
         }
       }
       // Contact sheet of the first size: the set as a shopper sees it, side by side.

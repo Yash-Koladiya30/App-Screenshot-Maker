@@ -142,7 +142,7 @@ const server = http.createServer(async (req, res) => {
         styles: [...STYLES.map((id) => ({ id, name: DESIGN.directions[id]?.name ?? id, plain: true, categories: DESIGN.directions[id]?.suits ?? [], idea: DESIGN.directions[id]?.look ?? '' })),
           ...Object.values(cfg.__themes).map((t) => ({ id: t.id, name: t.name, plain: false, categories: t.categories || [], idea: t.idea || '', origin: t.origin }))],
         targets: targets.map((t) => ({ id: t, label: SPECS.targets[t].label, size: SPECS.targets[t].sizes[0], kind: SPECS.targets[t].kind ?? 'shot', count: slidesFor(cfg, t).length, captures: capturesFor(cfg, t, u.searchParams.get('locale') || cfg.locales[0]) })),
-        slides: rawCfg.slides, canUndo: undo.length > 0, canRedo: redo.length > 0,
+        header: rawCfg.header || null, slides: rawCfg.slides, canUndo: undo.length > 0, canRedo: redo.length > 0,
       });
     }
     if (u.pathname === '/api/slide') {
@@ -208,6 +208,11 @@ const server = http.createServer(async (req, res) => {
           if (!SLIDE_KEYS.includes(k)) continue;
           if (v === null || v === undefined) delete s[k]; else s[k] = v;
         }
+      }
+      // The App Store header: only its own keys can be set from the editor.
+      if (patch.header && cfg.header) for (const [k, v] of Object.entries(patch.header)) {
+        if (!['headline', 'sub', 'eyebrow', 'design', 'accent', 'screen', 'screens', 'people', 'pieces', 'strip', 'frames', 'tone'].includes(k)) continue;
+        if (v === null || v === undefined) delete cfg.header[k]; else cfg.header[k] = v;
       }
       if (patch.all) for (const s of cfg.slides) for (const [k, v] of Object.entries(patch.all)) {
         if (!SLIDE_KEYS.includes(k) || (k === 'fit' && s.layout === 'list')) continue;

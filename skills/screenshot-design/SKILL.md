@@ -126,10 +126,24 @@ A different job from screenshots: one idea, one short phrase, seen above everyth
   lockup off.
 - **Inside the safe area only.** The renderer centres and shrinks the phrase to fit. If it reports
   that the text does not fit, shorten the words.
-- **Outside the safe area is background**: real screens in staggered columns and the theme's art.
+- **Outside the safe area is background**: a composed scene, never a phrase over plain colour.
   No text, no feature labels, nothing that matters if it is cropped away.
-- Give it six to eight of the app's best screens as `screens`, and the single best one as `screen`
-  (shown under the phrase on the 16:9 universal asset).
+- **Strict header rules** (owners rejected the plain version twice: "there is no design in it",
+  "it is only plain and simple"):
+  1. Use `design: "scene"` (the default). `columns` is kept for old configs only.
+  2. Each side carries a real screen in a phone (`screens`, first two) and, when the owner has a
+     photo they hold the rights to, a person cut-out (`people`, PNG with transparency).
+  3. Add two or three `pieces` per side that are true of the app: `voice` for speech, `palette`
+     for colour options, `align` for layout, `progress` for playback, `social` only for apps that
+     share to social networks, `reactions` only for social or video apps. Never decorate with
+     pieces the app does not have.
+  4. `strip: "timeline"` for video and audio apps; `screens` (default) for everything else.
+  5. The headline marks its key word with `*...*`; the default caption box (`accent: "box"`)
+     makes it read like a subtitle. Two lines, five words or fewer if you can.
+  6. `render.mjs` warns when the header is plain, when its words are in one language only, and
+     when it had to move a piece. Treat each warning as unfinished work.
+  7. Check all three sheets **and one right-to-left and one CJK language**: taller scripts and
+     mirrored text are where boxes and pieces collide.
 - Open `sheet-app-store-header-<locale>.png` and `sheet-app-store-universal-<locale>.png` (and `sheet-app-store-search-<locale>.png`): the safe
   area is outlined. Check that nothing important sits outside it and that the phrase reads at a glance.
 - No prices, URLs, awards, other platforms' logos or claims you cannot prove.

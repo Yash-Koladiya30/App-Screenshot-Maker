@@ -93,6 +93,10 @@ Put every caption in `screenshots.json` as `{ "en": "...", "es": "...", "de": ".
 If you are not confident in a language, say so and recommend a native check before upload. Do not
 present machine translation as final copy.
 
+**The header is a caption too.** Give `header.headline` and `header.sub` per language exactly like
+the slides. When languages are kept in separate config files, copy the `header` block into each and
+translate it; never drop it. Check the header sheet of every language, not only English.
+
 ## 5. Render and check each language
 
 `render.mjs` renders every language in `locales` and writes a sheet and a hook image for each.

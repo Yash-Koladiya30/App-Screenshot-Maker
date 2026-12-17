@@ -96,14 +96,23 @@ the header and the search image as a pair when they should differ.
 
 | key | meaning |
 |---|---|
-| `headline` | The short phrase. Two lines; kept inside Apple's safe area automatically. |
-| `eyebrow`, `sub` | Optional small label above and line below. Fewer words is better here. |
-| `screen` | The best screen, shown under the phrase on the universal asset. |
-| `screens` | Six to eight screens used as background art at the sides. No text is drawn on them. |
-| `tone` | `dark`, `light`, `tint` or `brand`. |
-| `lockup` | `true` to show the app icon and name above the phrase. Off by default because the store shows them itself. |
+| `headline` | The short phrase. Two lines; kept inside Apple's safe area automatically. Per language like the slides: `{ "en": "...", "fr": "..." }`. |
+| `eyebrow`, `sub` | Optional small label above and line below. Fewer words is better here. Per language too. |
+| `design` | `scene` (default): the designed header described below. `columns`: the old plain columns of screens. |
+| `screens` | With `scene`: the real screens in the left and right phones (first two). With `columns`: six to eight background screens. |
+| `screen` | With `columns`: the best screen, under the phrase on the universal asset. Leave it out with `scene`. |
+| `people` | Up to two PNG cut-outs with transparent backgrounds, left then right: `["assets/a.png", { "src": "assets/b.png", "flip": true, "scale": 1.1 }]`. Only photos the owner has the rights to. |
+| `pieces` | Text-free interface pieces per side: `{ "left": ["voice", "palette"], "right": ["social", "reactions", "align"] }`. Choose from `voice`, `palette`, `align`, `progress`, `social` (Instagram, TikTok, Snapchat logos), `reactions` (like, comment, share). Use only pieces that are true of the app. |
+| `strip` | Under the phrase: `screens` (default, a row of the app's screens), `timeline` (a video editor timeline: caption track, film frames, waveform; for video and audio apps only) or `none`. |
+| `frames` | Optional images for the timeline's film row (photos or captures). The app's screens are used when left out. |
+| `accent` | How `*accent*` words look: `box` (default, white words in a brand-coloured caption box) or `color`. |
+| `tone` | `dark`, `light`, `tint` or `brand` (used by `columns`; `scene` is always light with the brand colour). |
+| `lockup` | `true` to show the app icon and name above the phrase (`columns` only). Off by default because the store shows them itself. |
 
-The theme applies to the header too (wide-friendly scenes and directions only).
+Everything in `scene` takes its colours from `theme.brand` and the theme's ink, so it looks like the
+app. The editor's header tab edits all of these keys. The renderer enforces the header rules itself:
+no text outside the safe area, pieces moved off the phrase and back onto the canvas (reported as a
+warning), an accent box that never covers the line above in any script, right-to-left text.
 
 ## render.mjs options
 

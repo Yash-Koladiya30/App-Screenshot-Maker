@@ -312,7 +312,36 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     tiles: (s.tiles || []).map((t, i) => ({ title: pick(t.title, locale, base) ?? '', sub: pick(t.sub, locale, base) ?? '', tone: t.tone ?? ['brand', 'dark', 'dark', 'light', 'light', 'dark', 'dark', 'brand'][i % 8], hasScreen: !!t.screen })),
     safe: spec.safe ? { x: spec.safe.x * size.w / spec.sizes[0].w, y: spec.safe.y * size.h / spec.sizes[0].h, w: spec.safe.w * size.w / spec.sizes[0].w, h: spec.safe.h * size.h / spec.sizes[0].h } : null,
     hasCentre: !!s.screen,
+    scene: spec.kind === 'header' ? sceneFor(cfg, s, problems, url) : null,
     app: { name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null },
   };
   return { data, problems, notes };
+}
+
+const SCENE_PIECES = ['voice', 'palette', 'align', 'progress', 'social', 'reactions'];
+/** The designed header: people cut-outs, interface pieces and the strip under the phrase, checked here. */
+function sceneFor(cfg, h, problems, url) {
+  const design = h.design ?? 'scene';
+  if (!['scene', 'columns'].includes(design)) problems.push(`header: design "${design}" is not one of scene, columns`);
+  const people = (h.people || []).slice(0, 2).map((p, i) => {
+    if (!p) return null;
+    const o = typeof p === 'string' ? { src: p } : p;
+    const f = path.resolve(cfg.__dir, o.src || '');
+    if (!o.src || !fs.existsSync(f)) { problems.push(`header: person ${i + 1} image "${o.src}" was not found`); return null; }
+    if (!/\.png$/i.test(f)) problems.push(`header: person ${i + 1} should be a PNG cut-out with a transparent background`);
+    return { src: url(f), flip: !!o.flip, scale: Math.min(1.4, Math.max(0.6, +o.scale || 1)) };
+  });
+  const pieces = { left: [], right: [] };
+  for (const k of ['left', 'right']) for (const p of (h.pieces?.[k] || [])) {
+    if (SCENE_PIECES.includes(p)) pieces[k].push(p); else problems.push(`header: piece "${p}" is not one of ${SCENE_PIECES.join(', ')}`);
+  }
+  const strip = h.strip ?? 'screens';
+  if (!['timeline', 'screens', 'none'].includes(strip)) problems.push(`header: strip "${strip}" is not one of timeline, screens, none`);
+  const frames = (h.frames || []).map((f) => path.resolve(cfg.__dir, f)).filter((f) => fs.existsSync(f) || (problems.push(`header: frame "${path.basename(f)}" was not found`), false)).map(url);
+  const logos = {};
+  if ([...pieces.left, ...pieces.right].includes('social')) for (const n of ['instagram', 'tiktok', 'snapchat']) {
+    const m = fs.readFileSync(path.join(ROOT, 'renderer', 'logos', `${n}.svg`), 'utf8').match(/<path d="([^"]+)"/);
+    if (m) logos[n] = m[1];
+  }
+  return { design, accent: h.accent ?? 'box', people, pieces, strip, frames, logos };
 }
