@@ -325,7 +325,7 @@
     p.innerHTML = `<h3>App Store header</h3><p class="hint">One design for all three images (header, universal, search). Only the words inside the red safe area are text; the sides are pictures and hold no words.</p>` +
       F('Headline <small>new line = line break, *word* = accent</small>', `<textarea rows="2" data-hl="headline">${esc(txt(h.headline))}</textarea>`) +
       F('Sub line', `<textarea rows="2" data-hl="sub">${esc(txt(h.sub))}</textarea>`) +
-      F('Design', `<select data-hk="design">${opt([['scene', 'Designed scene (recommended)'], ['columns', 'Plain columns of screens']], h.design || 'scene')}</select>`) +
+      F('Design', `<select data-hk="design">${opt([['scene', 'Designed scene (recommended)'], ['panel', 'Brand panel with phones'], ['columns', 'Plain columns of screens']], h.design || 'scene')}</select>`) +
       (scene ?
         F('Accent words', `<select data-hk="accent">${opt([['box', 'In a caption box'], ['color', 'Brand colour only']], h.accent || 'box')}</select>`) +
         F('Under the phrase', `<select data-hk="strip">${opt([['screens', 'Row of app screens'], ['timeline', 'Video timeline (video and audio apps)'], ['none', 'Nothing']], h.strip || 'screens')}</select>`) +
@@ -334,7 +334,15 @@
         `<h3>Right side</h3>` + F('Phone screen', `<select data-hs="1">${opt(['', ...caps].map((c) => [c, c || '(auto)']), scr[1] || '')}</select>`) +
         F('Person (PNG cut-out)', personRow(1)) + F('Pieces', pieceBoxes('right')) +
         `<p class="hint">Pieces that would touch the phrase or leave the canvas are moved automatically, and the export reports it. Use a photo of a person only if you have the rights to it.</p>`
+        : (h.design === 'panel') ?
+        F('Panel texture', `<select data-hk="texture">${opt([['contour', 'Contour lines'], ['grid', 'Fine grid'], ['dots', 'Dots'], ['none', 'Plain']], h.texture || 'contour')}</select>`) +
+        F('Accent words', `<select data-hk="accent">${opt([['box', 'In a caption box'], ['color', 'Brand colour only']], h.accent || 'box')}</select>`) +
+        F('Left phone screen', `<select data-hs="0">${opt(['', ...caps].map((c) => [c, c || '(auto)']), scr[0] || '')}</select>`) +
+        F('Right phone screen', `<select data-hs="1">${opt(['', ...caps].map((c) => [c, c || '(auto)']), scr[1] || '')}</select>`) +
+        F('Chip icons <small>motif names, e.g. map-pin, layers</small>', `<div class="row"><input data-hc="0" value="${esc((h.chips || [])[0] || '')}" placeholder="left"><input data-hc="1" value="${esc((h.chips || [])[1] || '')}" placeholder="right"></div>`) +
+        `<p class="hint">A card that lifts a real piece of a screen is set in the config as <b>header.card</b> { screen, crop }, or ask Claude to measure one.</p>`
         : `<p class="hint">The plain layout has no people or pieces. Switch to the designed scene for a header that stands out.</p>`);
+    $$('[data-hc]', p).forEach((e) => (e.onchange = () => { const c = [...(h.chips || ['', ''])]; c[+e.dataset.hc] = e.value.trim(); setH({ chips: c.some(Boolean) ? [c[0] || '', c[1] || ''] : null }); }));
     $$('[data-hl]', p).forEach((e) => (e.onchange = () => setH({ [e.dataset.hl]: setTxt(h[e.dataset.hl], e.value) })));
     $$('[data-hk]', p).forEach((e) => (e.onchange = () => setH({ [e.dataset.hk]: e.value })));
     $$('[data-hs]', p).forEach((e) => (e.onchange = () => { scr[+e.dataset.hs] = e.value; setH({ screens: scr.some(Boolean) ? [scr[0] || caps[0], scr[1] || scr[0] || caps[0]] : null }); }));

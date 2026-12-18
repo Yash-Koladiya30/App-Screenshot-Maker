@@ -52,11 +52,13 @@ phone captures as well. Never use it to pass phone captures off as a tablet layo
 | `brand` | hex | Required. The app's own colour. |
 | `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
 | `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
-| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`, `wall`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
+| `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`, `wall`, `panel`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
 | `art` | `{ scene, motifs, mode, finish, custom, svg, density, weight }` | Subject art written inline for this app, or to override a theme's. See `design-director/references/themes.md`. |
 | `wall` | `{ tiles, angle, fade, columns }` | For `style: "wall"` only. `tiles` is a list of `{ "screen": "home", "crop": [x, y, w, h] }`, pieces of real captures in fractions of the screenshot; without it every screen of the set is used whole. `angle` -20 to 20 (default -9), `fade` 0.3 to 0.85, `columns` 2 to 6 pieces across. See `design-director/references/directions.md`, "The content wall". |
+| `panel` | `{ texture, color }` | For `style: "panel"` (and the `panel-*` themes). `texture`: `contour` (default), `grid`, `dots`, `none`, drawn faintly inside the panel. `color`: `auto` (default, brand and soft panels alternate along the row), `brand` or `soft`. Can be set per slide too. |
+| `eyebrow` | `text`, `pill` | How the small label above the headline is drawn. `pill`: a white pill with a brand dot (a frosted pill on dark tones). The `panel-*` themes turn it on. |
 | `type` | `bold`, `calm`, `caps`, `serif` | Headline treatment. |
-| `deviceScale` | 0.8 to 1 | Device size. Defaults to 1 for `spotlight` and 0.88 for the others so the art shows. |
+| `deviceScale` | 0.8 to 1 | Device size. Defaults to 1 for `spotlight` and `panel`, and 0.88 for the others so the art shows. |
 | `seed` | number | Changes the generated shapes. Defaults to a number made from the app name. |
 | `align` | `left`, `center` | Text alignment for the whole set. |
 | `decor` | `halo`, `ring`, `none` | Background for the `spotlight` style only. |
@@ -71,6 +73,7 @@ phone captures as well. Never use it to pass phone captures off as a tablet layo
 | `layout` | `hero`, `device-bottom`, `device-top`, `duo`, `list` | See the design skill. First slide defaults to `hero`, others to `device-bottom`. |
 | `tone` | `dark`, `light`, `tint`, `brand` | Background and text colours, all derived from `theme.brand`. |
 | `color` | hex | The slide's own background colour, used instead of `tone`. Text turns ink or white to stay readable, the accent stays the brand colour, and art is drawn in deeper shades of that same colour. Use it for sets where every image has a different soft colour. |
+| `chip` | `{ "icon": "map-pin", "side": "left" }` | A round ink chip with a brand-coloured icon on the panel's edge beside the device: one picture of what the slide is about. `icon` is a motif name (`themes.mjs motifs <word>`); `side` alternates by default. It sits in the margin and never covers the screen. Made for the `panel` direction; works on any. |
 | `badge` | `{ "icon": "play" }` or `{ "text": "16:9" }` | A small mark in the top corner: a motif on a half-hidden disc, or a short label in a frame. `side` is `left` or `right` (alternates by default). One per slide; it must say something about that slide. |
 | `style`, `art`, `wall` | as in `theme` | Override the direction, the subject art or the wall pieces for this one slide (`"art": false` switches art off). Keep one family across the set; change the content, not the look. |
 | `device` | `{ "x": 0, "y": 0.02, "scale": 0.9 }` | Hand placement of the device on this slide: offsets as fractions of the canvas, and a size multiplier. Set by dragging in the editor. Use sparingly; devices on one line make a set read as a set. |
@@ -98,12 +101,15 @@ the header and the search image as a pair when they should differ.
 |---|---|
 | `headline` | The short phrase. Two lines; kept inside Apple's safe area automatically. Per language like the slides: `{ "en": "...", "fr": "..." }`. |
 | `eyebrow`, `sub` | Optional small label above and line below. Fewer words is better here. Per language too. |
-| `design` | `scene` (default): the designed header described below. `columns`: the old plain columns of screens. |
+| `design` | `scene` (default): the designed header described below. `panel`: the header form of the `panel` direction (a brand panel low across the image, a big upright phone each side, chips and a card; see below). `columns`: the old plain columns of screens. |
 | `screens` | With `scene`: the real screens in the left and right phones (first two). With `columns`: six to eight background screens. |
 | `screen` | With `columns`: the best screen, under the phrase on the universal asset. Leave it out with `scene`. |
 | `people` | Up to two PNG cut-outs with transparent backgrounds, left then right: `["assets/a.png", { "src": "assets/b.png", "flip": true, "scale": 1.1 }]`. Only photos the owner has the rights to. |
 | `pieces` | Text-free interface pieces per side: `{ "left": ["voice", "palette"], "right": ["social", "reactions", "align"] }`. Choose from `voice`, `palette`, `align`, `progress`, `social` (Instagram, TikTok, Snapchat logos), `reactions` (like, comment, share). Use only pieces that are true of the app. |
 | `strip` | Under the phrase: `screens` (default, a row of the app's screens), `timeline` (a video editor timeline: caption track, film frames, waveform; for video and audio apps only) or `none`. |
+| `chips` | With `panel`: up to two motif names, one round chip beside each phone, e.g. `["arrow-left-right", "layers"]`. |
+| `card` | With `panel`: `{ "screen": "converter", "crop": [x, y, w, h] }`, a real piece of one of the header's screens lifted onto a white card over the left phone. Measure the crop on the full-size capture. |
+| `texture` | With `panel`: `contour` (default), `grid`, `dots` or `none` inside the panel. |
 | `frames` | Optional images for the timeline's film row (photos or captures). The app's screens are used when left out. |
 | `accent` | How `*accent*` words look: `box` (default, white words in a brand-coloured caption box) or `color`. |
 | `tone` | `dark`, `light`, `tint` or `brand` (used by `columns`; `scene` is always light with the brand colour). |

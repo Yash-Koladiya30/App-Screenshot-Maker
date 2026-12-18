@@ -9,7 +9,9 @@ export const SPECS = JSON.parse(fs.readFileSync(path.join(ROOT, 'specs', 'stores
 
 const LAYOUTS = ['hero', 'device-bottom', 'device-top', 'duo', 'list'];
 const TONES = ['dark', 'light', 'tint', 'brand'];
-export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob', 'wall'];
+export const ENGINES = ['spotlight', 'paper', 'blocks', 'arch', 'scatter', 'contour', 'grid', 'dots', 'rays', 'bands', 'editorial', 'blob', 'wall', 'panel'];
+/** Textures inside the `panel` direction's brand panel. */
+export const PANEL_TEXTURES = ['contour', 'grid', 'dots', 'none'];
 export const SCENES = ['road', 'horizon', 'mountains', 'waves', 'skyline', 'track', 'court', 'plate', 'rings', 'bars', 'calendar', 'pulse', 'circuit', 'pixels', 'stars', 'clouds', 'leaves', 'bubbles', 'route', 'film', 'shelves', 'coins', 'ticket', 'beams', 'field', 'tiles'];
 const MODES = ['still', 'scatter', 'pattern', 'hero', 'orbit', 'border'];
 const FINISHES = ['cutout', 'riso', 'ink', 'line'];
@@ -61,7 +63,7 @@ export function matchIcon(label) {
 function defaultCloser(cfg, slide) {
   const t = cfg.theme, hasScreens = (slide.screens || []).length >= 3;
   const byLook = { paper: ['tiles', 'badge'], arch: ['badge', 'tiles'], blob: ['tiles', 'orbit'], scatter: ['fan', 'orbit'], rays: ['orbit', 'fan'], dots: ['fan', 'tiles'],
-    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'], wall: ['fan', 'tiles'] }[t.style] || ['tiles', 'checklist'];
+    blocks: ['tiles', 'fan'], bands: ['fan', 'checklist'], grid: ['checklist', 'tiles'], contour: ['checklist', 'badge'], editorial: ['checklist', 'badge'], spotlight: ['tiles', 'checklist'], wall: ['fan', 'tiles'], panel: ['checklist', 'tiles'] }[t.style] || ['tiles', 'checklist'];
   const fromArt = t.art?.mode === 'orbit' || t.art?.scene === 'rings' ? ['orbit'] : [];
   const options = [...fromArt, ...byLook].filter((v) => v !== 'fan' || hasScreens);
   const seed = [...String(cfg.app?.name ?? 'app')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -74,7 +76,7 @@ export function expandTheme(raw, themes) {
   const id = raw.style ?? 'spotlight';
   const def = ENGINES.includes(id) ? null : themes[id];
   if (!ENGINES.includes(id) && !def) throw new Error(`theme.style "${id}" is not a direction (${ENGINES.join(', ')}) or a known theme. List themes with: node themes.mjs list`);
-  const base = def ? { type: def.type, align: def.align, deviceScale: def.deviceScale, finish: def.finish, frame: def.frame } : {};
+  const base = def ? { type: def.type, align: def.align, deviceScale: def.deviceScale, finish: def.finish, frame: def.frame, panel: def.panel, eyebrow: def.eyebrow, decor: def.decor } : {};
   for (const k of Object.keys(base)) if (base[k] == null) delete base[k];
   const art = raw.art ?? def?.art ?? null;
   return { ...base, ...raw, style: def ? def.engine ?? 'spotlight' : id, themeId: def ? id : null, art };
@@ -98,6 +100,8 @@ export function loadConfig(file) {
     if (s.color) { try { parseHex(s.color); } catch { errs.push(`slides[${i}].color "${s.color}" is not a hex colour like "#FFE1DC"`); } }
     if (s.style && !ENGINES.includes(s.style)) errs.push(`slides[${i}].style "${s.style}" is not one of ${ENGINES.join(', ')}`);
     if (s.badge && !(typeof s.badge === 'object' && (s.badge.icon || s.badge.text))) errs.push(`slides[${i}].badge needs { "icon": "<motif name>" } or { "text": "16:9" }`);
+    if (s.chip && !(typeof s.chip === 'object' && s.chip.icon)) errs.push(`slides[${i}].chip needs { "icon": "<motif name>", "side": "left" | "right" }`);
+    if (s.panel?.texture && !PANEL_TEXTURES.includes(s.panel.texture)) errs.push(`slides[${i}].panel.texture "${s.panel.texture}" is not one of ${PANEL_TEXTURES.join(', ')}`);
   }
   cfg.__rawTheme = { ...(cfg.theme || {}) };
   cfg.__themes = loadThemes(cfg.__dir);
@@ -219,7 +223,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   const toDevices = (sl) => (sl.screens || []).map(device);
   const devices = toDevices(s);
   const prev = index > 0 ? slides[index - 1] : null;
-  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev), fit: prev.fit ?? 'cut', deviceScale: prev.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[prev.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88), device: prev.device ?? null } : null;
+  const ghost = prev?.bleed && prev.layout === 'duo' && !['ar', 'he', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'dv'].includes(String(locale).split('-')[0]) ? { layout: 'duo', bleed: true, devices: toDevices(prev), fit: prev.fit ?? 'cut', deviceScale: prev.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94, panel: 1 }[prev.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88), device: prev.device ?? null } : null;
   if (locale !== base && cfg.locales.length > 1) {
     for (const k of ['headline', 'sub']) if (s[k] && (typeof s[k] !== 'object' || !s[k][locale])) notes.push({ locale, kind: 'text', name: s.id ?? String(index + 1) });
   }
@@ -233,6 +237,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
   if (s.color) { try { slideTone = customTone(cfg.theme, s.color); } catch { problems.push(`"${s.id ?? target}": color "${s.color}" is not a hex colour`); } }
   // Subject art is the theme's, unless the slide sets its own or switches it off with `art: false`.
   const slideArt = s.art === false ? null : (s.art ?? cfg.theme.art ?? null);
+  if (s.chip?.icon && !icons()[s.chip.icon]) problems.push(`chip icon "${s.chip.icon}" not found; search names with: node themes.mjs motifs <word>`);
   if (s.badge?.icon && !icons()[s.badge.icon]) problems.push(`badge icon "${s.badge.icon}" not found; search names with: node themes.mjs motifs <word>`);
   const data = {
     W: size.w, H: size.h,
@@ -255,8 +260,14 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     } : null,
     // A small mark in the top corner: an icon on a disc, or a short label in a frame.
     badge: s.badge ? { icon: s.badge.icon ? icons()[s.badge.icon] ?? null : null, text: s.badge.text ? String(s.badge.text) : '', side: s.badge.side ?? (index % 2 ? 'left' : 'right') } : null,
+    // The `panel` direction: a flat rounded brand panel behind the device. color: brand | soft | auto (alternates).
+    panel: (() => { const pn = { ...(cfg.theme.panel || {}), ...(s.panel || {}) }; return { texture: PANEL_TEXTURES.includes(pn.texture) ? pn.texture : 'contour', color: ['brand', 'soft', 'auto'].includes(pn.color) ? pn.color : 'auto' }; })(),
+    // A round icon chip beside the device, on the panel's edge: one picture of what the slide is about.
+    chip: s.chip?.icon && icons()[s.chip.icon] ? { icon: icons()[s.chip.icon], side: s.chip.side === 'right' ? 'right' : s.chip.side === 'left' ? 'left' : (index % 2 ? 'right' : 'left') } : null,
+    // How the small label above the headline is drawn: plain letters, or a white pill with a dot.
+    eyebrowStyle: cfg.theme.eyebrow === 'pill' ? 'pill' : 'text',
     // Art needs room to be seen, so every direction except the plain one draws the device a little smaller.
-    deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
+    deviceScale: s.deviceScale ?? cfg.theme.deviceScale ?? (cfg.theme.art ? (cfg.theme.art.scene ? 0.84 : 0.88) : { spotlight: 1, editorial: 0.94, panel: 1 }[s.style ?? cfg.theme.style ?? 'spotlight'] ?? 0.88),
     eyebrow: pick(s.eyebrow, locale, base) ?? '',
     font: { family: cfg.theme.font?.family ?? null, faces: fontFaces, headlineWeight: cfg.theme.font?.headlineWeight ?? ({ calm: 600, serif: 600 }[cfg.theme.type ?? (cfg.theme.style === 'editorial' ? 'serif' : 'bold')] ?? 800) },
     headline: pick(s.headline, locale, base),
@@ -312,7 +323,7 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
     tiles: (s.tiles || []).map((t, i) => ({ title: pick(t.title, locale, base) ?? '', sub: pick(t.sub, locale, base) ?? '', tone: t.tone ?? ['brand', 'dark', 'dark', 'light', 'light', 'dark', 'dark', 'brand'][i % 8], hasScreen: !!t.screen })),
     safe: spec.safe ? { x: spec.safe.x * size.w / spec.sizes[0].w, y: spec.safe.y * size.h / spec.sizes[0].h, w: spec.safe.w * size.w / spec.sizes[0].w, h: spec.safe.h * size.h / spec.sizes[0].h } : null,
     hasCentre: !!s.screen,
-    scene: spec.kind === 'header' ? sceneFor(cfg, s, problems, url) : null,
+    scene: spec.kind === 'header' ? sceneFor(cfg, s, problems, url, devices) : null,
     app: { name: cfg.app?.name ?? '', icon: cfg.app?.icon ? url(path.resolve(cfg.__dir, cfg.app.icon)) : null },
   };
   return { data, problems, notes };
@@ -320,9 +331,9 @@ export function resolveSlide(cfg, target, locale, index, size, url) {
 
 const SCENE_PIECES = ['voice', 'palette', 'align', 'progress', 'social', 'reactions'];
 /** The designed header: people cut-outs, interface pieces and the strip under the phrase, checked here. */
-function sceneFor(cfg, h, problems, url) {
+function sceneFor(cfg, h, problems, url, devices = []) {
   const design = h.design ?? 'scene';
-  if (!['scene', 'columns'].includes(design)) problems.push(`header: design "${design}" is not one of scene, columns`);
+  if (!['scene', 'columns', 'panel'].includes(design)) problems.push(`header: design "${design}" is not one of scene, columns, panel`);
   const people = (h.people || []).slice(0, 2).map((p, i) => {
     if (!p) return null;
     const o = typeof p === 'string' ? { src: p } : p;
@@ -343,5 +354,15 @@ function sceneFor(cfg, h, problems, url) {
     const m = fs.readFileSync(path.join(ROOT, 'renderer', 'logos', `${n}.svg`), 'utf8').match(/<path d="([^"]+)"/);
     if (m) logos[n] = m[1];
   }
-  return { design, accent: h.accent ?? 'box', people, pieces, strip, frames, logos };
+  // design "panel": round icon chips beside the phones and one card lifting a real piece of a screen.
+  const chips = (h.chips || []).slice(0, 2).map((n) => { if (!n) return null; if (!icons()[n]) { problems.push(`header: chip icon "${n}" not found; search names with: node themes.mjs motifs <word>`); return null; } return icons()[n]; });
+  let card = null;
+  if (h.card) {
+    const at = (h.screens ?? []).indexOf(h.card.screen), a = h.card.crop;
+    if (at < 0 || !devices[at]) problems.push(`header: card screen "${h.card.screen}" is not one of the header's screens`);
+    else if (!Array.isArray(a) || a.length !== 4 || a.some((n) => typeof n !== 'number' || n < 0 || n > 1)) problems.push('header: card.crop must be [x, y, w, h] as fractions of the screenshot');
+    else card = { src: devices[at].src, crop: a, aspect: devices[at].aspect ?? null };
+  }
+  const texture = PANEL_TEXTURES.includes(h.texture) ? h.texture : 'contour';
+  return { design, accent: h.accent ?? 'box', people, pieces, strip, frames, logos, chips, card, texture };
 }

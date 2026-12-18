@@ -166,6 +166,47 @@
         return one(svg(flipG(`<path d="${blob(cx + side * W * 0.1, cy + H * 0.05, W * 0.56, r, 0.1)}" fill="${A[2]}"/>` +
           `<path d="${blob(cx - side * W * 0.34, H * 0.86, W * 0.22, r, 0.14)}" fill="${d.tone.accent2}"/>`)));
       }
+      case 'panel': {
+        // A flat rounded panel of the brand colour behind the device, with a faint texture inside it.
+        // The device stays big and upright; the panel gives the set its colour without covering the screen.
+        const P = d.panel || {}, brand = d.tones?.brand?.bg || d.tone.accent;
+        const soft = d.tones?.tint?.art?.[1] || A[1];
+        const onBrand = P.color === 'brand' || (P.color !== 'soft' && (d.index || 0) % 2 === 0);
+        const fill = onBrand ? brand : soft;
+        const line = onBrand ? '#FFFFFF' : brand, lop = onBrand ? 0.22 : 0.2;
+        const x = W * 0.053, w = W - 2 * x, rx = Math.min(W, H) * 0.083;
+        let y, h;
+        if (!main) { y = H * 0.38; h = H - y + rx; }
+        else if (flip) { y = -rx; h = main.y + main.h - H * 0.1 + rx; }
+        else { y = main.y + H * 0.1; h = H - y + rx; }
+        const id = 'pn' + (d.index || 0);
+        let tex = '';
+        if (P.texture === 'grid') {
+          const step = u * 6.2;
+          tex = `<pattern id="${id}g" width="${f(step)}" height="${f(step)}" patternUnits="userSpaceOnUse"><path d="M ${f(step)} 0 H 0 V ${f(step)}" fill="none" stroke="${line}" stroke-opacity="${lop}" stroke-width="${f(u * 0.22)}"/></pattern>`;
+          tex = `<defs>${tex}</defs><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="url(#${id}g)"/>`;
+        } else if (P.texture === 'dots') {
+          const step = u * 3.6;
+          tex = `<defs><pattern id="${id}d" width="${f(step)}" height="${f(step)}" patternUnits="userSpaceOnUse"><circle cx="${f(step / 2)}" cy="${f(step / 2)}" r="${f(u * 0.42)}" fill="${line}" fill-opacity="${lop + 0.06}"/></pattern></defs>` +
+            `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="url(#${id}d)"/>`;
+        } else if (P.texture !== 'none') {
+          // contour: a hill set off to one side, the same hill on every slide of the set
+          const ox = x + w * (side < 0 ? 0.22 : 0.78), oy = y + Math.min(h, H) * 0.32;
+          const rr = rng((d.seed || 1) + 53), p = [rr() * 6.28, rr() * 6.28, rr() * 6.28];
+          for (let k = 1; k <= 16; k++) {
+            const R = k * Math.max(w, Math.min(h, H)) * 0.055;
+            let path = '';
+            for (let i = 0; i <= 90; i++) {
+              const t = (i / 90) * Math.PI * 2;
+              const rad = R * (1 + 0.07 * Math.sin(3 * t + p[0] + k * 0.7) + 0.04 * Math.sin(5 * t + p[1] - k));
+              path += `${i ? 'L' : 'M'} ${f(ox + Math.cos(t) * rad * 1.15)} ${f(oy + Math.sin(t) * rad)} `;
+            }
+            tex += `<path d="${path}Z" fill="none" stroke="${line}" stroke-opacity="${lop}" stroke-width="${f(u * (k % 5 === 0 ? 0.36 : 0.22))}"/>`;
+          }
+        }
+        return one(svg(`<defs><clipPath id="${id}c"><rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(rx)}"/></clipPath></defs>` +
+          `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(rx)}" fill="${fill}"/><g clip-path="url(#${id}c)">${tex}</g>`));
+      }
       case 'wall': {
         // A faded wall of the app's own content (whole screens, or pieces cropped from them), tilted a
         // little and washed with the slide's own colour so it reads tone on tone. It is kept strictly

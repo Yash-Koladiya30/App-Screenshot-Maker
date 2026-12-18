@@ -11,7 +11,7 @@ never default to `spotlight` with dark, brand, light because it is first in the 
 
 `$S` is `${CLAUDE_PLUGIN_ROOT}/scripts`. Knowledge lives beside this file:
 - `references/themes.md` - subject themes (a road for a car app, a plate for a diet app): how to find one among the 119 ready ones, and how to create and save a new one when none fits
-- `references/directions.md` - the thirteen art directions, what each says, when it fails
+- `references/directions.md` - the fourteen art directions, what each says, when it fails
 - `references/ideas.md` - a bank of screenshot ideas and how to build each one
 - `references/categories.md` - what shoppers expect in each app category, and how to stand apart
 

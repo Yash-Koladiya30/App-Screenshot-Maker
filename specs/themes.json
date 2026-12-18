@@ -3369,6 +3369,146 @@
    "type": "caps",
    "align": "left",
    "idea": "Urgent diagonal bands with sirens and a life ring: help is fast."
+  },
+  "panel-terrain": {
+   "name": "Terrain panel",
+   "categories": [
+    "maps",
+    "travel",
+    "weather",
+    "field-work",
+    "sports"
+   ],
+   "keywords": [
+    "map",
+    "maps",
+    "gps",
+    "location",
+    "coordinates",
+    "navigation",
+    "route",
+    "trail",
+    "hiking",
+    "outdoor",
+    "terrain",
+    "compass",
+    "weather"
+   ],
+   "engine": "panel",
+   "panel": {
+    "texture": "contour",
+    "color": "auto"
+   },
+   "eyebrow": "pill",
+   "type": "bold",
+   "align": "center",
+   "idea": "A big upright phone stands in front of a rounded brand panel printed with faint contour lines, like a corner of a topographic map; the screen stays fully readable."
+  },
+  "panel-ledger": {
+   "name": "Ledger panel",
+   "categories": [
+    "finance",
+    "banking",
+    "budgeting",
+    "business",
+    "productivity",
+    "time-tracking",
+    "investing"
+   ],
+   "keywords": [
+    "money",
+    "budget",
+    "expense",
+    "invoice",
+    "bank",
+    "account",
+    "report",
+    "spreadsheet",
+    "task",
+    "plan",
+    "tracker",
+    "finance"
+   ],
+   "engine": "panel",
+   "panel": {
+    "texture": "grid",
+    "color": "auto"
+   },
+   "eyebrow": "pill",
+   "type": "bold",
+   "align": "center",
+   "idea": "The phone stands on a rounded brand panel ruled with a fine ledger grid: orderly, exact and calm, with the numbers on screen as the hero."
+  },
+  "panel-dots": {
+   "name": "Dot panel",
+   "categories": [
+    "social",
+    "events",
+    "music",
+    "photo-video",
+    "dating",
+    "shopping"
+   ],
+   "keywords": [
+    "social",
+    "friends",
+    "chat",
+    "party",
+    "event",
+    "music",
+    "photo",
+    "video",
+    "share",
+    "shop",
+    "community",
+    "fun"
+   ],
+   "engine": "panel",
+   "panel": {
+    "texture": "dots",
+    "color": "auto"
+   },
+   "eyebrow": "pill",
+   "type": "bold",
+   "align": "center",
+   "idea": "A rounded brand panel with an even field of soft dots sits behind a big phone: lively and friendly without covering the app."
+  },
+  "panel-clean": {
+   "name": "Clean panel",
+   "categories": [
+    "health",
+    "fitness",
+    "meditation",
+    "medical",
+    "education",
+    "reading",
+    "habits",
+    "home",
+    "utilities"
+   ],
+   "keywords": [
+    "health",
+    "wellness",
+    "calm",
+    "learn",
+    "study",
+    "read",
+    "habit",
+    "routine",
+    "care",
+    "clinic",
+    "simple",
+    "clean"
+   ],
+   "engine": "panel",
+   "panel": {
+    "texture": "none",
+    "color": "auto"
+   },
+   "eyebrow": "pill",
+   "type": "calm",
+   "align": "center",
+   "idea": "A plain rounded panel in the brand colour, alternating with a soft shade, frames a big phone: quiet, premium and all about the screen."
   }
  }
 }

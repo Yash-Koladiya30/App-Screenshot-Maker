@@ -1,4 +1,4 @@
-# The thirteen art directions
+# The fourteen art directions
 
 Set with `"theme": { "style": "<id>" }`. Every shape is drawn from the app's own brand colour and a
 seed taken from the app's name, so the same direction looks different for different apps.
@@ -18,6 +18,7 @@ seed taken from the app's name, so the same direction looks different for differ
 | `contour` | Map contour lines around an off-centre peak | Terrain, movement, place | Hiking, running, maps, travel, weather, location-based work | Apps with no link to place or movement |
 | `editorial` | Hairline frame, folio number, serif headline with italic emphasis | Magazine restraint | Reading, news, writing, banking, law, luxury retail | Playful or fast products; it slows them down |
 | `wall` | A faded, slightly tilted wall of the app's own screens or content pieces behind the device, washed in the slide colour; words on clean ground above a thin accent line | "Look how much is inside" | Template, video, photo, design, shopping, recipe, music, learning: any app whose content is visual | The screens are plain forms or lists with nothing to show; or the brand must read as sober and minimal |
+| `panel` | A flat rounded panel of the brand colour behind a big upright device, a faint contour, grid or dot texture inside, panels alternating brand and soft; optional round icon chips at the panel's edge and pill labels | "The app, clearly, in its own colours" | Utilities, maps, finance, productivity, health: any app where the screen itself must be read, and whenever an owner says the set is too simple or the screenshots cannot be seen | The app's UI is the same colour as the brand panel (the device then sinks into it; use `color: "soft"`) |
 
 ## Pairings that work
 
@@ -36,6 +37,7 @@ seed taken from the app's name, so the same direction looks different for differ
 | `contour` | bold or calm | left | dark, tint, brand | device |
 | `editorial` | serif, with eyebrows | left | light, tint, one dark | cards (`frame: none`) or device |
 | `wall` | bold or calm | centre | tint, light; at most one brand and one dark | device, `fit: "full"`, scale 0.88 to 0.92 |
+| `panel` | bold or calm, `eyebrow: "pill"` | centre | light (the panel carries the colour) | device, full size (`deviceScale` 1), `fit: "full"`, one `chip` per slide |
 
 ## Reading the board
 

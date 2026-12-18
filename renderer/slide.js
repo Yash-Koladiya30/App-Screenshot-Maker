@@ -127,7 +127,7 @@
       }))).filter(Boolean);
     }
 
-    if (d.kind === 'header') return d.scene && d.scene.design !== 'columns' ? renderHeaderScene(d, stage, devs) : renderHeader(d, stage, devs);
+    if (d.kind === 'header') return d.scene?.design === 'panel' ? renderHeaderPanel(d, stage, devs) : d.scene && d.scene.design !== 'columns' ? renderHeaderScene(d, stage, devs) : renderHeader(d, stage, devs);
 
     let boxes;
     if (d.kind === 'feature') {
@@ -174,6 +174,21 @@
     }
     boxes.forEach((b, i) => stage.append(deviceNode(devs[i], b, i === 0 ? d.rotate : 0)));
 
+    // Icon chip: a round mark on the panel's edge beside the device. It sits in the margin, so it never covers
+    // the screen; if the margin is too narrow it may lap over the device's bezel only.
+    if (d.chip && main && d.kind !== 'feature') {
+      const size = u * 10.4, right = d.chip.side === 'right';
+      const room = right ? W - (main.x + main.w) : main.x;
+      let cx = right ? main.x + main.w + room / 2 : room / 2;
+      cx = right ? Math.min(cx, W - u * 1.2 - size / 2) : Math.max(cx, u * 1.2 + size / 2);
+      const c = el('div', 'chipmark');
+      Object.assign(c.style, { left: cx - size / 2 + 'px', top: main.y + main.h * 0.2 + 'px', width: size + 'px', height: size + 'px' });
+      c.style.setProperty('--ci', d.tones?.dark?.bg || '#171924');
+      c.style.setProperty('--ca', d.tones?.brand?.bg || d.tone.accent);
+      c.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d.chip.icon}</svg>`;
+      stage.append(c);
+    }
+
     // Corner badge: half off the canvas, in a shade of the slide's own colour, so it never fights the words.
     if (d.badge && d.kind !== 'feature') {
       const b = el('div', `badge ${d.badge.side === 'left' ? 'left' : 'right'} ${d.badge.text ? 'label' : 'disc'}`);
@@ -193,7 +208,7 @@
       if (d.lockup.name) l.append(el('span', '', esc(d.lockup.name)));
       text.append(l);
     }
-    if (d.eyebrow) text.append(el('div', 'eyebrow', esc(d.eyebrow)));
+    if (d.eyebrow) text.append(el('div', 'eyebrow' + (d.eyebrowStyle === 'pill' ? ' pill' + (d.tone.isDark ? ' on-dark' : '') : ''), esc(d.eyebrow)));
     text.append(el('h1', '', rich(d.headline)));
     if (d.sub) text.append(el('p', 'sub', rich(d.sub)));
     if (d.textScale) {
@@ -432,6 +447,131 @@
   //   - no piece over the phrase and no piece off the canvas (they are moved, and the move is reported);
   //   - the accent box never covers the line above it, whatever the script;
   //   - right-to-left languages read right to left.
+  // The phrase in the safe area, sized to fit, then every piece kept off it and on the canvas.
+  // Shared by the scene and panel headers so both obey the same rules.
+  async function placePhrase(d, stage, safe, sc, U) {
+    const { W, H } = d, P = (v) => v + 'px';
+    const text = el('div', 'hs-text ' + (sc.accent === 'color' ? 'color' : 'box'));
+    let html = '';
+    if (d.eyebrow) html += `<div class="eye">${esc(d.eyebrow)}</div>`;
+    html += `<h1>${esc(d.headline).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>')}</h1>`;
+    if (d.sub) html += `<p>${esc(d.sub)}</p>`;
+    text.innerHTML = html;
+    Object.assign(text.style, { left: P(safe.x), top: P(safe.y), width: P(safe.w), height: P(safe.h) });
+    stage.append(text);
+    await document.fonts.ready;
+    await Promise.all([...stage.querySelectorAll('img')].map((i) => (i.complete ? null : i.decode().catch(() => {}))));
+    const h1 = text.querySelector('h1'), sub = text.querySelector('p'), eye = text.querySelector('.eye');
+    let fs = safe.h * 0.4;
+    const fits = () => {
+      h1.style.fontSize = P(fs);
+      if (sub) sub.style.fontSize = P(Math.max(fs * 0.3, safe.h * 0.07));
+      if (eye) eye.style.fontSize = P(Math.max(fs * 0.22, safe.h * 0.05));
+      const used = [h1, sub, eye].filter(Boolean).reduce((a, n) => a + n.getBoundingClientRect().height + parseFloat(getComputedStyle(n).marginTop), 0);
+      return h1.scrollWidth <= safe.w * 0.96 && used <= safe.h * 0.94;
+    };
+    while (fs > 20 && !fits()) fs -= 2;
+
+    // ---- guard: pieces stay on the canvas and off the phrase ----
+    const tr = (() => { const r = [h1, sub, eye].filter(Boolean).map((n) => n.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)) - U, r: Math.max(...r.map((x) => x.right)) + U, t: Math.min(...r.map((x) => x.top)) - U, b: Math.max(...r.map((x) => x.bottom)) + U }; })();
+    let moved = 0;
+    for (const n of stage.querySelectorAll('.hs-piece:not(.social), .hs-logo, .hp-chip')) {
+      const r = n.getBoundingClientRect();
+      let dx = 0, dy = 0;
+      if (r.left < tr.r && r.right > tr.l && r.top < tr.b && r.bottom > tr.t) dx = (r.left + r.right) / 2 < W / 2 ? tr.l - r.right : tr.r - r.left;
+      const nl = r.left + dx, nr = r.right + dx;
+      if (nl < U * 0.6) dx += U * 0.6 - nl; else if (nr > W - U * 0.6) dx -= nr - (W - U * 0.6);
+      if (r.top < U * 0.6) dy = U * 0.6 - r.top; else if (r.bottom > H - U * 0.6) dy = H - U * 0.6 - r.bottom;
+      if (dx || dy) { moved++; n.style.left = P(parseFloat(n.style.left || 0) + dx); n.style.top = P(parseFloat(n.style.top || 0) + dy); }
+    }
+    return { fs, h1, moved, fits };
+  }
+
+  // ---------- The panel header ("panel") ----------
+  // The header form of the `panel` direction: a flat brand panel low across the image with a faint texture,
+  // a big upright phone on each side showing a real screen, a round icon chip by each phone, and one card
+  // that lifts a real piece of a screen. The phrase stays in the safe area under the same guards as the scene.
+  async function renderHeaderPanel(d, stage, devs) {
+    const { W, H } = d, sc = d.scene;
+    stage.classList.add('header', 'hp');
+    const safe = d.safe || { x: W * 0.3, y: H * 0.3, w: W * 0.4, h: H * 0.4 };
+    const brand = d.tones.brand.bg, ink = d.tones.dark.bg;
+    stage.style.setProperty('--brand', brand); stage.style.setProperty('--ink', ink);
+    const U = Math.min(W, H * 2.33) / 100, P = (v) => v + 'px';
+    const side = safe.x, tall = H / W > 0.6;
+    const f1 = (n) => +n.toFixed(1);
+
+    // the panel, with a contour hill (or grid / dots) inside, the same as the slides
+    const py = tall ? safe.y + safe.h * 0.7 : H * 0.44, px = U * 2.2, pw = W - px * 2, ph = H - py + U * 6, rx = U * 4.2;
+    let tex = '';
+    const line = '#FFFFFF', lop = 0.22;
+    if (sc.texture === 'grid') {
+      const st = U * 3.4;
+      tex = `<defs><pattern id="hpg" width="${f1(st)}" height="${f1(st)}" patternUnits="userSpaceOnUse"><path d="M ${f1(st)} 0 H 0 V ${f1(st)}" fill="none" stroke="${line}" stroke-opacity="${lop}" stroke-width="${f1(U * 0.12)}"/></pattern></defs><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}" fill="url(#hpg)"/>`;
+    } else if (sc.texture === 'dots') {
+      const st = U * 2;
+      tex = `<defs><pattern id="hpd" width="${f1(st)}" height="${f1(st)}" patternUnits="userSpaceOnUse"><circle cx="${f1(st / 2)}" cy="${f1(st / 2)}" r="${f1(U * 0.24)}" fill="${line}" fill-opacity="${lop + 0.06}"/></pattern></defs><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}" fill="url(#hpd)"/>`;
+    } else if (sc.texture !== 'none') {
+      for (const [ox, oy] of [[px + pw * 0.16, py + ph * 0.45], [px + pw * 0.84, py + ph * 0.3]]) {
+        for (let k = 1; k <= 14; k++) {
+          const R = k * H * 0.06;
+          let path = '';
+          for (let i = 0; i <= 90; i++) { const t = (i / 90) * Math.PI * 2, rad = R * (1 + 0.07 * Math.sin(3 * t + k * 0.7) + 0.04 * Math.sin(5 * t - k)); path += `${i ? 'L' : 'M'} ${f1(ox + Math.cos(t) * rad * 1.2)} ${f1(oy + Math.sin(t) * rad)} `; }
+          tex += `<path d="${path}Z" fill="none" stroke="${line}" stroke-opacity="${lop}" stroke-width="${f1(U * (k % 5 === 0 ? 0.2 : 0.12))}"/>`;
+        }
+      }
+    }
+    stage.insertAdjacentHTML('beforeend', `<svg class="hp-panel" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs><clipPath id="hpc"><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}" rx="${f1(rx)}"/></clipPath></defs><rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}" rx="${f1(rx)}" fill="${brand}"/><g clip-path="url(#hpc)">${tex}</g></svg>`);
+
+    // the phones: big and upright, one each side, centred in the space beside the safe area
+    const shown = devs.length ? devs : [];
+    const boxes = [];
+    for (const [k, right] of [[0, false], [1, true]]) {
+      const dv = shown[k] || shown[0];
+      if (!dv) continue;
+      const asp = frameAspect(dv, dv.aspect);
+      let h = tall ? H * 0.68 : H * 0.84, w = h / asp;
+      const maxW = side * (tall ? 0.8 : 0.6);
+      if (w > maxW) { w = maxW; h = w * asp; }
+      const cx = right ? W - side * 0.5 : side * 0.5;
+      // tall images (universal, search): the phones stand low, rooted in the panel; wide header: near the top
+      const y = tall ? Math.max(H * 0.06, H * 0.93 - h) : H * 0.09;
+      boxes.push({ x: cx - w / 2, y, w, h, right });
+      stage.append(deviceNode(dv, { x: cx - w / 2, y, w, h, z: 6 }, 0));
+    }
+
+    // a round icon chip by each phone, on its outer side
+    (sc.chips || []).forEach((icon, i) => {
+      const b = boxes[i]; if (!icon || !b) return;
+      const size = Math.min(U * 7, b.w * 0.34);
+      let x = b.right ? b.x + b.w + size * 0.25 : b.x - size * 1.25;
+      x = Math.max(U * 0.9, Math.min(W - U * 0.9 - size, x));
+      const c = el('div', 'chipmark hp-chip');
+      Object.assign(c.style, { left: P(x), top: P(b.y + b.h * 0.22), width: P(size), height: P(size) });
+      c.style.setProperty('--ci', ink); c.style.setProperty('--ca', brand);
+      c.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`;
+      stage.append(c);
+    });
+
+    // one card lifting a real piece of a screen, over the left phone's lower half, clear of the phrase
+    if (sc.card && boxes[0]) {
+      const img = await loadImage(sc.card.src);
+      const [cx0, cy0, cw0, ch0] = sc.card.crop;
+      const b = boxes[0];
+      let cw = Math.min(b.w * 1.18, safe.x - U * 1.5 - (b.x + b.w * 0.18));
+      const chh = cw * (ch0 * img.naturalHeight) / (cw0 * img.naturalWidth);
+      const bw = cw / cw0, bh = bw * img.naturalHeight / img.naturalWidth;
+      const card = el('div', 'hp-card');
+      Object.assign(card.style, { left: P(b.x + b.w * 0.18), top: P(Math.min(b.y + b.h * 0.58, H - chh - U * 2)), padding: P(U * 0.5), borderRadius: P(U * 1.4) });
+      const crop = el('div', 'hp-crop');
+      Object.assign(crop.style, { width: P(cw), height: P(chh), borderRadius: P(U * 1), backgroundImage: `url("${sc.card.src}")`, backgroundSize: `${P(bw)} ${P(bh)}`, backgroundPosition: `${P(-cx0 * bw)} ${P(-cy0 * bh)}` });
+      card.append(crop); stage.append(card);
+    }
+
+    const { fs, h1, moved, fits } = await placePhrase(d, stage, safe, sc, U);
+    return { textScale: +(fs / (safe.h * 0.4)).toFixed(2), headlineLines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), textShare: 0, deviceWidthShare: 0, inSafeArea: fits(), headlinePx: Math.round(fs), moved, plain: false };
+  }
+
   const SCENE_PIECES = ['voice', 'palette', 'align', 'progress', 'social', 'reactions'];
   async function renderHeaderScene(d, stage, devs) {
     const { W, H } = d, sc = d.scene;
@@ -551,40 +691,7 @@
       }
     }
 
-    // ---- the phrase ----
-    const text = el('div', 'hs-text ' + (sc.accent === 'color' ? 'color' : 'box'));
-    let html = '';
-    if (d.eyebrow) html += `<div class="eye">${esc(d.eyebrow)}</div>`;
-    html += `<h1>${esc(d.headline).replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/\n/g, '<br>')}</h1>`;
-    if (d.sub) html += `<p>${esc(d.sub)}</p>`;
-    text.innerHTML = html;
-    Object.assign(text.style, { left: P(safe.x), top: P(safe.y), width: P(safe.w), height: P(safe.h) });
-    stage.append(text);
-    await document.fonts.ready;
-    await Promise.all([...stage.querySelectorAll('img')].map((i) => (i.complete ? null : i.decode().catch(() => {}))));
-    const h1 = text.querySelector('h1'), sub = text.querySelector('p'), eye = text.querySelector('.eye');
-    let fs = safe.h * 0.4;
-    const fits = () => {
-      h1.style.fontSize = P(fs);
-      if (sub) sub.style.fontSize = P(Math.max(fs * 0.3, safe.h * 0.07));
-      if (eye) eye.style.fontSize = P(Math.max(fs * 0.22, safe.h * 0.05));
-      const used = [h1, sub, eye].filter(Boolean).reduce((a, n) => a + n.getBoundingClientRect().height + parseFloat(getComputedStyle(n).marginTop), 0);
-      return h1.scrollWidth <= safe.w * 0.96 && used <= safe.h * 0.94;
-    };
-    while (fs > 20 && !fits()) fs -= 2;
-
-    // ---- guard: pieces stay on the canvas and off the phrase ----
-    const tr = (() => { const r = [h1, sub, eye].filter(Boolean).map((n) => n.getBoundingClientRect()); return { l: Math.min(...r.map((x) => x.left)) - U, r: Math.max(...r.map((x) => x.right)) + U, t: Math.min(...r.map((x) => x.top)) - U, b: Math.max(...r.map((x) => x.bottom)) + U }; })();
-    let moved = 0;
-    for (const n of stage.querySelectorAll('.hs-piece:not(.social), .hs-logo')) {
-      const r = n.getBoundingClientRect();
-      let dx = 0, dy = 0;
-      if (r.left < tr.r && r.right > tr.l && r.top < tr.b && r.bottom > tr.t) dx = (r.left + r.right) / 2 < W / 2 ? tr.l - r.right : tr.r - r.left;
-      const nl = r.left + dx, nr = r.right + dx;
-      if (nl < U * 0.6) dx += U * 0.6 - nl; else if (nr > W - U * 0.6) dx -= nr - (W - U * 0.6);
-      if (r.top < U * 0.6) dy = U * 0.6 - r.top; else if (r.bottom > H - U * 0.6) dy = H - U * 0.6 - r.bottom;
-      if (dx || dy) { moved++; n.style.left = P(parseFloat(n.style.left || 0) + dx); n.style.top = P(parseFloat(n.style.top || 0) + dy); }
-    }
+    const { fs, h1, moved, fits } = await placePhrase(d, stage, safe, sc, U);
     const plain = !(sc.people || []).some(Boolean) && !(sc.pieces.left || []).length && !(sc.pieces.right || []).length;
     return { textScale: +(fs / (safe.h * 0.4)).toFixed(2), headlineLines: Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)), textShare: 0, deviceWidthShare: 0, inSafeArea: fits(), headlinePx: Math.round(fs), moved, plain };
   }

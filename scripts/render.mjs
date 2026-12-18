@@ -139,7 +139,7 @@ for (const target of targets) {
           if (info.headlineLines > 2) hook(`headline is ${info.headlineLines} lines; keep it to two`);
           if (words > 7) hook(`headline is ${words} words; aim for seven or fewer`);
           if (thumbPt < 9) hook(`headline is about ${thumbPt}pt at search-result size; too small to read`);
-          if (i > 0 && (sl.tone ?? 'dark') === (slides[i - 1].tone ?? 'dark')) hook('has the same tone as the image before it; they blur together in a row');
+          if (i > 0 && !(data.style === 'panel' && data.panel?.color === 'auto') && (sl.tone ?? 'dark') === (slides[i - 1].tone ?? 'dark')) hook('has the same tone as the image before it; they blur together in a row'); // panel sets alternate their panels instead
           report.files[report.files.length - 1].thumbHeadlinePt = thumbPt;
         }
         if (si === 0) {
