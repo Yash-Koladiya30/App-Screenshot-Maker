@@ -18,8 +18,14 @@ wasted round. Read this before the first render and again when the person reject
 | "Make sure you made the header and search header", then "that's not good", "there is no design in it, make a designed one", "it is only plain and simple" | The App Store header was the phrase over columns of dark phones on a flat background, so it looked like a template next to a designed set. A first redesign with only two circles and a green wave was still called plain | The designed header (`design: "scene"`): tilted phones with real screens, people cut-outs popping out in front, text-free interface pieces (voice wave, colour palette, alignment, social logos, like/comment/share), a video timeline under the phrase, and the key word in a caption box. Same scene in every language; only the words change. Also check the header exists in every language's config |
 | "Place the title in the middle and make it bigger" | The text block sat high with a large gap under it | Centre label, headline and sub line as one block in the space above the device, and raise the headline about 15%. Widen the text box so the longest line still fits |
 
+| "Third class", "it only puts a patch of the theme on it", "it does not think like a designer" | The set was a preset: one centred phone repeated seven times, a flat ground, and the chosen theme's small icons scattered around the device. Every check passed and the owner rejected it at once | Design, not configuration: study the category's live listings, find one idea for this app, build the palette from the app's own screens and artwork, compose each slide differently on the free canvas, and critique for three rounds (`design-director`). No icon scatter, ever |
+| The same scene on four slides | Only one project state was captured, so the editor, text, filter and share slides all showed one picture | Capture a different, believable state for each slide (another scene, other characters, another moment on the timeline) before designing |
+
 Rules that follow:
 
+0. **A passing render is not a design.** `validate.mjs` checks sizes and safety, not quality. The
+   set is done when it scores 4 or more on every line of the critique rubric and would hold its
+   own beside the category's best listing, not when the scripts exit 0.
 1. **Show early.** Render the direction board, put it in front of the person and wait for a pick
    when they are present. Four full sets were made in one session because the first three slides
    were never shown before all eight were built.

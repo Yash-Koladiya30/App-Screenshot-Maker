@@ -48,6 +48,12 @@ Tour rules:
 - Use the same names on every device (`home`, `schedule`, ...). The composer matches by name.
 - Reach each screen the way a user would, wait until loading has finished, then mark it.
 - Leave the app in a state that reads well: a timer running, a list with 4 to 8 rows, totals that add up.
+- **Give every slide its own picture.** When several planned screens are views of one document
+  (an editor, its text tool, its filter tool, its share screen), prepare a different believable
+  document for each: another scene, other items, another moment. One project shown four times makes
+  the row look like one image repeated, and no design can hide it.
+- Capture more than the plan: two or three extra states and close-ups of the strongest controls
+  give the designer crops and alternatives to compose with.
 - Do not capture login, splash, onboarding, permission prompts, empty states or settings.
 - Pass demo credentials through environment or `--dart-define`; do not write them into the repo.
 

@@ -87,18 +87,28 @@ project, never from a preset.
 Load the `aso-copy` skill. Produce one headline (and optional sub line) per slide, ordered so the
 first three carry the whole pitch. Run the store word check in that skill.
 
-## 5. Draft, decide the direction, then compose
+## 5. Draft, then design
+
+A set is designed, not configured. The fixed layouts and themes are a floor for a first draft; a
+finished set is composed slide by slide on the free canvas (`references/canvas.md`). A row of the
+same centred phone with a theme's icons around it is what owners call "a patch" and reject.
 
 1. **Draft.** Load the `screenshot-design` skill and write a first `app-screenshots/screenshots.json`
    (schema in `references/config.md`): the theme from stage 3, every slide with its screen and
-   caption, and no `style` yet. The direction board needs this file to exist.
-2. **Decide the direction.** Every app gets its own look. Hand the decision to the `design-director`
-   agent (pass it the plugin root, the app folder, the captures folder, the config path, the analysis
-   and the theme result), or, if agents are not available, load the `design-director` skill and do
-   its steps yourself. It shortlists art directions for this app, renders them side by side with
-   `render.mjs --board`, chooses by looking, and writes `app-screenshots/design-brief.md`. Do not skip
-   this and do not reuse a previous app's settings.
-3. **Compose.** Put the brief's settings into `screenshots.json`, then:
+   caption, plain layouts, no `style`. This draft exists to check captures and captions; it is not
+   shown to the person as the design.
+2. **Design.** Hand the set to the `design-director` agent (pass it the plugin root, the app
+   folder, the captures folder, the config path, the analysis, the theme result and everything the
+   person said about the look), or, if agents are not available, load the `design-director` skill
+   and do its steps yourself. It studies the category's live listings (`refs.mjs`) and the app's own
+   artwork (`assets.mjs`), writes three concepts and picks one, fixes a visual system, composes
+   every slide by hand, and critiques and redoes the set for at least three rounds. It writes
+   `app-screenshots/design-brief.md`. Do not skip this, do not shorten the rounds, and do not reuse
+   a previous app's set.
+3. **Look yourself.** Open the hook image, the sheet and every slide at full size before you show
+   anything. Check the kill list in `design-director/references/critique.md`. If the captures are
+   too few or too alike for a varied row (one scene on four slides), go back to stage 2 and capture
+   more states; do not ship repetition.
 
 ```bash
 node $S/render.mjs --config app-screenshots/screenshots.json --draft

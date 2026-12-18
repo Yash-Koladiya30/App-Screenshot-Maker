@@ -114,7 +114,7 @@
       const s = deck.slides[i]; if (!s) return;
       it.classList.toggle('on', i === sel);
       $('.meta small', it).textContent = `Screen ${i + 1} · ${s.layout || (i ? 'device-bottom' : 'hero')}`;
-      $('.meta b', it).textContent = txt(s.headline).replace(/\*/g, '').split('\n')[0];
+      $('.meta b', it).textContent = txt(s.headline || ((s.elements || []).find((e) => e && e.role === 'headline') || {}).text).replace(/\*/g, '').split('\n')[0];
       $('.meta .lab', it).textContent = txt(s.eyebrow);
     });
     $('#crumb').textContent = `${T().label} · Screen ${sel + 1} · ${S().layout || (sel ? 'device-bottom' : 'hero')}`;
@@ -165,8 +165,15 @@
       add('device', 0, { x: Math.max(0, x), y: Math.max(0, y), w: Math.min(w, T().size.w - Math.max(0, x)), h: Math.min(h, T().size.h - Math.max(0, y)) }, 'Device');
     }
     b.callouts.forEach((cb) => { if (!cb.auto && cb.ci !== null) add('callout', cb.ci, cb, 'Card'); });
-    b.elements.forEach((eb) => add('element', eb.id, eb, 'Element'));
+    // Free elements, back to front, so the handle of the one on top is the one that takes the click.
+    // An element that runs off the canvas gets a handle over the part that shows.
+    const W = T().size.w, H = T().size.h;
+    b.elements.forEach((eb) => {
+      const x = clamp(eb.x, 0, W - 20), y = clamp(eb.y, 0, H - 20);
+      add('element', eb.id, { x, y, w: Math.max(20, Math.min(eb.x + eb.w, W) - x), h: Math.max(20, Math.min(eb.y + eb.h, H) - y) }, ETYPE[eb.type] || 'Element');
+    });
   }
+  const ETYPE = { text: 'Text', image: 'Image', device: 'Device', shot: 'Shot', shape: 'Shape', svg: 'Drawing', icon: 'Icon' };
   function drag(h, kind, ref) {
     h.onpointerdown = (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -193,7 +200,7 @@
           setSlide({ callouts: list });
         } else {
           const list = structuredClone(s.elements || []), el = list.find((x) => x.id === ref); if (!el) return;
-          if (resize) el.w = r3(clamp((el.w || 0.4) * k, 0.03, 1.2)); else { el.x = r3((el.x || 0) + fx); el.y = r3((el.y || 0) + fy); }
+          if (resize) { el.w = r3(clamp((el.w || 0.4) * k, 0.02, 4)); if (el.h != null) el.h = r3(el.h * k); } else { el.x = r3((el.x || 0) + fx); el.y = r3((el.y || 0) + fy); }
           setSlide({ elements: list });
         }
       };
@@ -212,22 +219,23 @@
     const p = $('#insp');
     if (T().kind === 'header' && deck.header) return headerPanel(p);
     if (!isShots()) { p.innerHTML = `<h3>${esc(T().label)}</h3><p class="hint">This image is made from the <b>header</b> or <b>featureGraphic</b> part of the config. Change its words there, or ask Claude; the theme, font and brand colour above apply to it too.</p>`; return; }
-    const s = S(), layout = s.layout || (sel ? 'device-bottom' : 'hero'), caps = T().captures;
+    const s = S(), layout = s.layout || (sel ? 'device-bottom' : 'hero'), caps = T().captures, canvas = layout === 'canvas';
     const ts = { eyebrow: 1, headline: 1, sub: 1, ...(s.textScale || {}) };
     const dev = { x: 0, y: 0, scale: 1, ...(s.device || {}) };
     const badge = s.badge || null, bmode = !badge ? 'none' : badge.text ? 'text' : 'icon';
     const shotSel = (k) => `<div class="row"><select data-screen="${k}">${opt(['', ...caps].map((c) => [c, c || '(none)']), (s.screens || [])[k] || '')}</select><button data-upload="${k}">Upload</button></div>`;
     let h = `<h3>Screen ${sel + 1}</h3>` +
-      F('Layout', `<select data-k="layout">${opt(['hero', 'device-bottom', 'device-top', 'duo', 'list'], layout)}</select>`) +
+      F('Layout', `<select data-k="layout">${opt(['hero', 'device-bottom', 'device-top', 'duo', 'list', 'canvas'], layout)}</select>`) +
       F('Background', `<div class="row"><select data-bg>${opt([['own', 'Own colour'], ['dark', 'Tone: dark'], ['light', 'Tone: light'], ['tint', 'Tone: tint'], ['brand', 'Tone: brand']], s.color ? 'own' : s.tone || 'dark')}</select>${s.color ? `<input type="color" data-k="color" value="${esc(s.color)}">` : ''}</div>`) +
+      (canvas ? `<p class="hint">A free canvas: every layer is an element you place yourself. ${s.bg ? 'Its background is set by <b>bg</b> in the config. ' : ''}The words below are for the hook report; they are drawn only by a text element with the headline or sub role and no text of its own.</p>` : '') +
       `<h3>Words</h3>` +
-      F('Label', `<input type="text" data-l="eyebrow" value="${esc(txt(s.eyebrow))}" placeholder="Small label above the headline">`) +
+      (canvas ? '' : F('Label', `<input type="text" data-l="eyebrow" value="${esc(txt(s.eyebrow))}" placeholder="Small label above the headline">`)) +
       F('Headline <small>new line = line break, *word* = accent colour</small>', `<textarea rows="2" data-l="headline">${esc(txt(s.headline))}</textarea>`) +
       F('Sub line', `<textarea rows="2" data-l="sub">${esc(txt(s.sub))}</textarea>`) +
-      F('Label size', range('ts.eyebrow', ts.eyebrow, 0.5, 2, 0.05, pct)) +
+      (canvas ? '' : F('Label size', range('ts.eyebrow', ts.eyebrow, 0.5, 2, 0.05, pct)) +
       F('Headline size', range('ts.headline', ts.headline, 0.5, 2, 0.05, pct)) +
-      F('Sub line size', range('ts.sub', ts.sub, 0.5, 2, 0.05, pct));
-    if (layout !== 'list') {
+      F('Sub line size', range('ts.sub', ts.sub, 0.5, 2, 0.05, pct)));
+    if (layout !== 'list' && !canvas) {
       h += `<h3>Screenshot</h3>` + F(layout === 'duo' ? 'Front device' : 'Screen', shotSel(0)) + (layout === 'duo' ? F('Back device', shotSel(1)) : '') +
         `<h3>Device</h3>` +
         F('Shown', `<select data-k="fit">${opt([['cut', 'Running off the edge'], ['full', 'Whole device']], s.fit || 'cut')}</select>`) +
@@ -236,26 +244,36 @@
         `<div class="row" style="margin-bottom:9px"><button data-devreset>Reset position and size</button></div><p class="hint">Drag the device on the canvas to move it; drag its corner dot to resize.</p>` +
         `<h3>Magnifier</h3><div class="row" style="margin-bottom:9px"><button data-zoom>${s.zoom ? 'Edit the zoomed area' : 'Zoom one part of the screen'}</button></div>`;
     }
-    h += `<h3>Corner badge</h3>` +
+    h += (canvas ? '<div style="display:none">' : '') + `<h3>Corner badge</h3>` +
       `<div class="row" style="margin-bottom:9px"><select data-bmode>${opt([['none', 'None'], ['icon', 'Icon'], ['text', 'Short label']], bmode)}</select>` +
-      (bmode === 'none' ? '' : `<input type="text" data-bval value="${esc(bmode === 'text' ? badge.text : badge.icon)}" placeholder="${bmode === 'text' ? '16:9' : 'play'}"><select data-bside style="flex:none;width:74px">${opt([['', 'Auto'], 'left', 'right'], badge.side || '')}</select>`) + `</div>` +
-      `<h3>Elements</h3><div class="row" style="margin-bottom:9px"><button data-add="text">+ Text</button><button data-add="image">+ Image</button><button data-add="card">+ Card</button></div>` +
-      `<p class="hint">A card is a piece cut from a real screen. Click an element on the canvas to edit it; drag to move, corner dot to resize.</p>`;
+      (bmode === 'none' ? '' : `<input type="text" data-bval value="${esc(bmode === 'text' ? badge.text : badge.icon)}" placeholder="${bmode === 'text' ? '16:9' : 'play'}"><select data-bside style="flex:none;width:74px">${opt([['', 'Auto'], 'left', 'right'], badge.side || '')}</select>`) + `</div>` + (canvas ? '</div>' : '') +
+      `<h3>Elements</h3><div class="row" style="margin-bottom:9px;flex-wrap:wrap"><button data-add="text">+ Text</button><button data-add="image">+ Image</button>${canvas ? '<button data-add="device">+ Device</button><button data-add="card">+ Shot</button><button data-add="shape">+ Shape</button>' : '<button data-add="card">+ Card</button>'}</div>` +
+      `<p class="hint">${canvas ? 'A shot is a piece cut from a real screen. The list runs back to front: the arrows change the order.' : 'A card is a piece cut from a real screen.'} Click an element on the canvas to edit it; drag to move, corner dot to resize.</p>`;
     (s.callouts || []).forEach((c, i) => {
       const on = item && item.kind === 'callout' && item.ref === i;
       h += `<div class="card ${on ? 'on' : ''}"><div class="t" data-pick="callout:${i}"><b>Card · ${esc(c.screen)}</b><button data-del="callout:${i}" class="danger">Delete</button></div>` +
         (on ? F('Width', range(`co.${i}.w`, c.w, 0.08, 1, 0.01, pct)) + F('Tilt', range(`co.${i}.rotate`, c.rotate || 0, -15, 15, 1, deg)) : '') + `</div>`;
     });
     (s.elements || []).forEach((e) => {
-      const on = item && item.kind === 'element' && item.ref === e.id, id = esc(e.id);
-      h += `<div class="card ${on ? 'on' : ''}"><div class="t" data-pick="element:${id}"><b>${e.type === 'image' ? 'Image' : 'Text'}${e.type === 'image' ? '' : ' · ' + esc(txt(e.text).slice(0, 18))}</b><button data-del="element:${id}" class="danger">Delete</button></div>`;
-      if (on && e.type !== 'image') {
-        h += F('Text', `<textarea rows="2" data-et="${id}">${esc(txt(e.text))}</textarea>`) + F('Size', range(`el.${id}.size`, e.size || 4, 1.5, 14, 0.1, num)) +
-          `<div class="row" style="margin-bottom:9px"><select data-ek="${id}:weight">${opt([[400, 'Regular'], [600, 'Semibold'], [700, 'Bold'], [800, 'Heavy']], e.weight || 600)}</select><select data-ek="${id}:align">${opt(['left', 'center', 'right'], e.align || 'center')}</select>` +
-          `<input type="color" data-ek="${id}:color" value="${esc(e.color || '#111111')}" title="Text colour">${e.color ? `<button data-eauto="${id}" title="Use the slide's own text colour">Auto</button>` : ''}</div>`;
+      if (!e || typeof e !== 'object') return;
+      const on = item && item.kind === 'element' && item.ref === e.id, id = esc(e.id), type = e.type || 'text';
+      const what = type === 'text' ? txt(e.text).slice(0, 18) || e.role || '' : type === 'shape' ? e.shape || 'rect' : e.screen || e.name || '';
+      h += `<div class="card ${on ? 'on' : ''}"><div class="t" data-pick="element:${id}"><b>${ETYPE[type] || esc(type)}${what ? ' · ' + esc(what) : ''}</b>` +
+        (canvas ? `<button data-ord="${id}:-1" title="Send back">↓</button><button data-ord="${id}:1" title="Bring forward">↑</button>` : '') + `<button data-del="element:${id}" class="danger">Delete</button></div>`;
+      if (on && type === 'text') {
+        const hex = !e.color || /^#[0-9a-f]{6}$/i.test(e.color);
+        h += F('Text', `<textarea rows="2" data-et="${id}">${esc(txt(e.text))}</textarea>`) + F('Size', range(`el.${id}.size`, e.size || 4, 1.5, canvas ? 40 : 14, 0.1, num)) +
+          `<div class="row" style="margin-bottom:9px"><select data-ek="${id}:weight">${opt([[400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Heavy'], [900, 'Black']], e.weight || 600)}</select><select data-ek="${id}:align">${opt(['left', 'center', 'right'], e.align || (canvas ? 'left' : 'center'))}</select>` +
+          (hex ? `<input type="color" data-ek="${id}:color" value="${esc(e.color || '#111111')}" title="Text colour">` : `<input type="text" data-ek="${id}:color" value="${esc(e.color)}" title="Text colour: a hex value or a $token" style="width:90px">`) +
+          `${e.color ? `<button data-eauto="${id}" title="Use the slide's own text colour">Auto</button>` : ''}</div>`;
       }
-      if (on && e.type === 'image') h += F('Corner rounding', range(`el.${id}.radius`, e.radius || 0, 0, 12, 0.5, num)) + `<div class="row" style="margin-bottom:9px"><label style="flex:none"><input type="checkbox" data-eshadow="${id}" ${e.shadow === false ? '' : 'checked'}> Shadow</label></div>`;
-      if (on) h += F('Width', range(`el.${id}.w`, e.w || 0.4, 0.03, 1.2, 0.01, pct)) + F('Tilt', range(`el.${id}.rotate`, e.rotate || 0, -30, 30, 1, deg));
+      if (on && type === 'image') h += F('Corner rounding', range(`el.${id}.radius`, e.radius || 0, 0, 12, 0.5, num)) +
+        (e.shadow == null || typeof e.shadow === 'boolean' ? `<div class="row" style="margin-bottom:9px"><label style="flex:none"><input type="checkbox" data-eshadow="${id}" ${e.shadow === false || (canvas && e.shadow == null) ? '' : 'checked'}> Shadow</label></div>` : '');
+      if (on && (type === 'device' || type === 'shot')) h += F('Screen', `<select data-ek="${id}:screen">${opt(caps.includes(e.screen) ? caps : [e.screen || '', ...caps], e.screen || '')}</select>`);
+      if (on && (type === 'shape' || type === 'svg' || type === 'icon') && typeof (e.fill ?? '') === 'string') h += F('Colour <small>hex or $token</small>', `<input type="text" data-ek="${id}:${type === 'icon' || ['ring', 'arc', 'squiggle'].includes(e.shape) ? 'stroke' : 'fill'}" value="${esc(type === 'icon' || ['ring', 'arc', 'squiggle'].includes(e.shape) ? e.stroke ?? e.fill ?? '' : e.fill ?? '')}" placeholder="$accent">`);
+      if (on) h += F('Width', range(`el.${id}.w`, e.w || 0.4, 0.02, canvas ? 2 : 1.2, 0.01, pct)) + F('Tilt', range(`el.${id}.rotate`, e.rotate || 0, -45, 45, 1, deg)) +
+        F('See-through', range(`el.${id}.opacity`, e.opacity ?? 1, 0, 1, 0.05, pct)) +
+        F('Position <small>left, top: 0 to 1 of the canvas</small>', `<div class="row"><input type="number" step="0.01" data-en="${id}:x" value="${r3(+e.x || 0)}"><input type="number" step="0.01" data-en="${id}:y" value="${r3(+e.y || 0)}"></div>`);
       h += `</div>`;
     });
     p.innerHTML = h;
@@ -287,7 +305,7 @@
     const dr = $('[data-devreset]', p); if (dr) dr.onclick = () => setSlide({ device: null, rotate: null });
     const zb = $('[data-zoom]', p); if (zb) zb.onclick = () => openPicker('zoom');
     const bm = $('[data-bmode]', p);
-    bm.onchange = () => setSlide({ badge: bm.value === 'none' ? null : bm.value === 'text' ? { text: '16:9' } : { icon: 'play' } });
+    if (bm) bm.onchange = () => setSlide({ badge: bm.value === 'none' ? null : bm.value === 'text' ? { text: '16:9' } : { icon: 'play' } });
     const bv = $('[data-bval]', p);
     if (bv) bv.onchange = () => setSlide({ badge: { ...badge, [bmode === 'text' ? 'text' : 'icon']: bv.value.trim() || (bmode === 'text' ? '16:9' : 'play') } });
     const bs = $('[data-bside]', p);
@@ -296,6 +314,8 @@
       const id = 'e' + Date.now().toString(36);
       if (e.dataset.add === 'text') { item = { kind: 'element', ref: id }; return setSlide({ elements: [...(s.elements || []), { id, type: 'text', text: setTxt(null, 'Your text'), x: 0.15, y: 0.5, w: 0.7, size: 4.5, weight: 700, align: 'center' }] }); }
       if (e.dataset.add === 'card') return openPicker('card');
+      if (e.dataset.add === 'device') { if (!caps.length) return; item = { kind: 'element', ref: id }; return setSlide({ elements: [...(s.elements || []), { id, type: 'device', screen: caps[0], x: 0.2, y: 0.3, w: 0.6 }] }); }
+      if (e.dataset.add === 'shape') { item = { kind: 'element', ref: id }; return setSlide({ elements: [...(s.elements || []), { id, type: 'shape', shape: 'circle', x: 0.35, y: 0.4, w: 0.3, fill: '$accent' }] }); }
       pickFile(async (file) => {
         const r = await upload(file, 'kind=asset');
         if (r.error) { $('#msg').textContent = r.error; return; }
@@ -304,12 +324,19 @@
       });
     }));
     $$('[data-pick]', p).forEach((e) => (e.onclick = (ev) => {
-      if (ev.target.dataset.del) return;
+      if (ev.target.dataset.del || ev.target.dataset.ord) return;
       const [kind, ref] = e.dataset.pick.split(':'); item = { kind, ref: kind === 'callout' ? +ref : ref }; overlay(sel); inspector();
     }));
     $$('[data-del]', p).forEach((e) => (e.onclick = () => removeItem(...e.dataset.del.split(':'))));
     $$('[data-et]', p).forEach((e) => (e.onchange = () => { const list = structuredClone(s.elements), el = list.find((x) => x.id === e.dataset.et); el.text = setTxt(el.text, e.value); setSlide({ elements: list }); }));
-    $$('[data-ek]', p).forEach((e) => (e.onchange = () => { const [id, k] = e.dataset.ek.split(':'), list = structuredClone(s.elements); list.find((x) => x.id === id)[k] = k === 'weight' ? +e.value : e.value; setSlide({ elements: list }); }));
+    $$('[data-ek]', p).forEach((e) => (e.onchange = () => { const [id, k] = e.dataset.ek.split(':'), list = structuredClone(s.elements); const el = list.find((x) => x.id === id); if (e.value === '') delete el[k]; else el[k] = k === 'weight' ? +e.value : e.value; setSlide({ elements: list }); }));
+    $$('[data-en]', p).forEach((e) => (e.onchange = () => { const [id, k] = e.dataset.en.split(':'), list = structuredClone(s.elements); list.find((x) => x.id === id)[k] = r3(+e.value || 0); setSlide({ elements: list }); }));
+    $$('[data-ord]', p).forEach((e) => (e.onclick = (ev) => {
+      ev.stopPropagation();
+      const [id, by] = e.dataset.ord.split(':'), list = structuredClone(s.elements), at = list.findIndex((x) => x.id === id), to = at + +by;
+      if (at < 0 || to < 0 || to >= list.length) return;
+      [list[at], list[to]] = [list[to], list[at]]; item = { kind: 'element', ref: id }; setSlide({ elements: list });
+    }));
     $$('[data-eauto]', p).forEach((e) => (e.onclick = () => { const list = structuredClone(s.elements); delete list.find((x) => x.id === e.dataset.eauto).color; setSlide({ elements: list }); }));
     $$('[data-eshadow]', p).forEach((e) => (e.onchange = () => { const list = structuredClone(s.elements); list.find((x) => x.id === e.dataset.eshadow).shadow = e.checked; setSlide({ elements: list }); }));
   }
@@ -410,6 +437,11 @@
     if (!parea || parea[2] < 0.03 || parea[3] < 0.015) { alert('Drag a box on the screen first.'); return; }
     const s = S(); closePicker();
     if (pmode === 'zoom') { const z = { area: parea }; if ($('#pscale').value) z.scale = +$('#pscale').value; return setSlide({ zoom: z }); }
+    if ((s.layout || '') === 'canvas') {
+      // On a free canvas the piece is an element like any other, in the stacking order.
+      const id = 'e' + Date.now().toString(36); item = { kind: 'element', ref: id };
+      return setSlide({ elements: [...(s.elements || []), { id, type: 'shot', screen: $('#pscreen').value, crop: parea, x: 0.12, y: 0.55, w: 0.6, rotate: -3 }] });
+    }
     const list = [...(s.callouts || []), { screen: $('#pscreen').value, crop: parea, x: 0.12, y: 0.62, w: 0.6, rotate: -3 }];
     item = { kind: 'callout', ref: list.length - 1 };
     setSlide({ callouts: list });

@@ -53,6 +53,13 @@ function ensureIds() {
   for (const [i, s] of (cfg.slides || []).entries()) {
     if (!s.id || seen.has(s.id)) { let n = i + 1, id = `slide-${n}`; while (seen.has(id)) id = `slide-${++n}`; s.id = id; changed = true; }
     seen.add(s.id);
+    // Free elements too: the editor finds the one being dragged by its id.
+    const used = new Set((Array.isArray(s.elements) ? s.elements : []).map((e) => e && e.id).filter(Boolean));
+    for (const [k, e] of (Array.isArray(s.elements) ? s.elements : []).entries()) {
+      if (!e || typeof e !== 'object' || e.id) continue;
+      let n = k, id = `e${n}`; while (used.has(id)) id = `e${++n}`;
+      s.elements[k] = { id, ...e }; used.add(id); changed = true;
+    }
   }
   if (changed) put(JSON.stringify(cfg, null, 2) + '\n');
 }
@@ -67,7 +74,7 @@ function refused(req) {
 }
 
 // What a slide may carry. Anything else in a save is ignored.
-const SLIDE_KEYS = ['layout', 'tone', 'color', 'fit', 'rotate', 'deviceScale', 'device', 'textScale', 'badge', 'screens', 'zoom', 'callouts', 'elements',
+const SLIDE_KEYS = ['layout', 'bg', 'backdrop', 'tone', 'color', 'fit', 'rotate', 'deviceScale', 'device', 'textScale', 'badge', 'screens', 'zoom', 'callouts', 'elements',
   'headline', 'sub', 'eyebrow', 'style', 'wall', 'art', 'chips', 'variant', 'bleed', 'lockup', 'align'];
 
 function capturesFor(cfg, target, locale) {

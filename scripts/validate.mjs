@@ -46,7 +46,12 @@ for (const [target, spec] of Object.entries(SPECS.targets)) {
 // Copy check: words the stores do not allow in listing images.
 if (args.config) {
   const cfg = JSON.parse(fs.readFileSync(String(args.config), 'utf8'));
-  const texts = [...(cfg.slides || []), cfg.featureGraphic || {}, cfg.header || {}].flatMap((s) => [s.headline, s.sub, s.eyebrow, ...(Array.isArray(s.chips) ? s.chips : [])])
+  // Every store image must show the real app: a canvas slide needs a device or a shot.
+  for (const [i, s] of (cfg.slides || []).entries()) {
+    if (s.layout === 'canvas' && !(s.elements || []).some((e) => e && (e.type === 'device' || e.type === 'shot'))) errors.push(`slide "${s.id ?? i + 1}": a canvas slide with no "device" and no "shot" element does not show the app`);
+  }
+  const words = (list) => (Array.isArray(list) ? list : []).filter((e) => e && (e.type ?? 'text') === 'text').map((e) => e.text);
+  const texts = [...(cfg.slides || []), cfg.featureGraphic || {}, cfg.header || {}].flatMap((s) => [s.headline, s.sub, s.eyebrow, ...(Array.isArray(s.chips) ? s.chips : []), ...words(s.elements)]).concat(words(cfg.theme?.backdrop?.elements))
     .flatMap((t) => (t && typeof t === 'object' ? Object.values(t).flat() : [t])).filter((t) => typeof t === 'string');
   const stores = new Set((cfg.targets || []).map((t) => SPECS.targets[t]?.store).filter(Boolean));
   for (const store of stores) {
@@ -55,6 +60,12 @@ if (args.config) {
       for (const t of texts) if (re.test(t)) warnings.push(`copy: "${t.replace(/\n/g, ' ')}" contains "${word}", which ${store} does not allow as a ranking, price or call-to-action claim - check the wording`);
     }
   }
+}
+
+// What the last render could not find or draw (a screen, an image, a font, a colour token) is an error here too.
+const reportFile = path.join(out, 'report.json');
+if (fs.existsSync(reportFile)) {
+  try { for (const e of new Set(JSON.parse(fs.readFileSync(reportFile, 'utf8')).errors || [])) errors.push(`render: ${e}`); } catch { warnings.push('report.json could not be read'); }
 }
 
 // Safety net: code changed only for capturing must never be left in the project.

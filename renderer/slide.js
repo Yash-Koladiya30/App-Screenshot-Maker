@@ -85,6 +85,225 @@
     return n;
   }
 
+  // ---------- Free elements ----------
+  // The layers of a canvas slide, the set's backdrop, and extra pieces placed by hand on a fixed layout.
+  // x and w are fractions of the canvas width, y and h of its height; lengths inside an element are in units.
+  const f3 = (n) => +n.toFixed(3);
+  const rnd = (seed) => { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  let paintId = 0;
+  // A colour, or a gradient object, as a value for fill="" (the gradient goes into defs).
+  function paint(p, defs) {
+    if (!p) return 'none';
+    if (typeof p === 'string') return esc(p);
+    const id = 'ep' + (++paintId), list = p.radial || p.gradient || [];
+    const stops = list.map((c, i) => `<stop offset="${f3(i / Math.max(1, list.length - 1))}" stop-color="${esc(c)}"/>`).join('');
+    if (p.radial) defs.push(`<radialGradient id="${id}" cx="${p.at[0]}" cy="${p.at[1]}" r="0.75">${stops}</radialGradient>`);
+    else { const a = p.angle * Math.PI / 180, sx = Math.sin(a) / 2, sy = Math.cos(a) / 2; defs.push(`<linearGradient id="${id}" x1="${f3(0.5 - sx)}" y1="${f3(0.5 + sy)}" x2="${f3(0.5 + sx)}" y2="${f3(0.5 - sy)}">${stops}</linearGradient>`); }
+    return `url(#${id})`;
+  }
+  // A closed curve through the points (Catmull-Rom), for soft organic outlines.
+  const smooth = (pts) => {
+    const n = pts.length; let p = `M ${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 0; i < n; i++) {
+      const a = pts[(i - 1 + n) % n], b = pts[i], c = pts[(i + 1) % n], e = pts[(i + 2) % n];
+      p += ` C ${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`;
+    }
+    return p + ' Z';
+  };
+  const blobPath = (w, h, seed) => {
+    const r = rnd(seed), n = 7 + Math.floor(r() * 3), ph = r() * 6.28, pts = [];
+    for (let i = 0; i < n; i++) { const a = ph + (i / n) * Math.PI * 2, k = 0.76 + r() * 0.22; pts.push([w / 2 + Math.cos(a) * k * w / 2, h / 2 + Math.sin(a) * k * h / 2]); }
+    return smooth(pts);
+  };
+  // Height of a shape when none is given, as a share of its width.
+  const SHAPE_H = { rect: 0.6, circle: 1, ring: 1, blob: 1, burst: 1, star: 1, dots: 1, stripes: 1, pill: 0.3, arc: 0.5, wave: 0.25, squiggle: 0.12, cloud: 0.55, bubble: 0.72 };
+  function shapeSvg(e, w, h, u) {
+    const defs = [], r = rnd(e.seed), line = ['ring', 'arc', 'squiggle'].includes(e.shape);
+    const sw = (e.strokeWidth ?? (line ? 1.2 : e.stroke ? 0.5 : 0)) * u, i = sw / 2;
+    const fill = paint(e.fill, defs), stroke = paint(e.stroke, defs);
+    const st = `fill="${fill}" stroke="${stroke}" stroke-width="${f1(sw)}" stroke-linecap="round" stroke-linejoin="round"`;
+    const poly = (pts) => `<path d="M ${pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join(' L ')} Z" ${st}/>`;
+    // Shapes made of several parts are cut from one painted rectangle, so a gradient runs across the whole.
+    const cut = (white) => { const id = 'em' + (++paintId); defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${f1(w)}" height="${f1(h)}">${white}</mask>`); return `<rect width="${f1(w)}" height="${f1(h)}" fill="${fill}" mask="url(#${id})"/>`; };
+    const rx = Math.min(e.radius * u, w / 2, h / 2);
+    let body = '';
+    if (e.shape === 'circle' || e.shape === 'ring') body = `<ellipse cx="${f1(w / 2)}" cy="${f1(h / 2)}" rx="${f1(w / 2 - i)}" ry="${f1(h / 2 - i)}" ${st}/>`;
+    else if (e.shape === 'pill') body = `<rect x="${f1(i)}" y="${f1(i)}" width="${f1(w - sw)}" height="${f1(h - sw)}" rx="${f1(Math.min(w, h) / 2)}" ${st}/>`;
+    else if (e.shape === 'blob') body = `<path d="${blobPath(w, h, e.seed)}" ${st}/>`;
+    else if (e.shape === 'arc') body = `<path d="M ${f1(i)} ${f1(h - i)} A ${f1(w / 2 - i)} ${f1(h - sw)} 0 0 1 ${f1(w - i)} ${f1(h - i)}" ${st}/>`;
+    else if (e.shape === 'wave') {
+      // A band with a rolling top edge: a hill, a sea, a ribbon. Longer bands get more crests.
+      const cyc = Math.max(1, (w / h) * 0.34) * (0.8 + r() * 0.5), ph = r() * 6.28, ph2 = r() * 6.28, amp = Math.min(h * 0.4, w * 0.09), n = Math.ceil(cyc * 28);
+      let p = `M 0 ${f1(h)}`;
+      for (let k = 0; k <= n; k++) { const t = (k / n) * cyc * Math.PI * 2; p += ` L ${f1((k / n) * w)} ${f1(amp * (1 - (Math.sin(t + ph) + 0.32 * Math.sin(t * 2.3 + ph2)) / 1.32))}`; }
+      body = `<path d="${p} L ${f1(w)} ${f1(h)} Z" ${st}/>`;
+    } else if (e.shape === 'burst' || e.shape === 'star') {
+      const n = e.shape === 'star' ? 5 : 12 + Math.floor(r() * 7), inner = e.shape === 'star' ? 0.46 : 0.8, pts = [];
+      for (let k = 0; k < n * 2; k++) { const a = -Math.PI / 2 + (k / (n * 2)) * Math.PI * 2, q = k % 2 ? inner : 1; pts.push([w / 2 + Math.cos(a) * q * (w / 2 - i), h / 2 + Math.sin(a) * q * (h / 2 - i)]); }
+      body = poly(pts);
+    } else if (e.shape === 'squiggle') {
+      const cyc = Math.max(2, Math.round((w / h) * 0.55)), n = cyc * 16, ph = r() < 0.5 ? 0 : Math.PI;
+      let p = '';
+      for (let k = 0; k <= n; k++) p += `${k ? ' L' : 'M'} ${f1(i + (k / n) * (w - sw))} ${f1(h / 2 + Math.sin((k / n) * cyc * Math.PI * 2 + ph) * (h / 2 - i))}`;
+      body = `<path d="${p}" ${st}/>`;
+    } else if (e.shape === 'dots' || e.shape === 'stripes') {
+      // `strokeWidth` is the dot's diameter or the stripe's thickness.
+      const t = (e.strokeWidth || (e.shape === 'dots' ? 0.9 : 1)) * u, id = 'et' + (++paintId), step = t * (e.shape === 'dots' ? 3.4 : 2.6);
+      defs.push(e.shape === 'dots'
+        ? `<pattern id="${id}" width="${f1(step)}" height="${f1(step)}" patternUnits="userSpaceOnUse"><circle cx="${f1(step / 2)}" cy="${f1(step / 2)}" r="${f1(t / 2)}" fill="#fff"/></pattern>`
+        : `<pattern id="${id}" width="${f1(step)}" height="${f1(step)}" patternUnits="userSpaceOnUse" patternTransform="rotate(${35 + Math.floor(r() * 20)})"><rect width="${f1(t)}" height="${f1(step)}" fill="#fff"/></pattern>`);
+      body = cut(`<rect width="${f1(w)}" height="${f1(h)}" rx="${f1(rx)}" fill="url(#${id})"/>`);
+    } else if (e.shape === 'cloud') {
+      body = cut(`<g fill="#fff"><rect x="0" y="${f1(h * 0.52)}" width="${f1(w)}" height="${f1(h * 0.48)}" rx="${f1(h * 0.24)}"/><ellipse cx="${f1(w * 0.27)}" cy="${f1(h * 0.56)}" rx="${f1(w * 0.19)}" ry="${f1(h * 0.3)}"/><ellipse cx="${f1(w * 0.52)}" cy="${f1(h * 0.4)}" rx="${f1(w * 0.23)}" ry="${f1(h * 0.4)}"/><ellipse cx="${f1(w * 0.77)}" cy="${f1(h * 0.6)}" rx="${f1(w * 0.17)}" ry="${f1(h * 0.27)}"/></g>`);
+    } else if (e.shape === 'bubble') {
+      const bh = h * 0.8, br = Math.min(e.radius ? e.radius * u : bh * 0.3, w / 2, bh / 2);
+      body = cut(`<g fill="#fff"><rect width="${f1(w)}" height="${f1(bh)}" rx="${f1(br)}"/><path d="M ${f1(w * 0.14)} ${f1(bh - 1)} L ${f1(w * 0.12)} ${f1(h)} L ${f1(w * 0.34)} ${f1(bh - 1)} Z"/></g>`);
+    } else body = `<rect x="${f1(i)}" y="${f1(i)}" width="${f1(w - sw)}" height="${f1(h - sw)}" rx="${f1(rx)}" ${st}/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${f1(w)}" height="${f1(h)}" viewBox="0 0 ${f1(w)} ${f1(h)}"><defs>${defs.join('')}</defs>${body}</svg>`;
+  }
+
+  /** Draws the elements in order (later ones on top) and reports where each ended up. */
+  async function drawElements(list, stage, d, u) {
+    const { W, H } = d, out = [];
+    const origin = stage.getBoundingClientRect();
+    for (const e of list || []) {
+      try {
+        const w = e.w * W, more = {};
+        let h = e.h != null ? e.h * H : null, n;
+        if (e.type === 'text') {
+          n = el('div', 'elt text' + (e.role ? ' role-' + e.role : ''), rich(e.text));
+          Object.assign(n.style, { fontSize: f1(e.size * u) + 'px', fontWeight: e.weight, textAlign: e.align, lineHeight: e.lineHeight, letterSpacing: e.tracking + 'em' });
+          if (e.color) n.style.color = e.color;
+          if (e.case === 'upper') n.style.textTransform = 'uppercase';
+          if (e.font) n.style.fontFamily = `"${e.font}", ${getComputedStyle(stage).fontFamily}`;
+          // The outline is drawn behind the letters, so half of it shows: `width` is the part you see.
+          if (e.stroke) { n.style.webkitTextStroke = `${f1(e.stroke.width * 2 * u)}px ${e.stroke.color}`; n.style.paintOrder = 'stroke fill'; }
+          h = null;
+        } else if (e.type === 'image') {
+          const im = await loadImage(e.src);
+          n = el('div', 'elt image');
+          if (h == null && e.mask) h = e.mask === 'circle' ? w : w * im.naturalHeight / im.naturalWidth;
+          if (h != null) Object.assign(im.style, { height: '100%', objectFit: e.fit });
+          if (e.mask === 'circle') n.style.borderRadius = '50%';
+          else if (e.mask === 'blob') im.style.clipPath = `path("${blobPath(w, h, e.seed)}")`;
+          else if (e.radius) n.style.borderRadius = e.radius * u + 'px';
+          if (e.flip) im.style.transform = e.flip === 'v' ? 'scaleY(-1)' : 'scaleX(-1)';
+          n.append(im);
+        } else if (e.type === 'device') {
+          const img = await loadImage(e.src), dv = { ...e.dev, img, aspect: img.naturalHeight / img.naturalWidth };
+          h = w * frameAspect(dv, dv.aspect);
+          n = deviceNode(dv, { x: 0, y: 0, w, h, z: '' });
+          n.classList.add('elt');
+          if (e.shadow) n.classList.add('flat'); // the element's own shadow replaces the body's
+          const bz = dv.frame === 'none' ? 0 : BEZEL[dv.form] * w;
+          more.screen = { x: e.x * W + bz, y: e.y * H + bz, w: w - 2 * bz, h: h - 2 * bz };
+        } else if (e.type === 'shot') {
+          const img = await loadImage(e.src), [cx, cy, cw, ch] = e.crop;
+          const iw = w / cw, ih = iw * img.naturalHeight / img.naturalWidth;
+          h = ch * ih;
+          n = el('div', 'elt shot');
+          n.style.borderRadius = e.radius * u + 'px';
+          Object.assign(img.style, { width: f1(iw) + 'px', height: f1(ih) + 'px', left: f1(-cx * iw) + 'px', top: f1(-cy * ih) + 'px' });
+          n.append(img);
+          if (e.border) { const b = el('i'); b.style.boxShadow = `inset 0 0 0 ${f1(e.border.width * u)}px ${e.border.color}`; n.append(b); }
+          more.screen = { x: e.x * W, y: e.y * H, w, h };
+          more.enlarged = +(iw / img.naturalWidth).toFixed(2); // above 1 the capture is stretched past its own pixels
+        } else if (e.type === 'shape') {
+          if (h == null) h = w * SHAPE_H[e.shape];
+          n = el('div', 'elt shape', shapeSvg(e, w, h, u));
+        } else if (e.type === 'svg') {
+          const vb = e.viewBox;
+          if (h == null) h = w * vb[3] / vb[2];
+          n = el('div', 'elt svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${f1(w)}" height="${f1(h)}" viewBox="${vb.join(' ')}"${e.h != null ? ' preserveAspectRatio="none"' : ''} fill="currentColor"${e.stroke ? ` stroke="${esc(e.stroke)}"` : ''}>${e.markup}</svg>`);
+          if (e.fill) n.style.color = e.fill;
+        } else if (e.type === 'icon') {
+          h = w;
+          n = el('div', 'elt icon', `<svg xmlns="http://www.w3.org/2000/svg" width="${f1(w)}" height="${f1(w)}" viewBox="0 0 24 24" fill="${e.fill ? esc(e.fill) : 'none'}" stroke="${e.stroke ? esc(e.stroke) : 'none'}" stroke-width="${e.strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${e.icon}</svg>`);
+        } else continue;
+        Object.assign(n.style, { left: f1(e.x * W) + 'px', top: f1(e.y * H) + 'px', width: f1(w) + 'px', zIndex: '' });
+        if (h != null) n.style.height = f1(h) + 'px';
+        stage.append(n);
+        if (e.type === 'text') {
+          // Shrink until no word is wider than the box and the lines fit; breaking inside a word is the last resort.
+          let k = 1;
+          n.style.overflowWrap = 'normal';
+          const px = () => parseFloat(n.style.fontSize), lines = () => Math.max(1, Math.round(n.offsetHeight / (px() * e.lineHeight)));
+          const over = () => n.scrollWidth > n.clientWidth + 1 || (e.maxLines && lines() > e.maxLines);
+          while (k > 0.5 && over()) { k -= 0.025; n.style.fontSize = f1(e.size * u * k) + 'px'; }
+          if (n.scrollWidth > n.clientWidth + 1) n.style.overflowWrap = '';
+          Object.assign(more, { role: e.role, shrink: +k.toFixed(3), lines: lines(), maxLines: e.maxLines || null, px: px() });
+        }
+        const tf = [];
+        if (e.tilt) tf.push(`perspective(${f1(e.perspective * W / 1290)}px) rotateX(${e.tilt.x}deg) rotateY(${e.tilt.y}deg)`);
+        if (e.rotate) tf.push(`rotate(${e.rotate}deg)`);
+        n.style.transform = tf.join(' ');
+        if (e.opacity < 1) n.style.opacity = e.opacity;
+        if (e.blend) n.style.mixBlendMode = e.blend;
+        const fx = e.blur ? [`blur(${f1(e.blur * u)}px)`] : [];
+        if (e.shadow === 'legacy') n.classList.add('shadow');
+        else if (e.shadow && e.shadow.length) {
+          const sh = e.shadow.map((s) => `${f1(s.x * u)}px ${f1(s.y * u)}px ${f1(s.blur * u)}px ${s.color}`);
+          if (e.type === 'text') n.style.textShadow = sh.join(', '); else fx.push(...sh.map((s) => `drop-shadow(${s})`));
+        }
+        if (fx.length) n.style.filter = fx.join(' ');
+        if (e.type === 'text') { const rg = document.createRange(); rg.selectNodeContents(n); const t = rg.getBoundingClientRect(); more.ink = { x: t.left - origin.left, y: t.top - origin.top, w: t.width, h: t.height }; }
+        out.push({ id: e.id, type: e.type, x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight, ...more });
+      } catch (err) {
+        out.push({ id: e.id, type: e.type, failed: String(err.message || err), x: e.x * W, y: e.y * H, w: e.w * W, h: 0 });
+      }
+    }
+    return out;
+  }
+  // What a reviewer needs to know about the free elements without opening the image.
+  function elementNotes(els, W, H) {
+    const texts = els.filter((t) => t.type === 'text' && !t.failed), real = els.filter((r) => r.screen);
+    const overlaps = [];
+    for (const t of texts) for (const r of real) {
+      const a = t.ink, b = r.screen;
+      const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ix > 0 && iy > 0 && a.w * a.h > 0 && (ix * iy) / (a.w * a.h) > 0.08) overlaps.push({ text: t.id, on: r.id, share: +((ix * iy) / (a.w * a.h)).toFixed(2) });
+    }
+    // Two blocks of words on top of each other: usually a squat canvas squeezing a stack made for a tall one.
+    const collide = [];
+    for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+      const a = texts[i].ink, b = texts[j].ink, small = Math.min(a.w * a.h, b.w * b.h);
+      const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ix > 0 && iy > 0 && small > 0 && (ix * iy) / small > 0.1) collide.push([texts[i].id, texts[j].id]);
+    }
+    return {
+      texts: texts.map((t) => ({ id: t.id, role: t.role || null, shrink: t.shrink, lines: t.lines, maxLines: t.maxLines })),
+      overlaps, collide,
+      enlarged: els.filter((r) => r.enlarged > 1.15).map((r) => ({ id: r.id, by: r.enlarged })),
+      failed: els.filter((r) => r.failed).map((r) => ({ id: r.id, why: r.failed })),
+    };
+  }
+  const elementBox = (b) => ({ id: b.id, type: b.type, x: b.x, y: b.y, w: b.w, h: b.h });
+
+  // layout "canvas": nothing is placed for the designer. Ground, backdrop, then the elements back to front.
+  async function renderCanvas(d, stage, u) {
+    const { W, H } = d;
+    stage.classList.add('canvas');
+    await document.fonts.ready;
+    await drawElements(d.backdrop, stage, d, u);
+    const els = await drawElements(d.elements, stage, d, u);
+    const texts = els.filter((t) => t.type === 'text' && !t.failed), real = els.filter((r) => r.screen);
+    const head = texts.find((t) => t.role === 'headline');
+    const devs = real.filter((r) => r.type === 'device');
+    // The main device: the widest one (or the widest shot when the slide has no device).
+    const main = (devs.length ? devs : real).reduce((a, b) => (!a || b.w > a.w ? b : a), null);
+    return {
+      boxes: { devices: [], callouts: [], elements: els.map(elementBox) },
+      textScale: head ? head.shrink : 1,
+      headlinePx: head ? Math.round(head.px) : 0,
+      headlineLines: head ? head.lines : 0,
+      textShare: +(texts.reduce((a, t) => a + t.ink.w * t.ink.h, 0) / (W * H)).toFixed(3),
+      deviceWidthShare: main ? +(main.w / W).toFixed(3) : 0,
+      main: main ? { x: f3(main.x / W), y: f3(main.y / H), w: f3(main.w / W) } : null,
+      canvas: { hasHeadline: !!head, realWidth: +(real.reduce((a, r) => Math.max(a, r.screen.w), 0) / W).toFixed(3) },
+      notes: elementNotes(els, W, H),
+    };
+  }
+
   function fitText(text, zoneH, stage) {
     let ts = 1;
     const h1 = text.querySelector('h1');
@@ -114,6 +333,19 @@
       const face = new FontFace(d.font.family, `url("${f.url}")`, { weight: f.weight, style: f.style });
       document.fonts.add(await face.load());
     }
+    // Display faces asked for by single text elements.
+    for (const f of d.fonts || []) document.fonts.add(await new FontFace(f.family, `url("${f.url}")`, { weight: f.weight }).load());
+    // Colour tokens, for author markup inside `svg` elements: var(--c-brand), var(--c-<palette name>).
+    for (const k of [...stage.style]) if (k.startsWith('--c-')) stage.style.removeProperty(k);
+    for (const [k, v] of Object.entries(d.colors || {})) set('--c-' + k, v);
+    // The slide's own ground, over the tone colour.
+    if (d.bg) {
+      const g = el('div', 'ground');
+      if (d.bg.css) g.style.background = d.bg.css;
+      if (d.bg.image) { g.style.backgroundImage = `url("${d.bg.image}")`; if (d.bg.dim) g.append(Object.assign(el('i'), { style: `background:rgba(0,0,0,${d.bg.dim})` })); }
+      stage.append(g);
+    }
+    if (d.layout === 'canvas' && d.kind === 'shot') return renderCanvas(d, stage, u);
     const prep = async (list) => Promise.all(list.map(async (dv) => {
       const img = await loadImage(dv.src);
       return { ...dv, img, aspect: img.naturalHeight / img.naturalWidth };
@@ -316,24 +548,9 @@
       calloutBoxes.push({ ci: c.ci ?? null, auto: !!c.auto, x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight });
     }
 
-    // Free elements placed by hand in the editor.
-    const elementBoxes = [];
-    for (const e of d.elements || []) {
-      const n = e.type === 'image' ? el('img', 'elt image') : el('div', 'elt text', rich(e.text));
-      Object.assign(n.style, { left: e.x * W + 'px', top: e.y * H + 'px', width: e.w * W + 'px' });
-      if (e.rotate) n.style.transform = `rotate(${e.rotate}deg)`;
-      if (e.type === 'image') {
-        n.src = e.src;
-        if (e.radius) n.style.borderRadius = e.radius * u + 'px';
-        if (e.shadow) n.classList.add('shadow');
-      } else {
-        Object.assign(n.style, { fontSize: e.size * u + 'px', fontWeight: e.weight, textAlign: e.align });
-        if (e.color) n.style.color = e.color;
-      }
-      stage.append(n);
-      if (e.type === 'image') await n.decode().catch(() => {});
-      elementBoxes.push({ id: e.id, x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight });
-    }
+    // Free elements placed by hand in the editor, on top of the layout.
+    const els = await drawElements(d.elements, stage, d, u);
+    const elementBoxes = els.map(elementBox);
 
     // Report what a reviewer needs to know without opening the image.
     const tr = text.getBoundingClientRect();
@@ -349,6 +566,8 @@
       headlineLines: Math.round(text.querySelector('h1').getBoundingClientRect().height / parseFloat(getComputedStyle(text.querySelector('h1')).lineHeight)),
       textShare: +(tr.height * tr.width / (W * H)).toFixed(3),
       deviceWidthShare: main ? +(main.w / W).toFixed(3) : 0,
+      main: main && d.kind !== 'feature' ? { x: f3(main.x / W), y: f3(main.y / H), w: f3(main.w / W) } : null,
+      notes: els.length ? elementNotes(els, W, H) : null,
     };
   }
 

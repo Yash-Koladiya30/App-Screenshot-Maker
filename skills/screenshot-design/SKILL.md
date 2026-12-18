@@ -9,9 +9,13 @@ A set is read in a horizontal row at thumbnail size, in under two seconds, mostl
 images. Design the row first and each image second. The app's real screen is the hero; everything
 else exists to make it readable and to say one thing about it.
 
-The look of the set (art direction, type, tones, device treatment) is decided per app by the
-`design-director` skill or agent before you compose. This skill covers how to build and review the
-set once that brief exists.
+The set is designed per app by the `design-director` skill or agent: a concept, a visual system,
+and a different composition for every slide on the free canvas
+(`../app-screenshot-maker/references/canvas.md`). This skill holds the rules that every set obeys,
+the fixed layouts used for a first draft or a deliberately plain set, and the review checklist.
+
+**A fixed layout repeated down the row with a theme's icons around the phone is a draft, not a
+design.** Do not hand it over as finished.
 
 When a set or a background object looks generated and you cannot say why, read
 `references/craft.md`: it lists the tells and what a designer would have done instead, and the
@@ -20,13 +24,18 @@ rules every subject object must follow.
 ## Hard rules
 
 1. **The app's own identity only.** Brand colour, font and icon come from the project
-   (`brand-theme`). No preset palettes. Tones are derived from the one brand colour.
+   (`brand-theme`). The rest of the palette is taken from the app too: its screens, its artwork, its
+   content (`design-director/references/visual-system.md`). No palette borrowed from a preset or
+   another app.
 2. **Real screens only.** Every device shows an unedited capture from the running app. No drawn UI,
-   no stock mock-ups, no invented data. Callouts are crops of the same real capture.
+   no stock mock-ups, no invented data. Crops and lifted pieces are cut from the same real captures;
+   artwork placed around them is artwork the app ships.
 3. **Nothing that marks it as machine-made or as a template.** Do not add:
    - sparkle, star-burst, magic-wand or robot icons; emoji of any kind;
-   - purple-to-blue or pink-to-orange gradients, mesh gradients, floating blurred blobs, glass cards;
-   - 3D floating phones at steep angles, confetti, arrows scribbled by hand, sticker badges;
+   - gradients whose colours do not come from the app (the stock purple-to-blue, pink-to-orange and
+     mesh gradients), glass cards, neon outlines;
+   - phones tilted so far that the screen cannot be read, confetti, arrows scribbled by hand,
+     sticker badges, and **small icons or stickers scattered around a device**;
    - "AI-powered" labels unless the feature on that screen is literally that;
    - watermarks, "made with" marks, laurel wreaths, star ratings, award or ranking badges,
      download counts, press logos;
@@ -36,13 +45,20 @@ rules every subject object must follow.
 5. **Text is short and large.** Headline two lines, three at most. If the renderer reports a text
    scale under 0.75, shorten the words; do not accept the shrink. Google asks that taglines take no
    more than 20% of the image and that there is no small text.
-6. **Consistent geometry.** Devices sit on the same line and at the same width on every slide (the
-   renderer does this). Do not hand-tune one slide to be different without a reason a viewer would see.
+6. **A family, not a fence.** The slides share one palette, one type system, one way of drawing
+   the device and one shape language, and something continues across the row. Inside that system
+   every slide has its own composition: the device moves, changes size, tilts, leaves the canvas or
+   gives way to a large crop. The same device in the same place three times is a defect, and the
+   renderer reports it.
 7. **Generic devices.** The frame is a plain slab with no maker-specific details. Do not add a
    notch or island to it, do not name a device. On an iOS set never show Android hardware, and the
    other way round.
 
 ## Layouts
+
+For a designed set use `layout: "canvas"` on every slide and compose it by hand
+(`design-director/references/compositions.md`). The fixed layouts below are for the first draft,
+for a set the person asked to keep plain, and as a known-good fallback.
 
 | layout | use it for |
 |---|---|
@@ -174,5 +190,7 @@ Open the sheet for each target, then full-size images.
 - [ ] Background objects pass the craft check in `references/craft.md`: one pen, one light, three
       sizes, grouped, true to the subject, never over the app's interface.
 - [ ] `validate.mjs` exits 0.
+- [ ] The set scores 4 or more on every line of `design-director/references/critique.md`, and
+      nothing on its kill list is present. A set that only passes the checks above is not finished.
 
 When something fails, change the config and render again. Do not ship a set you have not looked at.

@@ -72,6 +72,8 @@ Rules:
 - Never plan login, sign-up, splash, onboarding, permission prompts, settings, profile, empty lists
   or error states. Apple rejects sets built from those, and they sell nothing.
 - At most one screen per feature, unless a list and its detail tell a stronger story as a pair.
+- No two rows may end up showing the same content. If two moments live in one document or one
+  project, write different demo data for each in the "data needed" column.
 - Cover the core loop before any side feature.
 - Prefer a state with data over a state without: a week with shifts, a chart with bars, a list of 4 to 8 rows.
 - If the app supports dark mode and looks good in it, plan one dark capture.

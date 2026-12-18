@@ -94,7 +94,17 @@ p.sub {
 .elt { position: absolute; z-index: 32; }
 .elt.text { line-height: 1.12; letter-spacing: -0.01em; color: var(--fg); overflow-wrap: anywhere; }
 .elt.text em { font-style: normal; color: var(--accent); }
-.elt.image { display: block; height: auto; }
+.elt.image img { display: block; width: 100%; height: auto; }
+.elt.shot { overflow: hidden; background: #fff; }
+.elt.shot img { position: absolute; display: block; max-width: none; }
+.elt.shot i { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.elt.shape svg, .elt.svg svg, .elt.icon svg { display: block; overflow: visible; }
+.elt.text.role-headline { text-wrap: balance; }
+.elt.image[style*="border-radius"] { overflow: hidden; }
+.dev.elt.flat .body { box-shadow: none; }
+/* The slide's own ground (bg): a colour, a gradient or a picture, under everything else. */
+.ground { position: absolute; inset: 0; background-size: cover; background-position: center; pointer-events: none; }
+.ground i { position: absolute; inset: 0; }
 .elt.image.shadow { box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.6) rgba(0,0,0,.2), 0 calc(var(--u) * 4) calc(var(--u) * 9) rgba(0,0,0,.22); }
 
 /* Corner badge */

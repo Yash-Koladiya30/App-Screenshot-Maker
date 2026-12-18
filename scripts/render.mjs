@@ -110,7 +110,7 @@ for (const target of targets) {
       if (only == null) fs.rmSync(dir, { recursive: true, force: true });
       fs.mkdirSync(dir, { recursive: true });
       await page.setViewportSize({ width: size.w, height: size.h });
-      const made = [];
+      const made = [], mains = [];
       for (let i = 0; i < slides.length; i++) {
         if (only != null && only !== i) continue;
         const { data, problems, notes } = resolveSlide(cfg, target, locale, i, size, url);
@@ -134,18 +134,38 @@ for (const target of targets) {
           const sl = slides[i], words = String(data.headline).replace(/[*\n]/g, ' ').trim().split(/\s+/).length;
           const thumbPt = +(info.headlinePx * 114 / size.w).toFixed(1);
           const hook = (m) => report.warnings.push(`${target} first-three #${i + 1} (${data.id}): ${m}`);
+          // On a canvas slide the text element with the headline role is the headline.
+          const noHead = info.canvas && !info.canvas.hasHeadline, isCanvas = (x) => x.layout === 'canvas';
           if (data.layout === 'list') hook('is a feature list; the first three must show the app in use');
+          if (noHead) hook('has no text element with "role": "headline"; a shopper reads the headline first');
           if (info.textScale < 0.88) hook(`headline shrank to ${Math.round(info.textScale * 100)}%; shorten it`);
           if (info.headlineLines > 2) hook(`headline is ${info.headlineLines} lines; keep it to two`);
-          if (words > 7) hook(`headline is ${words} words; aim for seven or fewer`);
-          if (thumbPt < 9) hook(`headline is about ${thumbPt}pt at search-result size; too small to read`);
-          if (i > 0 && !(data.style === 'panel' && data.panel?.color === 'auto') && (sl.tone ?? 'dark') === (slides[i - 1].tone ?? 'dark')) hook('has the same tone as the image before it; they blur together in a row'); // panel sets alternate their panels instead
+          if (words > 7 && data.headline) hook(`headline is ${words} words; aim for seven or fewer`);
+          if (thumbPt < 9 && !noHead) hook(`headline is about ${thumbPt}pt at search-result size; too small to read`);
+          if (i > 0 && !isCanvas(sl) && !isCanvas(slides[i - 1]) && !(data.style === 'panel' && data.panel?.color === 'auto') && (sl.tone ?? 'dark') === (slides[i - 1].tone ?? 'dark')) hook('has the same tone as the image before it; they blur together in a row'); // panel sets alternate their panels instead
           report.files[report.files.length - 1].thumbHeadlinePt = thumbPt;
         }
+        if (si === 0 && locale === locales[0]) {
+          // Free elements: what the designer placed by hand, checked the same way on every layout.
+          const at = `${target} ${data.id}`, nt = info.notes;
+          for (const f of nt?.failed || []) report.errors.push(`${at}: element "${f.id}" could not be drawn (${f.why})`);
+          for (const t of nt?.texts || []) {
+            if (t.shrink < 0.8) report.warnings.push(`${at}: text "${t.id}" had to shrink to ${Math.round(t.shrink * 100)}% to fit; shorten it, widen "w" or lower "size"`);
+            if (t.maxLines && t.lines > t.maxLines) report.warnings.push(`${at}: text "${t.id}" is ${t.lines} lines, over its maxLines of ${t.maxLines}`);
+          }
+          for (const o of nt?.overlaps || []) report.warnings.push(`${at}: text "${o.text}" covers ${Math.round(o.share * 100)}% of its area on the screen of "${o.on}"; move it clear of the app's own content`);
+          for (const [a, b] of nt?.collide || []) report.warnings.push(`${at}: texts "${a}" and "${b}" overlap on this target; text size follows the width but "y" follows the height, so a squat canvas squeezes a stack. Space them out, or give this target its own elements with "only"`);
+          for (const z of nt?.enlarged || []) report.warnings.push(`${at}: shot "${z.id}" is drawn at ${z.by}x the capture's own pixels and will look soft; make it smaller, crop a larger piece or capture at a higher resolution`);
+          if (info.canvas) {
+            if (info.canvas.realWidth > 0 && info.canvas.realWidth < 0.38) report.warnings.push(`${at}: the app is small (widest screen or shot is ${Math.round(info.canvas.realWidth * 100)}% of the canvas width); enlarge the device or add a "shot" of the part that matters`);
+            if (i >= 3 && info.canvas.hasHeadline && info.headlinePx * 114 / size.w < 9) report.warnings.push(`${at}: headline is about ${(info.headlinePx * 114 / size.w).toFixed(1)}pt at search-result size; too small to read`);
+          }
+          if (!spec.kind && info.main) mains.push({ id: data.id, ...info.main });
+        }
         if (si === 0) {
-          if (info.textScale < 0.75 && spec.kind !== 'header') report.warnings.push(`${target} ${data.id}: headline had to shrink to ${Math.round(info.textScale * 100)}% - shorten it`);
+          if (info.textScale < 0.75 && spec.kind !== 'header' && !info.canvas) report.warnings.push(`${target} ${data.id}: headline had to shrink to ${Math.round(info.textScale * 100)}% - shorten it`);
           if (info.inSafeArea === false) report.errors.push(`${target}: the header text does not fit Apple's safe area even at the smallest size; shorten the headline`);
-          if (info.headlineLines > 3) report.warnings.push(`${target} ${data.id}: headline is ${info.headlineLines} lines`);
+          if (info.headlineLines > 3 && !info.canvas) report.warnings.push(`${target} ${data.id}: headline is ${info.headlineLines} lines`);
           if (spec.kind === 'header' && target === 'app-store-header' && locale === locales[0]) {
             // Strict header rules: a phrase over plain colour is not a header; pieces never sit on the phrase.
             if (info.plain) report.warnings.push(`${target}: the header is plain - add "people" (PNG cut-outs) or "pieces" (voice, palette, align, progress, social, reactions) to its sides`);
@@ -155,6 +175,12 @@ for (const target of targets) {
           }
           if (spec.kind === 'header' && info.moved) report.warnings.push(`${target} ${locale}: ${info.moved} header piece(s) were moved off the phrase or back onto the canvas; check the image`);
         }
+      }
+      // The template warning: a set is a sequence of compositions, not one composition repeated.
+      if (si === 0 && only == null && locale === locales[0]) {
+        const near = (a, b) => Math.abs(a.x - b.x) <= 0.02 && Math.abs(a.y - b.y) <= 0.02 && Math.abs(a.w - b.w) <= 0.02;
+        const same = mains.map((a) => mains.filter((b) => near(a, b))).sort((a, b) => b.length - a.length)[0] || [];
+        if (same.length >= 3) report.warnings.push(`${target}: ${same.length} slides (${same.map((m) => m.id).join(', ')}) have the main device at the same place and size; that is a template, not a design. Vary the composition: scale, angle, crop, a shot instead of a device.`);
       }
       // Contact sheet of the first size: the set as a shopper sees it, side by side.
       if (si === 0 && made.length && only == null) {
