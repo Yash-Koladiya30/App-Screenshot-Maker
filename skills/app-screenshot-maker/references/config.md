@@ -51,6 +51,8 @@ phone captures as well. Never use it to pass phone captures off as a tablet layo
 |---|---|---|
 | `brand` | hex | Required. The app's own colour. |
 | `ink`, `paper` | hex | Optional dark and light neutrals. Default: near-black tinted with the brand hue, and white. |
+| `palette` | `{ "night": "#211E3A", "sun": "#FFB48A" }` | Named colours taken from the app, used anywhere a colour is asked for as `$night`, `$sun/40` (with alpha). See `canvas.md`. |
+| `backdrop` | `{ "elements": [ ... ] }` | One drawing that runs across the whole row behind the canvas slides: elements as on a canvas slide, with `x` and `w` in slide widths. See `canvas.md`. |
 | `font.files` | list | The app's own font files. `weight` may be a number or a variable range like `"200 800"`. Omit `font` to use the system font. |
 | `style` | a theme id (`open-road`, `garden-plate`, `time-rings`... see `themes.mjs list`) or a plain direction (`spotlight`, `paper`, `scatter`, `arch`, `blob`, `blocks`, `bands`, `rays`, `dots`, `grid`, `contour`, `editorial`, `wall`, `panel`) | The look of the set. A theme adds a scene and motifs about the app's subject. Chosen per app by the `design-director`; `spotlight` is the plain default. |
 | `art` | `{ scene, motifs, mode, finish, custom, svg, density, weight }` | Subject art written inline for this app, or to override a theme's. See `design-director/references/themes.md`. |
@@ -70,7 +72,8 @@ phone captures as well. Never use it to pass phone captures off as a tablet layo
 | key | values | meaning |
 |---|---|---|
 | `id` | text | File name part. |
-| `layout` | `hero`, `device-bottom`, `device-top`, `duo`, `list` | See the design skill. First slide defaults to `hero`, others to `device-bottom`. |
+| `layout` | `hero`, `device-bottom`, `device-top`, `duo`, `list`, `canvas` | See the design skill. First slide defaults to `hero`, others to `device-bottom`. `canvas` is the free canvas: nothing is placed for you and the slide is its `elements`, back to front. It has its own reference, `canvas.md`; read that before designing a set. `headline` is optional on a canvas slide. |
+| `bg` | hex, `$token`, `{ "gradient": [a, b], "angle": 160 }`, `{ "radial": [inner, outer], "at": [0.5, 0.4] }`, `{ "image": "assets/x.jpg", "dim": 0.3 }` | The slide's ground, over the tone colour. Made for `canvas`; works on any layout. |
 | `tone` | `dark`, `light`, `tint`, `brand` | Background and text colours, all derived from `theme.brand`. |
 | `color` | hex | The slide's own background colour, used instead of `tone`. Text turns ink or white to stay readable, the accent stays the brand colour, and art is drawn in deeper shades of that same colour. Use it for sets where every image has a different soft colour. |
 | `chip` | `{ "icon": "map-pin", "side": "left" }` | A round ink chip with a brand-coloured icon on the panel's edge beside the device: one picture of what the slide is about. `icon` is a motif name (`themes.mjs motifs <word>`); `side` alternates by default. It sits in the margin and never covers the screen. Made for the `panel` direction; works on any. |
@@ -78,7 +81,7 @@ phone captures as well. Never use it to pass phone captures off as a tablet layo
 | `style`, `art`, `wall` | as in `theme` | Override the direction, the subject art or the wall pieces for this one slide (`"art": false` switches art off). Keep one family across the set; change the content, not the look. |
 | `device` | `{ "x": 0, "y": 0.02, "scale": 0.9 }` | Hand placement of the device on this slide: offsets as fractions of the canvas, and a size multiplier. Set by dragging in the editor. Use sparingly; devices on one line make a set read as a set. |
 | `textScale` | `{ "eyebrow": 1, "headline": 0.9, "sub": 1 }` | Size of this slide's label, headline and sub line relative to the set (0.5 to 2). |
-| `elements` | list | Free pieces placed by hand: `{ "type": "text", "text": "...", "x": 0.15, "y": 0.5, "w": 0.7, "size": 4.5, "weight": 700, "color": "#111111", "align": "center", "rotate": 0 }` or `{ "type": "image", "src": "assets/logo.png", "x": 0.3, "y": 0.5, "w": 0.4, "radius": 2 }`. `x`, `w` are fractions of the canvas width, `y` of its height; `size` is in units of about 1% of the width. Text may be per language. Never use an image to add app content that is not real. |
+| `elements` | list | Free pieces placed by hand: `{ "type": "text", "text": "...", "x": 0.15, "y": 0.5, "w": 0.7, "size": 4.5, "weight": 700, "color": "#111111", "align": "center", "rotate": 0 }` or `{ "type": "image", "src": "assets/logo.png", "x": 0.3, "y": 0.5, "w": 0.4, "radius": 2 }`. `x`, `w` are fractions of the canvas width, `y` of its height; `size` is in units of about 1% of the width. Text may be per language. Never use an image to add app content that is not real. On the fixed layouts these are drawn on top of the layout. Every element type of the free canvas works here too (`device`, `shot`, `shape`, `svg`, `icon`, and the extra `text` and `image` keys): see `canvas.md`. |
 | `screens` | names | Capture names without extension. `duo` takes two: front, then back. |
 | `bleed` | bool | `duo` only: the back device runs off the right edge and continues on the next slide. |
 | `fit` | `cut`, `full` | Device runs off the bottom edge (default) or is shown whole. |
